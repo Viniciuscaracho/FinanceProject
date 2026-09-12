@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import {
-  Home, Users,
+  Home, Users, User, BookMarked,
   X, ChevronLeft, ChevronRight, ChevronDown,
   Calendar, Apple, Clock, Link2, Crown, Shield, FileEdit, Globe, ClipboardList, UtensilsCrossed, Brain, MessageCircle,
 } from 'lucide-react'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useAuth } from '../../contexts/AuthContext'
-import { COACHING_ONLY } from '../../config/featureFlags'
+import { COACHING_ONLY, PERSONAL_MODE, PERSONAL_CONTACT_ID } from '../../config/featureFlags'
 
 const BRAND = '#4C60AA'
 
@@ -77,7 +77,24 @@ const COACHING_NAV = [
   },
 ]
 
-const NAV = COACHING_ONLY ? COACHING_NAV : FULL_NAV
+/* Menu modo pessoal — só o perfil próprio, inglês e admin. */
+const PERSONAL_NAV = [
+  {
+    label: null,
+    items: [
+      { icon: User,    label: 'Meu Perfil', path: `/contacts/${PERSONAL_CONTACT_ID}` },
+      { icon: BookMarked, label: 'Inglês',  path: '/english' },
+    ],
+  },
+  {
+    label: null,
+    items: [
+      { icon: Shield, label: 'Admin', path: '/admin', adminOnly: true },
+    ],
+  },
+]
+
+const NAV = PERSONAL_MODE ? PERSONAL_NAV : COACHING_ONLY ? COACHING_NAV : FULL_NAV
 
 export function Sidebar({ isCollapsed, setIsCollapsed, isMobile, setIsMobileOpen }) {
   const location = useLocation()

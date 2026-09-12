@@ -20,7 +20,16 @@ module Coaching
     # uso tenta inferir a conta a partir do contexto (Current.account ou o tenant
     # ativo no ActsAsTenant, útil nos jobs de WhatsApp).
     def complete(prompt:, max_tokens: 1024, account_id: nil, contact_id: nil)
+      chat(messages: [{ role: 'user', content: prompt }], max_tokens: max_tokens,
+           account_id: account_id, contact_id: contact_id)
+    end
+
+    # Multi-turn conversation with optional system prompt.
+    def chat(messages:, system: nil, max_tokens: 1024, account_id: nil, contact_id: nil)
       Rails.logger.warn "#{@tag} ANTHROPIC_API_KEY not set" if ENV['ANTHROPIC_API_KEY'].blank?
+
+      body = { model: MODEL, max_tokens: max_tokens, messages: messages }
+      body[:system] = system if system.present?
 
       response = HTTParty.post(
         URL,
@@ -31,11 +40,7 @@ module Coaching
           'anthropic-version' => '2023-06-01',
           'content-type'      => 'application/json'
         },
-        body: {
-          model:      MODEL,
-          max_tokens: max_tokens,
-          messages:   [{ role: 'user', content: prompt }]
-        }.to_json
+        body: body.to_json
       )
 
       unless response.success?

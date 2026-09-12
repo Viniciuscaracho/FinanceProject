@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "deploy": "VITE_COACHING_ONLY=true pnpm build && wrangler pages deploy dist --project-name orbi-frontend --branch main",
-    "deploy:preview": "VITE_COACHING_ONLY=true pnpm build && wrangler pages deploy dist --project-name orbi-frontend --branch stage",
+    "deploy": "VITE_COACHING_ONLY=true VITE_PERSONAL_MODE=true VITE_PERSONAL_CONTACT_ID=263 pnpm build && wrangler pages deploy dist --project-name orbi-frontend --branch main",
+    "deploy:preview": "VITE_COACHING_ONLY=true VITE_PERSONAL_MODE=true VITE_PERSONAL_CONTACT_ID=263 pnpm build && wrangler pages deploy dist --project-name orbi-frontend --branch stage",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",

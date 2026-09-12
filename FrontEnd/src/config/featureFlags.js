@@ -34,3 +34,14 @@ export const COACHING_ONLY_ROUTES = [
   '/admin/accounts/:id',
   '/english',
 ]
+
+/**
+ * PERSONAL_MODE — uso pessoal do próprio usuário.
+ * Remove a gestão de múltiplos atletas; a home redireciona direto para o
+ * perfil pessoal do usuário (PERSONAL_CONTACT_ID).
+ * Ligar: VITE_PERSONAL_MODE=true  VITE_PERSONAL_CONTACT_ID=<id>
+ */
+export const PERSONAL_MODE =
+  String(import.meta.env.VITE_PERSONAL_MODE ?? '').toLowerCase() === 'true'
+
+export const PERSONAL_CONTACT_ID = import.meta.env.VITE_PERSONAL_CONTACT_ID ?? null

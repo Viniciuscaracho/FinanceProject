@@ -9,6 +9,8 @@ import { COACHING_ONLY } from '@/config/featureFlags'
 import { Button } from '@/components/ui/button'
 import { T } from '@/lib/tokens'
 import { DocumentEditor } from '@/components/DocumentEditor'
+import { ChatPanel } from '@/components/coaching/ChatPanel'
+import { PERSONAL_MODE } from '@/config/featureFlags'
 
 const DOCUMENT_TYPE_LABELS = {
   prescricao_dietetica:    'Prescrição Dietética',
@@ -1093,6 +1095,13 @@ export function PatientProfile() {
       })()}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+        {/* 0 ── CHAT COM IA (modo pessoal) */}
+        {PERSONAL_MODE && (
+          <Section icon={MessageCircle} title="Chat com IA" defaultOpen={true} collapsible={true}>
+            <ChatPanel contactId={id} />
+          </Section>
+        )}
 
         {/* 1 ── COACHING (primeiro — funcionalidade principal) */}
         <Section icon={Brain} title="Coaching" count={timelineEvents.length} defaultOpen={true}>

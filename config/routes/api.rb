@@ -333,8 +333,10 @@ namespace :api, defaults: { format: 'json' } do
         resources :timeline_events, only: %i[index create destroy]
         resources :assessments,     only: %i[index create]
         resource :coaching_profile, only: %i[show update]
-        resource :audio_notes,   only: [:create]
-        resource :file_imports,  only: [:create]
+        resource :audio_notes,    only: [:create]
+        resource :file_imports,   only: [:create]
+        resource :chat,           only: [:create]
+        resource :transcriptions, only: [:create]
         member do
           post :feedback_draft, to: 'feedback_drafts#create'
           post :briefing,       to: 'briefings#create'

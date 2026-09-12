@@ -2271,6 +2271,25 @@ class ApiService {
     })
   }
 
+  async chatWithContact(contactId, message, history = []) {
+    return this.request(`/coaching/contacts/${contactId}/chat`, {
+      method: 'POST',
+      body: JSON.stringify({ message, history }),
+    })
+  }
+
+  async transcribeAudioForChat(contactId, audioBlob) {
+    const formData = new FormData()
+    formData.append('audio', audioBlob, 'recording.webm')
+    const token = localStorage.getItem('auth_token')
+    const headers = token ? { Authorization: `Bearer ${token}` } : {}
+    return this.request(`/coaching/contacts/${contactId}/transcriptions`, {
+      method: 'POST',
+      body: formData,
+      headers,
+    })
+  }
+
   async uploadFileImport(contactId, file) {
     const formData = new FormData()
     formData.append('file', file, file.name)
