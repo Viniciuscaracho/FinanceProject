@@ -3,7 +3,7 @@
 module Api
   module V1
     module Coaching
-      class ChatController < ApplicationController
+      class ChatsController < ApplicationController
         before_action :set_contact
 
         def create
