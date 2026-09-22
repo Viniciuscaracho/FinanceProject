@@ -14,7 +14,6 @@ export const COACHING_ONLY =
  * Rotas protegidas liberadas no modo coaching. Qualquer path fora desta lista
  * é filtrado das rotas e redirecionado para /coaching.
  *   - /coaching        → dashboard de análise (entregue ao coach)
- *   - /contacts        → lista de atletas
  *   - /contacts/:id    → perfil do atleta (timeline de coaching)
  *   - /settings        → conexão do WhatsApp (recebimento de áudio/mensagem) + conta
  *   - /profile         → perfil do usuário (coach)
@@ -22,8 +21,8 @@ export const COACHING_ONLY =
  *   - /admin/accounts/:id → detalhe de conta no admin
  */
 export const COACHING_ONLY_ROUTES = [
+  '/me',
   '/coaching',
-  '/contacts',
   '/contacts/:id',
   '/contacts/:contactId/meal-plans/:planId',
   '/meal-plan-templates',
@@ -33,6 +32,7 @@ export const COACHING_ONLY_ROUTES = [
   '/admin',
   '/admin/accounts/:id',
   '/english',
+  '/learn',
 ]
 
 /**

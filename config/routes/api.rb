@@ -325,6 +325,19 @@ namespace :api, defaults: { format: 'json' } do
     
     # Coaching layer
     namespace :coaching do
+      # Rotas pessoais — backend resolve o "self contact" sem ID na URL
+      scope '/me', controller: 'me' do
+        get    'timeline_events',     action: :timeline_events
+        post   'timeline_events',     action: :create_timeline_event
+        patch  'timeline_events/:id', action: :update_timeline_event
+        delete 'timeline_events/:id', action: :destroy_timeline_event
+        post   'audio_notes',         action: :audio_note
+        post   'chat',                action: :chat
+        post   'transcriptions',      action: :transcription
+        get    'profile',             action: :profile
+        patch  'profile',             action: :update_profile
+      end
+
       get 'alerts',           to: 'alerts#index'
       get 'dashboard',        to: 'dashboard#index'
       get 'recent_activity',  to: 'recent_activity#index'
@@ -354,8 +367,16 @@ namespace :api, defaults: { format: 'json' } do
 
     # English learning cards
     namespace :english do
-      resources :sessions, only: %i[index create]
-      resources :cards,    only: %i[index update destroy]
+      resources :sessions,  only: %i[index create]
+      resources :cards,     only: %i[index update destroy]
+      resources :messages,  only: %i[create]
+      resources :tts,       only: %i[create]
+    end
+
+    # Knowledge graph
+    namespace :knowledge do
+      resources :messages, only: %i[create]
+      resources :nodes,    only: %i[index destroy]
     end
 
     # Observabilidade de consumo de tokens da IA (coaching)

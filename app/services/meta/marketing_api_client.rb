@@ -170,6 +170,12 @@ module Meta
       })
     end
 
+    # Busca interesses para targeting. Retorna array com { id, name, audience_size }.
+    def search_interests(query, limit: 10)
+      get('/search', type: 'adinterest', q: query, limit: limit,
+          fields: 'id,name,audience_size_lower_bound,audience_size_upper_bound')
+    end
+
     # ── Instagram ─────────────────────────────────────────────────────────────
 
     # Retorna o Instagram Business Account vinculado à página.
@@ -199,7 +205,9 @@ module Meta
     end
 
     def update_ad(ad_id, attrs)
-      post_update("/#{ad_id}", attrs.slice(:name, :status))
+      body = attrs.slice(:name, :status)
+      body[:creative] = { creative_id: attrs[:creative_id] }.to_json if attrs[:creative_id].present?
+      post_update("/#{ad_id}", body)
     end
 
     # ── Insights (relatórios) ─────────────────────────────────────────────────

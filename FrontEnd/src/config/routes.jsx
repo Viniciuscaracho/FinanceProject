@@ -41,14 +41,18 @@ export const MealPlanTemplates       = lazy(() => import('../pages/MealPlanTempl
 export const MealPlanTemplateBuilder = lazy(() => import('../pages/MealPlanTemplateBuilder'))
 export const CoachingDashboard = lazy(() => import('../pages/CoachingDashboard').then(m => ({ default: m.CoachingDashboard })))
 export const EnglishLearning  = lazy(() => import('../pages/EnglishLearning').then(m => ({ default: m.EnglishLearning })))
+export const PersonalDashboard = lazy(() => import('../pages/PersonalDashboard').then(m => ({ default: m.PersonalDashboard })))
+export const KnowledgeBase = lazy(() => import('../pages/KnowledgeBase').then(m => ({ default: m.KnowledgeBase })))
 
 const baseProtectedRoutes = [
   { path: '/',                              element: Dashboard },
+  { path: '/me',                            element: PersonalDashboard },
   { path: '/transactions',                  element: Transactions },
   { path: '/contacts',                      element: Contacts },
   { path: '/contacts/:id',                  element: PatientProfile },
   { path: '/coaching',                      element: CoachingDashboard },
   { path: '/english',                       element: EnglishLearning },
+  { path: '/learn',                         element: KnowledgeBase },
   { path: '/contacts/:contactId/meal-plans/:planId', element: MealPlanBuilder },
   { path: '/meal-plan-templates',                   element: MealPlanTemplates },
   { path: '/meal-plan-templates/:templateId',        element: MealPlanTemplateBuilder },

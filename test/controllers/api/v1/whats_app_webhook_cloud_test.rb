@@ -66,7 +66,7 @@ module Api
           text: { body: 'João: dormiu 8h, treino pesado' }
         })
 
-        assert_enqueued_jobs 1, only: Coaching::ProcessWhatsappMessageJob do
+        assert_enqueued_jobs 1, only: ::Coaching::ProcessWhatsappMessageJob do
           post_signed(body)
         end
         assert_response :success
@@ -81,7 +81,7 @@ module Api
           } }] }]
         }.to_json
 
-        assert_no_enqueued_jobs only: Coaching::ProcessWhatsappMessageJob do
+        assert_no_enqueued_jobs only: ::Coaching::ProcessWhatsappMessageJob do
           post_signed(body)
         end
         assert_response :success
@@ -92,7 +92,7 @@ module Api
           from: TRAINER_PHONE, id: 'wamid.DUP', type: 'text', text: { body: 'Maria: ok' }
         })
 
-        assert_enqueued_jobs 1, only: Coaching::ProcessWhatsappMessageJob do
+        assert_enqueued_jobs 1, only: ::Coaching::ProcessWhatsappMessageJob do
           post_signed(body)
           post_signed(body) # reentrega da Meta — não deve enfileirar de novo
         end
@@ -117,7 +117,7 @@ module Api
           from: '5511000000000', id: 'wamid.UNK', type: 'text', text: { body: 'oi' }
         })
 
-        assert_no_enqueued_jobs only: Coaching::ProcessWhatsappMessageJob do
+        assert_no_enqueued_jobs only: ::Coaching::ProcessWhatsappMessageJob do
           post_signed(body)
         end
         assert_response :success
@@ -129,7 +129,7 @@ module Api
           audio: { id: 'MEDIA123', mime_type: 'audio/ogg' }
         })
 
-        assert_no_enqueued_jobs only: Coaching::ProcessWhatsappMessageJob do
+        assert_no_enqueued_jobs only: ::Coaching::ProcessWhatsappMessageJob do
           post_signed(body)
         end
         assert_response :success

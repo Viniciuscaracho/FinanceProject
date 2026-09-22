@@ -14,7 +14,7 @@ import { CommandPaletteProvider } from './contexts/CommandPaletteContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import { PageSkeleton } from './components/Skeleton'
 import { LandingPage, Dashboard, PublicAppointmentBooking, AppointmentManage, PublicDiscover, PublicProfessionalProfile, PublicAnamneseForm, PublicPatientDocument, protectedRoutes } from './config/routes'
-import { COACHING_ONLY, PERSONAL_MODE, PERSONAL_CONTACT_ID } from './config/featureFlags'
+import { COACHING_ONLY, PERSONAL_MODE } from './config/featureFlags'
 import { TermsAcceptanceModal } from './components/TermsAcceptanceModal'
 import { Analytics } from './components/Analytics'
 
@@ -67,7 +67,7 @@ function Root() {
     if (COACHING_ONLY) return <Suspense fallback={<PageSkeleton />}><LandingPageCoaching /></Suspense>
     return <LandingPage />
   }
-  if (PERSONAL_MODE && PERSONAL_CONTACT_ID) return <Navigate to={`/contacts/${PERSONAL_CONTACT_ID}`} replace />
+  if (PERSONAL_MODE) return <Navigate to="/me" replace />
   if (COACHING_ONLY) return <Navigate to="/coaching" replace />
   return (
     <Layout>

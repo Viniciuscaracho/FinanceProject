@@ -3,11 +3,11 @@ import { useLocation, useNavigate, Link } from 'react-router-dom'
 import {
   Home, Users, User, BookMarked,
   X, ChevronLeft, ChevronRight, ChevronDown,
-  Calendar, Apple, Clock, Link2, Crown, Shield, FileEdit, Globe, ClipboardList, UtensilsCrossed, Brain, MessageCircle,
+  Calendar, Apple, Clock, Link2, Crown, Shield, FileEdit, Globe, ClipboardList, UtensilsCrossed, Brain, MessageCircle, Network,
 } from 'lucide-react'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useAuth } from '../../contexts/AuthContext'
-import { COACHING_ONLY, PERSONAL_MODE, PERSONAL_CONTACT_ID } from '../../config/featureFlags'
+import { COACHING_ONLY, PERSONAL_MODE } from '../../config/featureFlags'
 
 const BRAND = '#4C60AA'
 
@@ -60,7 +60,6 @@ const COACHING_NAV = [
     label: null,
     items: [
       { icon: Brain, label: 'Coaching', path: '/coaching' },
-      { icon: Users, label: 'Atletas',  path: '/contacts' },
     ],
   },
   {
@@ -82,8 +81,9 @@ const PERSONAL_NAV = [
   {
     label: null,
     items: [
-      { icon: User,    label: 'Meu Perfil', path: `/contacts/${PERSONAL_CONTACT_ID}` },
-      { icon: BookMarked, label: 'Inglês',  path: '/english' },
+      { icon: User,       label: 'Meu Diário', path: '/me' },
+      { icon: BookMarked, label: 'Inglês',    path: '/english' },
+      { icon: Network,    label: 'Aprender',  path: '/learn' },
     ],
   },
   {

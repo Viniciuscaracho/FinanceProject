@@ -38,7 +38,6 @@ const bottomNavItems = [
 
 const coachingNavItems = [
   { icon: Brain, label: 'Coaching', path: '/coaching' },
-  { icon: Users, label: 'Atletas',  path: '/contacts' },
 ]
 
 const moreMenuGroups = [
@@ -87,9 +86,7 @@ const quickActions = [
   { icon: Brain,        label: 'Ir para Coaching', path: '/coaching' },
 ]
 
-const coachingQuickActions = [
-  { icon: UserPlus, label: 'Novo atleta', path: '/contacts', state: { openNew: true } },
-]
+const coachingQuickActions = []
 
 const coachingMoreGroups = [
   {
@@ -222,9 +219,6 @@ export function BottomNavigation() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', height: 60, paddingLeft: 4, paddingRight: 4 }}>
             <NavButton item={coachingNavItems[0]} />
-            <CenterPlus actions={coachingQuickActions} />
-            <NavButton item={coachingNavItems[1]} />
-            {/* WhatsApp / configurações como quarto item */}
             <NavButton item={{ icon: MessageCircle, label: 'WhatsApp', path: '/settings' }} />
           </div>
         </nav>

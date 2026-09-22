@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_09_10_100002) do
+ActiveRecord::Schema[7.0].define(version: 2026_09_18_100002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "fuzzystrmatch"
   enable_extension "pg_trgm"
@@ -812,6 +812,32 @@ ActiveRecord::Schema[7.0].define(version: 2026_09_10_100002) do
     t.index ["recipient_id"], name: "index_invoices_on_recipient_id"
     t.index ["record_type", "record_id"], name: "index_invoices_on_record"
     t.index ["tsv_body"], name: "index_invoices_on_tsv_body", using: :gin
+  end
+
+  create_table "knowledge_edges", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "source_node_id", null: false
+    t.bigint "target_node_id", null: false
+    t.string "label"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["source_node_id"], name: "index_knowledge_edges_on_source_node_id"
+    t.index ["target_node_id"], name: "index_knowledge_edges_on_target_node_id"
+    t.index ["user_id", "source_node_id", "target_node_id"], name: "idx_knowledge_edges_unique_pair", unique: true
+    t.index ["user_id"], name: "index_knowledge_edges_on_user_id"
+  end
+
+  create_table "knowledge_nodes", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.text "summary"
+    t.string "category"
+    t.integer "conversation_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "category"], name: "index_knowledge_nodes_on_user_id_and_category"
+    t.index ["user_id", "title"], name: "index_knowledge_nodes_on_user_id_and_title", unique: true
+    t.index ["user_id"], name: "index_knowledge_nodes_on_user_id"
   end
 
   create_table "meal_foods", force: :cascade do |t|
@@ -1677,6 +1703,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_09_10_100002) do
   add_foreign_key "invoices", "bank_accounts"
   add_foreign_key "invoices", "people", column: "provider_id"
   add_foreign_key "invoices", "people", column: "recipient_id"
+  add_foreign_key "knowledge_edges", "knowledge_nodes", column: "source_node_id"
+  add_foreign_key "knowledge_edges", "knowledge_nodes", column: "target_node_id"
+  add_foreign_key "knowledge_edges", "users"
+  add_foreign_key "knowledge_nodes", "users"
   add_foreign_key "offers", "accounts"
   add_foreign_key "patient_documents", "accounts"
   add_foreign_key "patient_documents", "people", column: "contact_id"

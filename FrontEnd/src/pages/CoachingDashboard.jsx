@@ -537,15 +537,16 @@ export function CoachingDashboard() {
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <button
             onClick={() => navigate('/english')}
-            title="English Cards"
+            title="English Learning"
             style={{
-              display: 'flex', alignItems: 'center', gap: 5,
-              padding: '5px 11px', borderRadius: 8, border: `1px solid ${T.border}`,
-              background: 'transparent', color: T.muted, cursor: 'pointer',
-              fontSize: 12, fontWeight: 600,
+              display: 'flex', alignItems: 'center', gap: 7,
+              padding: '7px 14px', borderRadius: 10,
+              border: '1.5px solid #D4920A',
+              background: '#FEF3DC', color: '#92630A', cursor: 'pointer',
+              fontSize: 13, fontWeight: 700,
             }}
           >
-            <BookMarked size={13} />
+            <BookMarked size={15} />
             English
           </button>
           {[

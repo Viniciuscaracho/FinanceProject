@@ -2272,10 +2272,10 @@ class ApiService {
   }
 
   async chatWithContact(contactId, message, history = []) {
-    return this.request(`/coaching/contacts/${contactId}/chat`, {
-      method: 'POST',
-      body: JSON.stringify({ message, history }),
-    })
+    const path = contactId === 'me'
+      ? '/coaching/me/chat'
+      : `/coaching/contacts/${contactId}/chat`
+    return this.request(path, { method: 'POST', body: JSON.stringify({ message, history }) })
   }
 
   async transcribeAudioForChat(contactId, audioBlob) {
@@ -2283,11 +2283,49 @@ class ApiService {
     formData.append('audio', audioBlob, 'recording.webm')
     const token = localStorage.getItem('auth_token')
     const headers = token ? { Authorization: `Bearer ${token}` } : {}
-    return this.request(`/coaching/contacts/${contactId}/transcriptions`, {
+    const path = contactId === 'me'
+      ? '/coaching/me/transcriptions'
+      : `/coaching/contacts/${contactId}/transcriptions`
+    return this.request(path, { method: 'POST', body: formData, headers })
+  }
+
+  // ── Rotas pessoais /me ──────────────────────────────────────────
+  async getMyTimeline() {
+    return this.request('/coaching/me/timeline_events')
+  }
+
+  async createMyTimelineEvent(rawInput, source = 'manual') {
+    return this.request('/coaching/me/timeline_events', {
       method: 'POST',
-      body: formData,
-      headers,
+      body: JSON.stringify({ raw_input: rawInput, source }),
     })
+  }
+
+  async updateMyTimelineEvent(id, rawInput) {
+    return this.request(`/coaching/me/timeline_events/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ raw_input: rawInput }),
+    })
+  }
+
+  async deleteMyTimelineEvent(id) {
+    return this.request(`/coaching/me/timeline_events/${id}`, { method: 'DELETE' })
+  }
+
+  async createMyAudioNote(audioBlob) {
+    const formData = new FormData()
+    formData.append('audio', audioBlob, 'recording.webm')
+    const token = localStorage.getItem('auth_token')
+    const headers = token ? { Authorization: `Bearer ${token}` } : {}
+    return this.request('/coaching/me/audio_notes', { method: 'POST', body: formData, headers })
+  }
+
+  async getMyProfile() {
+    return this.request('/coaching/me/profile')
+  }
+
+  async updateMyProfile(data) {
+    return this.request('/coaching/me/profile', { method: 'PATCH', body: JSON.stringify(data) })
   }
 
   async uploadFileImport(contactId, file) {
@@ -2319,6 +2357,22 @@ class ApiService {
 
   getSelfContact() {
     return this.request('/athlete/self_contact')
+  }
+
+  // Knowledge graph
+  knowledgeChat(message, history = []) {
+    return this.request('/knowledge/messages', {
+      method: 'POST',
+      body: JSON.stringify({ message, history }),
+    })
+  }
+
+  getKnowledgeNodes() {
+    return this.request('/knowledge/nodes')
+  }
+
+  deleteKnowledgeNode(id) {
+    return this.request(`/knowledge/nodes/${id}`, { method: 'DELETE' })
   }
 }
 

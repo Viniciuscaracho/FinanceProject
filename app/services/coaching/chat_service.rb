@@ -43,6 +43,8 @@ module Coaching
 
         #{profile_context}
 
+        #{training_split_context}
+
         #{events_context}
       PROMPT
     end
@@ -62,18 +64,44 @@ module Coaching
       lines.join("\n")
     end
 
+    def training_split_context
+      event = TimelineEvent.for_contact(@contact.id)
+                           .where("extras->>'divisao_treino' IS NOT NULL")
+                           .order(created_at: :desc)
+                           .first
+      return '' unless event
+
+      extras = event.extras || {}
+      lines  = ['DIVISAO DE TREINO ATUAL:']
+      lines << "- Modalidade: #{extras['modalidade']}"     if extras['modalidade'].present?
+      lines << "- Metodo: #{extras['metodo']}"             if extras['metodo'].present?
+
+      split = extras['divisao_treino']
+      if split.is_a?(Hash) && split.any?
+        lines << '- Divisao semanal:'
+        split.each { |day, content| lines << "  #{day}: #{content}" }
+      end
+
+      lines.join("\n")
+    end
+
     def events_context
       events = TimelineEvent.for_contact(@contact.id).recent.limit(MAX_EVENTS)
-      return 'SEM HISTÓRICO AINDA.' if events.empty?
+      return 'SEM HISTORICO AINDA.' if events.empty?
 
-      lines = ["HISTÓRICO (#{events.size} registros mais recentes):"]
+      lines = ["HISTORICO (#{events.size} registros mais recentes):"]
       events.each do |e|
         date  = e.created_at.strftime('%d/%m')
         parts = []
-        parts << "Sono: #{e.sono}"             if e.sono.present?
-        parts << "Carga: #{e.carga}"           if e.carga.present?
-        parts << "Obs: #{e.observacao}"        if e.observacao.present?
-        parts << "Ação: #{e.proxima_acao}"     if e.proxima_acao.present?
+        parts << "Sono: #{e.sono}"                       if e.sono.present?
+        parts << "Carga: #{e.carga}"                     if e.carga.present?
+        parts << "Obs: #{e.observacao}"                  if e.observacao.present?
+        parts << "Acao: #{e.proxima_acao}"               if e.proxima_acao.present?
+
+        extras = e.extras || {}
+        parts << "Exercicios: #{extras['exercicios']}"   if extras['exercicios'].present?
+        parts << "Volume: #{extras['volume']}"           if extras['volume'].present?
+
         lines << "#{date}: #{parts.join(' | ')}" if parts.any?
       end
       lines.join("\n")
