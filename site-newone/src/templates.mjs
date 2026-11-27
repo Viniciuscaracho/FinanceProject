@@ -246,6 +246,7 @@ ${bannerCookies()}
       ${produtosLoja.length ? h`<p><a class="btn btn--contorno" href="#destaques">Ver produtos da loja OLLED</a></p>` : ''}
 <section class="secao" id="problemas" aria-labelledby="t-problemas">
   <div class="wrap">
+    <p class="eyebrow">Por problema</p>
     <h2 id="t-problemas">O que você quer resolver?</h2>
     <p class="secao__sub">Escolha uma situação para entender o problema, conhecer soluções possíveis e saber o que observar antes de comprar.</p>
     ${problemas.length
@@ -259,7 +260,8 @@ ${bannerCookies()}
 
 <section class="secao secao--alt" id="categorias" aria-labelledby="t-categorias">
   <div class="wrap">
-    <h2 id="t-categorias">Explore também por ambiente</h2>
+    <p class="eyebrow">Por ambiente</p>
+    <h2 id="t-categorias">Explore por ambiente</h2>
     <p class="secao__sub">Veja ideias e produtos organizados por cômodo e necessidade.</p>
     <ul class="cats">${config.categorias.map((c) => {
       const n = contagem(c);
@@ -273,26 +275,28 @@ ${bannerCookies()}
   </div>
 </section>
 
+<section class="secao secao--alt" id="como-funciona" aria-labelledby="t-como">
+  <div class="wrap">
+    <p class="eyebrow">Guia da solução</p>
+    <h2 id="t-como">Entenda, avalie e escolha com cuidado</h2>
+    <ol class="passos">
+      <li><span class="passo__icone">${icone('busca')}</span><h3>Descreva o problema</h3><p>Observe o que acontece, onde e quando. Se houver risco elétrico, gás ou estrutural, interrompa o uso e procure um profissional.</p></li>
+      <li><span class="passo__icone">${icone('lista-check')}</span><h3>Faça uma checagem básica</h3><p>Confira medidas, materiais e compatibilidade antes de decidir. Nem todo problema exige um produto novo.</p></li>
+      <li><span class="passo__icone">${icone('carrinho-compras')}</span><h3>Considere as alternativas</h3><p>Avalie reparar, adaptar ou comprar. Se um produto fizer sentido, compare as opções recomendadas e as condições no anúncio.</p></li>
+    </ol>
+    <p class="secao__nota">Alguns links são de afiliado: podemos receber uma comissão se você comprar, sem custo adicional para você. <a href="${url('/transparencia/')}">Saiba mais</a></p>
+  </div>
+</section>
+
 <section class="secao" id="destaques" aria-labelledby="t-destaques">
   <div class="wrap">
+    <p class="eyebrow">Produtos recomendados</p>
     <h2 id="t-destaques">Produtos que podem ajudar</h2>
     <p class="secao__sub">Veja em quais situações cada produto pode ser útil e confira compatibilidade e condições no anúncio.</p>
     ${produtosLoja.length
       ? h`<ul class="grade">${produtosLoja.map(cardLoja)}</ul>
     <p class="secao__nota">Os links de afiliado abrem o Perfil Social Casa Resolvida com o produto correspondente em destaque; selecione “Ir para produto” para acessar o anúncio. Podemos receber uma comissão se você comprar, sem custo adicional. Preços e disponibilidade podem mudar.</p>`
       : h`<p class="vazio">Estamos preparando os produtos. Volte em breve.</p>`}
-  </div>
-</section>
-
-<section class="secao secao--alt" id="como-funciona" aria-labelledby="t-como">
-  <div class="wrap">
-    <h2 id="t-como">Como a Casa Resolvida pode ajudar</h2>
-    <ol class="passos">
-      <li><span class="passo__icone">${icone('busca')}</span><h3>Comece pelo problema</h3><p>Explore situações comuns da casa e encontre ideias relacionadas ao que está acontecendo.</p></li>
-      <li><span class="passo__icone">${icone('lista-check')}</span><h3>Entenda o que observar</h3><p>Cada página explica o problema, uma solução possível e os pontos de atenção antes de escolher um produto.</p></li>
-      <li><span class="passo__icone">${icone('carrinho-compras')}</span><h3>Compare nas lojas parceiras</h3><p>Quando um produto fizer sentido, você pode conferir as opções e condições diretamente na loja.</p></li>
-    </ol>
-    <p class="secao__nota">Alguns links são de afiliado: podemos receber uma comissão se você comprar, sem custo adicional para você. <a href="${url('/transparencia/')}">Saiba mais</a></p>
   </div>
 </section>`;
 
@@ -343,7 +347,7 @@ ${migalhas(itens)}
     </div>`
           : ''}
     <ul class="grade" data-lista>${lista.map(card)}</ul>
-    <p class="vazio" data-vazio hidden>Nenhuma solução encontrada com esse filtro.</p>`
+    <p class="vazio" data-vazio hidden>Não há soluções disponíveis nesta loja. Selecione “Todas” para ver todas as opções.</p>`
       : h`<p class="vazio">Ainda estamos selecionando soluções para esta categoria. Volte em breve ou explore as outras.</p>`}
     <div class="outras">
       <h2>Veja também</h2>

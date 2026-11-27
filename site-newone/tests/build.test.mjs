@@ -42,12 +42,16 @@ test('a home começa pelas dúvidas da pessoa e apresenta produtos depois', () =
   const home = ler(saida, 'index.html');
   const problemas = home.indexOf('id="problemas"');
   const categorias = home.indexOf('id="categorias"');
+  const guia = home.indexOf('id="como-funciona"');
   const destaques = home.indexOf('id="destaques"');
 
   assert.match(home, /<h1>O que está dando trabalho na sua casa\?<\/h1>/);
   assert.match(home, /Ver problemas comuns/);
   assert.match(home, /O que você quer resolver\?/);
-  assert.ok(problemas >= 0 && problemas < categorias && categorias < destaques);
+  assert.match(home, /<p class="eyebrow">Por problema<\/p>/);
+  assert.match(home, /<p class="eyebrow">Por ambiente<\/p>/);
+  assert.match(home, /<p class="eyebrow">Guia da solução<\/p>/);
+  assert.ok(problemas >= 0 && problemas < categorias && categorias < guia && guia < destaques);
 });
 
 test('a chamada da home continua levando a uma seção válida sem perguntas cadastradas', () => {
@@ -84,8 +88,16 @@ test('substitui os produtos antigos pelos produtos OLLED em "Produtos que podem 
   const home = ler(saida, 'index.html');
   const sitemap = ler(saida, 'sitemap.xml');
   const secao = /<section class="secao" id="destaques"[\s\S]*?<\/section>/.exec(home)?.[0];
+  const botoes = [...(secao ?? '').matchAll(/<a class="btn btn--parceiro btn--bloco"[^>]*>/g)].map((m) => m[0]);
 
   assert.ok(secao);
+  assert.equal(botoes.length, 2);
+  for (const botao of botoes) {
+    assert.match(botao, /href="https:\/\/meli\.la\//);
+    assert.match(botao, /target="_blank"/);
+    assert.match(botao, /rel="sponsored nofollow noopener"/);
+    assert.match(botao, /data-posicao="catalogo"/);
+  }
   assert.match(secao, /<h2 id="t-destaques">Produtos que podem ajudar<\/h2>/);
   assert.match(secao, /href="https:\/\/meli\.la\/1jWxppn"/);
   assert.match(secao, /rel="sponsored nofollow noopener"/);
@@ -97,6 +109,16 @@ test('substitui os produtos antigos pelos produtos OLLED em "Produtos que podem 
   assert.doesNotMatch(secao, /href="\/produto\//);
   assert.doesNotMatch(home, /href="#produtos-olled"/);
   assert.doesNotMatch(sitemap, /loja-olled/);
+});
+
+test('mensagem do filtro vazio orienta como voltar a ver as soluções', () => {
+  const { saida } = gerar('mensagem-filtro-vazio');
+  const categoria = ler(saida, 'categoria/organizacao/index.html');
+
+  assert.match(
+    categoria,
+    /<p class="vazio" data-vazio hidden>Não há soluções disponíveis nesta loja\. Selecione “Todas” para ver todas as opções\.<\/p>/,
+  );
 });
 
 test('exige uma situação de uso para cada produto do catálogo OLLED', () => {
