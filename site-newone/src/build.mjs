@@ -179,6 +179,13 @@ export function construir(opcoes = {}) {
   const preview = modo === 'preview';
   const { raiz, hoje, config, produtos, erros, avisos } = carregarCatalogo(opcoes);
   const saida = resolve(opcoes.saida ?? join(raiz, preview ? 'preview' : 'dist'));
+  const arquivoProdutosLoja = join(raiz, 'conteudo', 'produtos-loja.json');
+  const produtosLoja =
+    opcoes.produtosLoja ?? (existsSync(arquivoProdutosLoja) ? JSON.parse(readFileSync(arquivoProdutosLoja, 'utf8')) : []);
+
+  if (!Array.isArray(produtosLoja)) {
+    throw new ErroDeBuild('conteudo/produtos-loja.json precisa conter uma lista de produtos.');
+  }
 
   if (erros.length && !preview) {
     throw new ErroDeBuild(`O site não foi gerado: ${erros.length} problema(s) impedem a publicação.`, erros);
@@ -206,6 +213,7 @@ export function construir(opcoes = {}) {
     assets,
     analytics,
     produtos: visiveis,
+    produtosLoja,
     ano: hoje.slice(0, 4),
     temContato: paginasTexto.some((p) => p.slug === 'contato'),
   };

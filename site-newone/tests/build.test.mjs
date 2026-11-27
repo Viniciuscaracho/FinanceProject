@@ -59,6 +59,40 @@ test('a chamada da home continua levando a uma seção válida sem perguntas cad
   assert.match(home, /Estamos preparando mais temas/);
 });
 
+test('exibe os produtos OLLED na home, sem criar uma página separada', () => {
+  const { saida } = gerar('loja-olled', {
+    produtosLoja: [{
+      id: 'OLLED-01',
+      nome: 'Luminária de teste',
+      categoria: 'Iluminação',
+      icone: 'lampada',
+      linkAfiliado: 'https://meli.la/1jWxppn',
+      urlProduto: 'https://www.mercadolivre.com.br/item/MLB123456',
+      imagem: 'https://http2.mlstatic.com/imagem.webp',
+    }, {
+      id: 'OLLED-02',
+      nome: 'Spot de teste',
+      categoria: 'Iluminação',
+      icone: 'lampada',
+      linkAfiliado: 'https://meli.la/1Gx7CeS',
+      urlProduto: 'https://www.mercadolivre.com.br/item/MLB123457',
+      imagem: 'https://http2.mlstatic.com/imagem-2.webp',
+    }],
+  });
+  const home = ler(saida, 'index.html');
+  const sitemap = ler(saida, 'sitemap.xml');
+
+  assert.match(home, /<h2 id="t-produtos-olled">Produtos da loja OLLED<\/h2>/);
+  assert.match(home, /href="https:\/\/meli\.la\/1jWxppn"/);
+  assert.match(home, /rel="sponsored nofollow noopener"/);
+  assert.match(home, /data-produto="OLLED-01"/);
+  assert.match(home, /data-posicao="catalogo"/);
+  assert.match(home, /Perfil Social Casa Resolvida/);
+  assert.ok(home.indexOf('href="https://meli.la/1jWxppn"') < home.indexOf('href="https://meli.la/1Gx7CeS"'));
+  assert.doesNotMatch(home, /href="\/loja-olled\//);
+  assert.doesNotMatch(sitemap, /loja-olled/);
+});
+
 test('produção publica só os produtos "Publicado", com a foto do anúncio e a ilustração como reserva', () => {
   const r = gerar('producao');
   assert.equal(r.visiveis.length, 2);

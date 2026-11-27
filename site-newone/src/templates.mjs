@@ -36,6 +36,7 @@ const ILUSTRACAO_HERO = bruto(`<svg class="hero__arte" viewBox="0 0 480 420" ari
 
 export function criarTemplates(ctx) {
   const { config, modo, assets, analytics } = ctx;
+  const produtosLoja = ctx.produtosLoja ?? [];
   const preview = modo === 'preview';
   const url = (caminho) => `${config.basePath}${caminho}`;
   const abs = (caminho) => (config.url ? `${config.url}${config.basePath}${caminho}` : null);
@@ -79,6 +80,26 @@ export function criarTemplates(ctx) {
       <span class="btn btn--primario btn--bloco" aria-hidden="true">Ver produto</span>
     </div>
     ${preview && !p.publicado ? h`<span class="selo selo--rascunho">Rascunho</span>` : ''}
+  </article>
+</li>`;
+  }
+
+  function cardLoja(p) {
+    const produto = {
+      ...p,
+      categoria: { nome: p.categoria, slug: 'manutencao', tom: 'salvia' },
+      foto: p.imagem ? { src: p.imagem, remota: true, grande: null, origem: 'Mercado Livre' } : null,
+    };
+
+    return h`<li class="grade__item">
+  <article class="card tom-salvia">
+    ${midia(produto, 'card__midia', { decorativa: true })}
+    <div class="card__corpo">
+      <p class="card__cat">${produto.categoria.nome}</p>
+      <h3 class="card__titulo">${produto.nome}</h3>
+      <p class="card__beneficio">Confira as opções e condições do anúncio no Mercado Livre.</p>
+      <a class="btn btn--parceiro btn--bloco" href="${produto.linkAfiliado}" target="_blank" rel="sponsored nofollow noopener" data-parceiro="mercadolivre" data-produto="${produto.id}" data-nome="${produto.nome}" data-categoria="${produto.categoria.nome}" data-posicao="catalogo">Ver no Mercado Livre ${icone('externo')}<span class="sr"> (abre em nova aba)</span></a>
+    </div>
   </article>
 </li>`;
   }
@@ -223,6 +244,7 @@ ${bannerCookies()}
   </div>
 </section>
 
+      ${produtosLoja.length ? h`<p><a class="btn btn--contorno" href="#produtos-olled">Ver produtos da loja OLLED</a></p>` : ''}
 <section class="secao" id="problemas" aria-labelledby="t-problemas">
   <div class="wrap">
     <h2 id="t-problemas">O que você quer resolver?</h2>
@@ -267,6 +289,17 @@ ${bannerCookies()}
     <h2 id="t-como">Como a Casa Resolvida pode ajudar</h2>
     <ol class="passos">
       <li><span class="passo__icone">${icone('busca')}</span><h3>Comece pelo problema</h3><p>Explore situações comuns da casa e encontre ideias relacionadas ao que está acontecendo.</p></li>
+${produtosLoja.length
+  ? h`<section class="secao secao--alt" id="produtos-olled" aria-labelledby="t-produtos-olled">
+  <div class="wrap">
+    <h2 id="t-produtos-olled">Produtos da loja OLLED</h2>
+    <p class="secao__sub">Confira os itens e acesse cada recomendação no Mercado Livre.</p>
+    <ul class="grade">${produtosLoja.map(cardLoja)}</ul>
+    <p class="secao__nota">Os links de afiliado abrem o Perfil Social Casa Resolvida com o produto correspondente em destaque; selecione “Ir para produto” para acessar o anúncio. Podemos receber uma comissão se você comprar, sem custo adicional. Preços e disponibilidade podem mudar.</p>
+  </div>
+</section>`
+  : ''}
+
       <li><span class="passo__icone">${icone('lista-check')}</span><h3>Entenda o que observar</h3><p>Cada página explica o problema, uma solução possível e os pontos de atenção antes de escolher um produto.</p></li>
       <li><span class="passo__icone">${icone('carrinho-compras')}</span><h3>Compare nas lojas parceiras</h3><p>Quando um produto fizer sentido, você pode conferir as opções e condições diretamente na loja.</p></li>
     </ol>

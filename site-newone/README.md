@@ -44,6 +44,12 @@ Para trocar o produto de uma linha, cole o novo link no painel: a foto antiga é
 
 Quem prefere a planilha pode continuar usando: preencha **Link afiliado ML** / **Link afiliado Shopee** e **Status** (aba **Catálogo 30**) e rode `npm run anuncios` para ler as fotos. Só lembre que o painel tem prioridade nos campos que ele já gravou.
 
+## Catálogo da loja OLLED
+
+Os produtos adicionais do Mercado Livre ficam em [conteudo/produtos-loja.json](conteudo/produtos-loja.json) e aparecem na página inicial, sem exigir página editorial individual. Em cada item, mantenha juntos `urlProduto` e `linkAfiliado` correspondentes; os cards usam o link afiliado e mostram a foto do anúncio.
+
+Esse catálogo é uma cópia estática: novos anúncios ou mudanças na loja só aparecem depois de atualizar o arquivo e gerar/publicar o site novamente.
+
 ## Regras que o build aplica
 
 - O link de afiliado precisa ser `https`, de um domínio oficial do parceiro (`meli.la`, `mercadolivre.com.br`, `s.shopee.com.br`…) e do produto. São recusados link de busca ou listagem, página inicial, encurtadores externos e link de um parceiro na coluna do outro. Se o painel gerar um domínio novo, adicione-o em `dominiosExtras` no [site.config.json](site.config.json).
@@ -61,7 +67,7 @@ Quem prefere a planilha pode continuar usando: preencha **Link afiliado ML** / *
 
 ## Medição de visitas e cliques
 
-Configure `analytics` no [site.config.json](site.config.json) com `plausible`, `umami` ou `ga4`. O clique em cada botão de afiliado envia o evento `clique_afiliado` com `parceiro`, `produto_id`, `produto`, `categoria` e `posicao`. A posição é `meio` (botão dentro do texto, no celular) ou `caixa` (caixa "Onde comprar"), o que permite comparar qual converte mais. Com o GA4 o site pede autorização de cookies antes de medir.
+Configure `analytics` no [site.config.json](site.config.json) com `plausible`, `umami` ou `ga4`. O clique em cada botão de afiliado envia o evento `clique_afiliado` com `parceiro`, `produto_id`, `produto`, `categoria` e `posicao`. A posição pode ser `meio` (botão dentro do texto, no celular), `caixa` (caixa "Onde comprar") ou `catalogo` (seção da loja OLLED na home), o que permite comparar qual converte mais. Com o GA4 o site pede autorização de cookies antes de medir.
 
 ## Pins no Pinterest
 
