@@ -65,6 +65,7 @@ test('substitui os produtos antigos pelos produtos OLLED em "Produtos que podem 
       id: 'OLLED-01',
       nome: 'Luminária de teste',
       categoria: 'Iluminação',
+      problema: 'A iluminação do ambiente precisa de reforço.',
       icone: 'lampada',
       linkAfiliado: 'https://meli.la/1jWxppn',
       urlProduto: 'https://www.mercadolivre.com.br/item/MLB123456',
@@ -73,6 +74,7 @@ test('substitui os produtos antigos pelos produtos OLLED em "Produtos que podem 
       id: 'OLLED-02',
       nome: 'Spot de teste',
       categoria: 'Iluminação',
+      problema: 'Faltam pontos de luz direcionáveis.',
       icone: 'lampada',
       linkAfiliado: 'https://meli.la/1Gx7CeS',
       urlProduto: 'https://www.mercadolivre.com.br/item/MLB123457',
@@ -89,11 +91,19 @@ test('substitui os produtos antigos pelos produtos OLLED em "Produtos que podem 
   assert.match(secao, /rel="sponsored nofollow noopener"/);
   assert.match(secao, /data-produto="OLLED-01"/);
   assert.match(secao, /data-posicao="catalogo"/);
+  assert.match(secao, /Pode ajudar quando:<\/strong> A iluminação do ambiente precisa de reforço\./);
   assert.match(secao, /Perfil Social Casa Resolvida/);
   assert.ok(secao.indexOf('href="https://meli.la/1jWxppn"') < secao.indexOf('href="https://meli.la/1Gx7CeS"'));
   assert.doesNotMatch(secao, /href="\/produto\//);
   assert.doesNotMatch(home, /href="#produtos-olled"/);
   assert.doesNotMatch(sitemap, /loja-olled/);
+});
+
+test('exige uma situação de uso para cada produto do catálogo OLLED', () => {
+  assert.throws(
+    () => gerar('catalogo-sem-problema', { produtosLoja: [{ id: 'OLLED-01' }] }),
+    (e) => e instanceof ErroDeBuild && /produto 1 precisa informar o campo "problema"/.test(e.message),
+  );
 });
 
 test('produção publica só os produtos "Publicado", com a foto do anúncio e a ilustração como reserva', () => {

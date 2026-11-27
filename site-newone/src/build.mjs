@@ -186,6 +186,10 @@ export function construir(opcoes = {}) {
   if (!Array.isArray(produtosLoja)) {
     throw new ErroDeBuild('conteudo/produtos-loja.json precisa conter uma lista de produtos.');
   }
+  const produtoSemProblema = produtosLoja.findIndex((produto) => typeof produto?.problema !== 'string' || !produto.problema.trim());
+  if (produtoSemProblema !== -1) {
+    throw new ErroDeBuild(`conteudo/produtos-loja.json: produto ${produtoSemProblema + 1} precisa informar o campo "problema".`);
+  }
 
   if (erros.length && !preview) {
     throw new ErroDeBuild(`O site não foi gerado: ${erros.length} problema(s) impedem a publicação.`, erros);

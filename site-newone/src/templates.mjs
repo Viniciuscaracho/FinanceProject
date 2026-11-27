@@ -97,7 +97,7 @@ export function criarTemplates(ctx) {
     <div class="card__corpo">
       <p class="card__cat">${produto.categoria.nome}</p>
       <h3 class="card__titulo">${produto.nome}</h3>
-      <p class="card__beneficio">Confira as opções e condições do anúncio no Mercado Livre.</p>
+      <p class="card__beneficio"><strong>Pode ajudar quando:</strong> ${produto.problema}</p>
       <a class="btn btn--parceiro btn--bloco" href="${produto.linkAfiliado}" target="_blank" rel="sponsored nofollow noopener" data-parceiro="mercadolivre" data-produto="${produto.id}" data-nome="${produto.nome}" data-categoria="${produto.categoria.nome}" data-posicao="catalogo">Ver no Mercado Livre ${icone('externo')}<span class="sr"> (abre em nova aba)</span></a>
     </div>
   </article>
@@ -276,7 +276,7 @@ ${bannerCookies()}
 <section class="secao" id="destaques" aria-labelledby="t-destaques">
   <div class="wrap">
     <h2 id="t-destaques">Produtos que podem ajudar</h2>
-    <p class="secao__sub">Confira os produtos da loja OLLED e acesse as opções disponíveis no Mercado Livre.</p>
+    <p class="secao__sub">Veja em quais situações cada produto pode ser útil e confira compatibilidade e condições no anúncio.</p>
     ${produtosLoja.length
       ? h`<ul class="grade">${produtosLoja.map(cardLoja)}</ul>
     <p class="secao__nota">Os links de afiliado abrem o Perfil Social Casa Resolvida com o produto correspondente em destaque; selecione “Ir para produto” para acessar o anúncio. Podemos receber uma comissão se você comprar, sem custo adicional. Preços e disponibilidade podem mudar.</p>`

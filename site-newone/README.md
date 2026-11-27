@@ -46,7 +46,7 @@ Quem prefere a planilha pode continuar usando: preencha **Link afiliado ML** / *
 
 ## Catálogo da loja OLLED
 
-Os produtos adicionais do Mercado Livre ficam em [conteudo/produtos-loja.json](conteudo/produtos-loja.json) e aparecem na página inicial, sem exigir página editorial individual. Em cada item, mantenha juntos `urlProduto` e `linkAfiliado` correspondentes; os cards usam o link afiliado e mostram a foto do anúncio.
+Os produtos adicionais do Mercado Livre ficam em [conteudo/produtos-loja.json](conteudo/produtos-loja.json) e aparecem na página inicial, sem exigir página editorial individual. Em cada item, mantenha juntos `urlProduto` e `linkAfiliado` correspondentes e informe `problema` com uma situação de uso possível, sem prometer resultado; os cards mostram essa situação e a foto do anúncio.
 
 Esse catálogo é uma cópia estática: novos anúncios ou mudanças na loja só aparecem depois de atualizar o arquivo e gerar/publicar o site novamente.
 
