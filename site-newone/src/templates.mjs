@@ -1,7 +1,7 @@
 import { bruto, h } from './html.mjs';
 import { icone, iconeDeCategoria } from './icones.mjs';
 import { dataBR, esc, formatarBRL, truncar } from './util.mjs';
-import { escolherDestaques, intercalarPorCategoria, ordenar, relacionados } from './catalogo.mjs';
+import { intercalarPorCategoria, ordenar, relacionados } from './catalogo.mjs';
 
 const COLUNA_DO_LINK = { mercadolivre: 'Link afiliado ML', shopee: 'Link afiliado Shopee' };
 const NOMES_REDES = { instagram: 'Instagram', pinterest: 'Pinterest', tiktok: 'TikTok' };
@@ -226,7 +226,6 @@ ${bannerCookies()}
 
   // ---------- Início ----------
   function inicio() {
-    const destaques = escolherDestaques(ctx.produtos, 8);
     const problemas = intercalarPorCategoria(ctx.produtos.filter((p) => p.pergunta), 6);
     const contagem = (cat) => ctx.produtos.filter((p) => p.categoria.slug === cat.slug).length;
 
@@ -244,7 +243,7 @@ ${bannerCookies()}
   </div>
 </section>
 
-      ${produtosLoja.length ? h`<p><a class="btn btn--contorno" href="#produtos-olled">Ver produtos da loja OLLED</a></p>` : ''}
+      ${produtosLoja.length ? h`<p><a class="btn btn--contorno" href="#destaques">Ver produtos da loja OLLED</a></p>` : ''}
 <section class="secao" id="problemas" aria-labelledby="t-problemas">
   <div class="wrap">
     <h2 id="t-problemas">O que você quer resolver?</h2>
@@ -277,10 +276,11 @@ ${bannerCookies()}
 <section class="secao" id="destaques" aria-labelledby="t-destaques">
   <div class="wrap">
     <h2 id="t-destaques">Produtos que podem ajudar</h2>
-    <p class="secao__sub">Conheça opções parceiras e veja os detalhes e pontos de atenção de cada produto.</p>
-    ${destaques.length
-      ? h`<ul class="grade">${destaques.map(card)}</ul>`
-      : h`<p class="vazio">Estamos selecionando as primeiras soluções. Volte em breve.</p>`}
+    <p class="secao__sub">Confira os produtos da loja OLLED e acesse as opções disponíveis no Mercado Livre.</p>
+    ${produtosLoja.length
+      ? h`<ul class="grade">${produtosLoja.map(cardLoja)}</ul>
+    <p class="secao__nota">Os links de afiliado abrem o Perfil Social Casa Resolvida com o produto correspondente em destaque; selecione “Ir para produto” para acessar o anúncio. Podemos receber uma comissão se você comprar, sem custo adicional. Preços e disponibilidade podem mudar.</p>`
+      : h`<p class="vazio">Estamos preparando os produtos. Volte em breve.</p>`}
   </div>
 </section>
 
@@ -289,17 +289,6 @@ ${bannerCookies()}
     <h2 id="t-como">Como a Casa Resolvida pode ajudar</h2>
     <ol class="passos">
       <li><span class="passo__icone">${icone('busca')}</span><h3>Comece pelo problema</h3><p>Explore situações comuns da casa e encontre ideias relacionadas ao que está acontecendo.</p></li>
-${produtosLoja.length
-  ? h`<section class="secao secao--alt" id="produtos-olled" aria-labelledby="t-produtos-olled">
-  <div class="wrap">
-    <h2 id="t-produtos-olled">Produtos da loja OLLED</h2>
-    <p class="secao__sub">Confira os itens e acesse cada recomendação no Mercado Livre.</p>
-    <ul class="grade">${produtosLoja.map(cardLoja)}</ul>
-    <p class="secao__nota">Os links de afiliado abrem o Perfil Social Casa Resolvida com o produto correspondente em destaque; selecione “Ir para produto” para acessar o anúncio. Podemos receber uma comissão se você comprar, sem custo adicional. Preços e disponibilidade podem mudar.</p>
-  </div>
-</section>`
-  : ''}
-
       <li><span class="passo__icone">${icone('lista-check')}</span><h3>Entenda o que observar</h3><p>Cada página explica o problema, uma solução possível e os pontos de atenção antes de escolher um produto.</p></li>
       <li><span class="passo__icone">${icone('carrinho-compras')}</span><h3>Compare nas lojas parceiras</h3><p>Quando um produto fizer sentido, você pode conferir as opções e condições diretamente na loja.</p></li>
     </ol>

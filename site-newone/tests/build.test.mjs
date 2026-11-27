@@ -59,7 +59,7 @@ test('a chamada da home continua levando a uma seção válida sem perguntas cad
   assert.match(home, /Estamos preparando mais temas/);
 });
 
-test('exibe os produtos OLLED na home, sem criar uma página separada', () => {
+test('substitui os produtos antigos pelos produtos OLLED em "Produtos que podem ajudar"', () => {
   const { saida } = gerar('loja-olled', {
     produtosLoja: [{
       id: 'OLLED-01',
@@ -81,15 +81,18 @@ test('exibe os produtos OLLED na home, sem criar uma página separada', () => {
   });
   const home = ler(saida, 'index.html');
   const sitemap = ler(saida, 'sitemap.xml');
+  const secao = /<section class="secao" id="destaques"[\s\S]*?<\/section>/.exec(home)?.[0];
 
-  assert.match(home, /<h2 id="t-produtos-olled">Produtos da loja OLLED<\/h2>/);
-  assert.match(home, /href="https:\/\/meli\.la\/1jWxppn"/);
-  assert.match(home, /rel="sponsored nofollow noopener"/);
-  assert.match(home, /data-produto="OLLED-01"/);
-  assert.match(home, /data-posicao="catalogo"/);
-  assert.match(home, /Perfil Social Casa Resolvida/);
-  assert.ok(home.indexOf('href="https://meli.la/1jWxppn"') < home.indexOf('href="https://meli.la/1Gx7CeS"'));
-  assert.doesNotMatch(home, /href="\/loja-olled\//);
+  assert.ok(secao);
+  assert.match(secao, /<h2 id="t-destaques">Produtos que podem ajudar<\/h2>/);
+  assert.match(secao, /href="https:\/\/meli\.la\/1jWxppn"/);
+  assert.match(secao, /rel="sponsored nofollow noopener"/);
+  assert.match(secao, /data-produto="OLLED-01"/);
+  assert.match(secao, /data-posicao="catalogo"/);
+  assert.match(secao, /Perfil Social Casa Resolvida/);
+  assert.ok(secao.indexOf('href="https://meli.la/1jWxppn"') < secao.indexOf('href="https://meli.la/1Gx7CeS"'));
+  assert.doesNotMatch(secao, /href="\/produto\//);
+  assert.doesNotMatch(home, /href="#produtos-olled"/);
   assert.doesNotMatch(sitemap, /loja-olled/);
 });
 
