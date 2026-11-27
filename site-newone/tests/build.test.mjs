@@ -32,6 +32,33 @@ const todasAsPaginas = (saida) => {
   return lista;
 };
 
+test('a home começa pelas dúvidas da pessoa e apresenta produtos depois', () => {
+  const editorialComPerguntas = {
+    ...editorial,
+    CR001: { ...editorial.CR001, pergunta: 'Pouco espaço embaixo da pia?' },
+    CR003: { ...editorial.CR003, pergunta: 'Como organizar a cozinha?' },
+  };
+  const { saida } = gerar('home-problemas', { editorial: editorialComPerguntas });
+  const home = ler(saida, 'index.html');
+  const problemas = home.indexOf('id="problemas"');
+  const categorias = home.indexOf('id="categorias"');
+  const destaques = home.indexOf('id="destaques"');
+
+  assert.match(home, /<h1>O que está dando trabalho na sua casa\?<\/h1>/);
+  assert.match(home, /Ver problemas comuns/);
+  assert.match(home, /O que você quer resolver\?/);
+  assert.ok(problemas >= 0 && problemas < categorias && categorias < destaques);
+});
+
+test('a chamada da home continua levando a uma seção válida sem perguntas cadastradas', () => {
+  const { saida } = gerar('home-sem-perguntas');
+  const home = ler(saida, 'index.html');
+
+  assert.match(home, /href="#problemas">Ver problemas comuns/);
+  assert.match(home, /id="problemas"/);
+  assert.match(home, /Estamos preparando mais temas/);
+});
+
 test('produção publica só os produtos "Publicado", com a foto do anúncio e a ilustração como reserva', () => {
   const r = gerar('producao');
   assert.equal(r.visiveis.length, 2);

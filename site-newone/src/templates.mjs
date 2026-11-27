@@ -213,19 +213,33 @@ ${bannerCookies()}
 <section class="hero">
   <div class="wrap hero__in">
     <div class="hero__texto">
-      <p class="eyebrow">Guia de soluções para a casa</p>
-      <h1>Pequenas soluções para uma casa mais prática.</h1>
-      <p class="hero__sub">Ideias e produtos úteis para resolver tarefas do dia a dia.</p>
-      <p class="hero__explica">A ${config.nome} é um guia de produtos úteis para casa: você entende para que cada um serve e compra direto na loja parceira, no Mercado Livre ou na Shopee. Sem carrinho e sem cadastro.</p>
-      <p><a class="btn btn--primario btn--grande" href="#categorias">Explorar soluções</a></p>
+      <p class="eyebrow">Orientação prática para o dia a dia</p>
+      <h1>O que está dando trabalho na sua casa?</h1>
+      <p class="hero__sub">Encontre ideias para entender problemas e cuidar melhor dos espaços.</p>
+      <p class="hero__explica">Escolha uma situação para conhecer soluções possíveis, o que observar e quando é melhor chamar um profissional. Quando um produto pode ajudar, mostramos opções nas lojas parceiras.</p>
+      <p><a class="btn btn--primario btn--grande" href="#problemas">Ver problemas comuns</a></p>
     </div>
     <div class="hero__visual">${ILUSTRACAO_HERO}</div>
   </div>
 </section>
 
-<section class="secao" id="categorias" aria-labelledby="t-categorias">
+<section class="secao" id="problemas" aria-labelledby="t-problemas">
   <div class="wrap">
-    <h2 id="t-categorias">Navegue por categoria</h2>
+    <h2 id="t-problemas">O que você quer resolver?</h2>
+    <p class="secao__sub">Escolha uma situação para entender o problema, conhecer soluções possíveis e saber o que observar antes de comprar.</p>
+    ${problemas.length
+      ? h`<ul class="problemas">${problemas.map((p) => h`<li><a class="problema tom-${p.categoria.tom}" href="${url(caminhoProduto(p))}">
+      <span class="problema__q">${p.pergunta}</span>
+      <span class="problema__a">${icone('seta')} ${p.nome}</span>
+    </a></li>`)}</ul>`
+      : h`<p class="vazio">Estamos preparando mais temas. Enquanto isso, explore as categorias abaixo.</p>`}
+  </div>
+</section>
+
+<section class="secao secao--alt" id="categorias" aria-labelledby="t-categorias">
+  <div class="wrap">
+    <h2 id="t-categorias">Explore também por ambiente</h2>
+    <p class="secao__sub">Veja ideias e produtos organizados por cômodo e necessidade.</p>
     <ul class="cats">${config.categorias.map((c) => {
       const n = contagem(c);
       return h`<li><a class="cat tom-${c.tom}" href="${url(caminhoCategoria(c))}">
@@ -238,35 +252,23 @@ ${bannerCookies()}
   </div>
 </section>
 
-<section class="secao secao--alt" id="destaques" aria-labelledby="t-destaques">
+<section class="secao" id="destaques" aria-labelledby="t-destaques">
   <div class="wrap">
-    <h2 id="t-destaques">Soluções em destaque</h2>
+    <h2 id="t-destaques">Produtos que podem ajudar</h2>
+    <p class="secao__sub">Conheça opções parceiras e veja os detalhes e pontos de atenção de cada produto.</p>
     ${destaques.length
       ? h`<ul class="grade">${destaques.map(card)}</ul>`
       : h`<p class="vazio">Estamos selecionando as primeiras soluções. Volte em breve.</p>`}
   </div>
 </section>
 
-${problemas.length >= 2
-  ? h`<section class="secao" id="problemas" aria-labelledby="t-problemas">
-  <div class="wrap">
-    <h2 id="t-problemas">Escolhas para problemas do dia a dia</h2>
-    <p class="secao__sub">Comece pelo problema. A gente mostra uma solução e explica o que conferir antes de comprar.</p>
-    <ul class="problemas">${problemas.map((p) => h`<li><a class="problema tom-${p.categoria.tom}" href="${url(caminhoProduto(p))}">
-      <span class="problema__q">${p.pergunta}</span>
-      <span class="problema__a">${icone('seta')} ${p.nome}</span>
-    </a></li>`)}</ul>
-  </div>
-</section>`
-  : ''}
-
 <section class="secao secao--alt" id="como-funciona" aria-labelledby="t-como">
   <div class="wrap">
-    <h2 id="t-como">Como funciona</h2>
+    <h2 id="t-como">Como a Casa Resolvida pode ajudar</h2>
     <ol class="passos">
-      <li><span class="passo__icone">${icone('busca')}</span><h3>Encontramos soluções úteis</h3><p>Escolhemos produtos que resolvem problemas comuns da casa, sem excesso de opções.</p></li>
-      <li><span class="passo__icone">${icone('lista-check')}</span><h3>Explicamos para que servem</h3><p>Cada página diz qual problema o produto resolve, para quem faz sentido e o que conferir antes de comprar.</p></li>
-      <li><span class="passo__icone">${icone('carrinho-compras')}</span><h3>Você compra com a loja parceira</h3><p>Os botões levam ao anúncio no Mercado Livre ou na Shopee, onde a compra é feita e acompanhada.</p></li>
+      <li><span class="passo__icone">${icone('busca')}</span><h3>Comece pelo problema</h3><p>Explore situações comuns da casa e encontre ideias relacionadas ao que está acontecendo.</p></li>
+      <li><span class="passo__icone">${icone('lista-check')}</span><h3>Entenda o que observar</h3><p>Cada página explica o problema, uma solução possível e os pontos de atenção antes de escolher um produto.</p></li>
+      <li><span class="passo__icone">${icone('carrinho-compras')}</span><h3>Compare nas lojas parceiras</h3><p>Quando um produto fizer sentido, você pode conferir as opções e condições diretamente na loja.</p></li>
     </ol>
     <p class="secao__nota">Alguns links são de afiliado: podemos receber uma comissão se você comprar, sem custo adicional para você. <a href="${url('/transparencia/')}">Saiba mais</a></p>
   </div>
