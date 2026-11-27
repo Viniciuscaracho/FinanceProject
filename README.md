@@ -9,6 +9,20 @@ barbearias/salões). Rails + React (Vite) + wrapper Android WebView.
 > fala em "BarberManagement". Isso é histórico — o produto atual é o **Orbi**,
 > e o foco descrito abaixo é a direção pra onde ele está indo.
 
+## Site estático (Casa Resolvida) no Cloudflare Pages
+
+O projeto estático foi adicionado em `site-newone/` para publicação em
+`https://casaresolvida.orbinutri.com.br/`.
+
+Configuração recomendada no Cloudflare Pages:
+
+- **Branch:** `stage`
+- **Root directory:** `site-newone`
+- **Build command:** `npm run build`
+- **Build output directory:** `dist`
+
+Observação: o `build` atualiza a pasta `site-newone/dist/`.
+
 ---
 
 ## Novo foco: uma camada de IA sobre a relação treinador–atleta

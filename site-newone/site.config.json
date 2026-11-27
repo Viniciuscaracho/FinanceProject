@@ -1,0 +1,75 @@
+{
+  "nome": "Casa Resolvida",
+  "slogan": "Pequenas soluções. Uma casa mais prática.",
+  "descricao": "Catálogo curado de soluções simples e acessíveis para organização, cozinha, lavanderia e pequenos reparos. Você entende para que serve e compra na loja parceira.",
+  "idioma": "pt-BR",
+  "url": "https://casaresolvida.orbinutri.com.br",
+  "basePath": "",
+  "contato": {
+    "email": ""
+  },
+  "redes": {
+    "instagram": "",
+    "pinterest": "",
+    "tiktok": ""
+  },
+  "analytics": {
+    "provedor": "nenhum",
+    "id": "",
+    "dominio": "",
+    "script": ""
+  },
+  "precos": {
+    "maxIdadeDias": 14
+  },
+  "planilha": {
+    "arquivo": "dados/catalogo.xlsx",
+    "aba": "Catálogo 30"
+  },
+  "parceiros": {
+    "mercadolivre": {
+      "nome": "Mercado Livre",
+      "botao": "Ver opções no Mercado Livre",
+      "dominiosExtras": []
+    },
+    "shopee": {
+      "nome": "Shopee",
+      "botao": "Ver opções na Shopee",
+      "dominiosExtras": []
+    }
+  },
+  "categorias": [
+    {
+      "slug": "organizacao",
+      "nome": "Organização",
+      "quadro": "Organização da casa",
+      "tom": "salvia",
+      "descricao": "Pia, gavetas, geladeira, banheiro e os cantos que sobram.",
+      "intro": "Soluções para dar lugar a cada coisa: embaixo da pia, nas gavetas, na geladeira, no banheiro e nos cantos que sobram. Cada produto explica o que resolve e o que medir antes de comprar."
+    },
+    {
+      "slug": "cozinha",
+      "nome": "Cozinha",
+      "quadro": "Cozinha prática",
+      "tom": "areia",
+      "descricao": "Pia, bancada, preparo e armários mais práticos.",
+      "intro": "Acessórios para deixar a pia e a bancada mais livres e o preparo das refeições mais ágil, sem ocupar mais espaço do que o necessário."
+    },
+    {
+      "slug": "lavanderia",
+      "nome": "Lavanderia",
+      "quadro": "Lavanderia pequena",
+      "tom": "menta",
+      "descricao": "Roupa suja, secagem e produtos de limpeza no lugar.",
+      "intro": "Cestos, varais, prateleiras e acessórios para uma lavanderia mais organizada, mesmo quando o espaço é pequeno."
+    },
+    {
+      "slug": "manutencao",
+      "nome": "Manutenção",
+      "quadro": "Pequenos reparos em casa",
+      "tom": "terracota",
+      "descricao": "Ferramentas e itens para pequenos reparos.",
+      "intro": "Itens básicos para pequenos ajustes e reparos simples em casa. Para o que for grande, elétrico ou envolver gás, chame um profissional."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="painel-token" content="{{TOKEN}}">
+  <title>Painel de links</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/painel/painel.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo__texto">
+      <h1>Painel de links</h1>
+      <p>Cole os links em cada produto. O que você cola é salvo na hora e já aparece no site.</p>
+    </div>
+    <div class="topo__acoes">
+      <a class="botao" href="/" target="_blank" rel="noopener">Ver o site</a>
+      <button type="button" class="botao" id="atualizar-fotos">Atualizar fotos</button>
+      <button type="button" class="botao botao--principal" id="gerar-producao">Gerar site para publicar</button>
+    </div>
+  </header>
+
+  <main>
+    <p class="resumo" id="resumo"></p>
+    <p class="aviso-geral" id="aviso-geral" role="status" hidden></p>
+
+    <div class="ferramentas">
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar produtos"></div>
+      <label class="busca">
+        <span class="sr">Buscar produto</span>
+        <input type="search" id="busca" placeholder="Buscar por nome, código ou categoria" autocomplete="off">
+      </label>
+    </div>
+
+    <ol class="lista" id="lista" aria-busy="true"></ol>
+    <p class="vazio" id="vazio" hidden>Nenhum produto neste filtro.</p>
+  </main>
+
+  <dialog id="dialogo" aria-labelledby="dialogo-titulo">
+    <h2 id="dialogo-titulo"></h2>
+    <p id="dialogo-texto"></p>
+    <pre id="dialogo-saida" tabindex="0"></pre>
+    <button type="button" class="botao botao--principal" id="dialogo-fechar">Fechar</button>
+  </dialog>
+
+  <noscript><p class="aviso-geral">Ative o JavaScript do navegador para usar o painel.</p></noscript>
+  <script src="/painel/painel.js" defer></script>
+</body>
+</html>

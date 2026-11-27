@@ -1,0 +1,543 @@
+import { bruto, h } from './html.mjs';
+import { icone, iconeDeCategoria } from './icones.mjs';
+import { dataBR, esc, formatarBRL, truncar } from './util.mjs';
+import { escolherDestaques, intercalarPorCategoria, ordenar, relacionados } from './catalogo.mjs';
+
+const COLUNA_DO_LINK = { mercadolivre: 'Link afiliado ML', shopee: 'Link afiliado Shopee' };
+const NOMES_REDES = { instagram: 'Instagram', pinterest: 'Pinterest', tiktok: 'TikTok' };
+
+const frase = (texto) => (/[.!?…]$/.test(texto) ? texto : `${texto}.`);
+const jsonLd = (dados) => bruto(`<script type="application/ld+json">${JSON.stringify(dados).replace(/</g, '\\u003c')}</script>`);
+
+const LOGO_MARCA = bruto(
+  '<svg class="logo__marca" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="logo__fundo" width="32" height="32" rx="9"/><path class="logo__traco" d="M7.5 15.2 16 8l8.5 7.2"/><path class="logo__traco" d="M9.5 14v9a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-9"/><path class="logo__traco logo__check" d="M13 18.5l2.5 2.5 4.5-5"/></svg>',
+);
+
+// Ilustração decorativa do topo da home: uma prateleira arrumada.
+const ILUSTRACAO_HERO = bruto(`<svg class="hero__arte" viewBox="0 0 480 420" aria-hidden="true" focusable="false">
+<rect width="480" height="420" rx="34" fill="#e8efe8"/>
+<circle cx="392" cy="86" r="46" fill="#f5eee0"/>
+<rect x="44" y="40" width="96" height="116" rx="10" fill="#faf8f3" stroke="#b7cbbb" stroke-width="4"/>
+<path d="M92 40v116M44 98h96" stroke="#b7cbbb" stroke-width="4"/>
+<rect x="36" y="196" width="408" height="12" rx="6" fill="#1e3d33"/>
+<path d="M70 208v22h20M410 208v22h-20" stroke="#1e3d33" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="64" y="140" width="56" height="56" rx="10" fill="#eadfc9"/><rect x="70" y="128" width="44" height="14" rx="5" fill="#b45a36"/>
+<rect x="140" y="112" width="40" height="84" rx="12" fill="#7f9d89"/><rect x="150" y="98" width="20" height="16" rx="4" fill="#2c5545"/>
+<path d="M208 196l8-50h76l8 50z" fill="#c4704c"/><path d="M212 172h84M215 150h78" stroke="#b45a36" stroke-width="4"/>
+<rect x="346" y="154" width="48" height="42" rx="8" fill="#eadfc9"/>
+<path d="M370 154c-24-6-30-34-26-52 24 4 36 26 26 52zM370 154c20-8 36-26 34-48-22 6-36 26-34 48z" fill="#3b6b57"/>
+<rect x="36" y="342" width="408" height="12" rx="6" fill="#1e3d33"/>
+<path d="M70 354v22h20M410 354v22h-20" stroke="#1e3d33" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="66" y="270" width="92" height="72" rx="10" fill="#faf8f3" stroke="#7f9d89" stroke-width="4"/><path d="M66 296h92" stroke="#7f9d89" stroke-width="4"/>
+<rect x="176" y="290" width="70" height="52" rx="10" fill="#b7cbbb"/><rect x="176" y="276" width="70" height="14" rx="5" fill="#7f9d89"/>
+<path d="M276 342v-34a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v34z" fill="#f8e9e1" stroke="#c4704c" stroke-width="4"/><path d="M336 312h22a10 10 0 0 1 0 20h-22" fill="none" stroke="#c4704c" stroke-width="4"/>
+<rect x="388" y="304" width="36" height="38" rx="8" fill="#2c5545"/><rect x="394" y="294" width="24" height="12" rx="4" fill="#d3e0d5"/>
+</svg>`);
+
+export function criarTemplates(ctx) {
+  const { config, modo, assets, analytics } = ctx;
+  const preview = modo === 'preview';
+  const url = (caminho) => `${config.basePath}${caminho}`;
+  const abs = (caminho) => (config.url ? `${config.url}${config.basePath}${caminho}` : null);
+  const parceiros = Object.entries(config.parceiros);
+
+  const caminhoCategoria = (cat) => `/categoria/${cat.slug}/`;
+  const caminhoProduto = (p) => `/produto/${p.slug}/`;
+
+  const paginasMenu = [
+    ...config.categorias.map((c) => ({ href: caminhoCategoria(c), nome: c.nome })),
+    { href: '/sobre/', nome: 'Sobre' },
+  ];
+
+  // Foto do anúncio (ou própria) com a ilustração como reserva: se a foto não carregar, o site.js troca para ela.
+  const midia = (p, classe, { principal = false, decorativa = false } = {}) => {
+    const ilustracao = icone(p.icone || iconeDeCategoria(p.categoria.slug), 'midia__icone');
+    const foto = p.foto;
+    if (!foto) return h`<div class="${classe} ${classe}--arte">${ilustracao}</div>`;
+    const src = foto.remota ? foto.src : url(foto.src);
+    const srcset = principal && foto.grande ? bruto(` srcset="${esc(src)} 1x, ${esc(foto.grande)} 2x"`) : '';
+    const carga = bruto(principal ? ' fetchpriority="high"' : ' loading="lazy"');
+    const alt = decorativa ? '' : p.imagemAlt || p.nome;
+    return h`<div class="${classe} ${classe}--foto" data-midia="${classe}"><img src="${src}"${srcset}${carga} decoding="async" alt="${alt}" data-foto><span class="midia__reserva">${ilustracao}</span></div>`;
+  };
+
+  const precoLinha = (p, classe = 'preco') =>
+    p.preco
+      ? h`<p class="${classe}">Referência: <strong>${formatarBRL(p.preco.valor)}</strong> <span>conferido em ${dataBR(p.preco.data)}; pode mudar conforme vendedor, frete e cupom.</span></p>`
+      : '';
+
+  function card(p) {
+    const lojas = p.links.map((l) => l.parceiro).join(' ');
+    return h`<li class="grade__item" data-ordem="${p.prioridade * 1000 + p.ordem}" data-nome="${p.nome}" data-lojas="${lojas}">
+  <article class="card tom-${p.categoria.tom}">
+    ${midia(p, 'card__midia', { decorativa: true })}
+    <div class="card__corpo">
+      <p class="card__cat">${p.categoria.nome}</p>
+      <h3 class="card__titulo"><a class="card__link" href="${url(caminhoProduto(p))}">${p.nome}</a></h3>
+      <p class="card__beneficio">${frase(p.resumo)}</p>
+      ${p.preco ? h`<p class="card__preco">${formatarBRL(p.preco.valor)} <small>em ${dataBR(p.preco.data)}</small></p>` : ''}
+      <span class="btn btn--primario btn--bloco" aria-hidden="true">Ver produto</span>
+    </div>
+    ${preview && !p.publicado ? h`<span class="selo selo--rascunho">Rascunho</span>` : ''}
+  </article>
+</li>`;
+  }
+
+  const cabecalho = (ativo) => h`<header class="topo">
+  <div class="wrap topo__in">
+    <a class="logo" href="${url('/')}" aria-label="${config.nome}: página inicial">${LOGO_MARCA}<span class="logo__nome">${config.nome}</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal">${icone('menu')}<span>Menu</span></button>
+    <nav class="menu" id="menu-principal" aria-label="Principal">
+      <ul>${paginasMenu.map((i) => h`<li><a href="${url(i.href)}"${i.href === ativo ? bruto(' aria-current="page"') : ''}>${i.nome}</a></li>`)}</ul>
+    </nav>
+  </div>
+</header>`;
+
+  const redes = Object.entries(config.redes).filter(([, valor]) => valor);
+
+  const rodape = () => h`<footer class="rodape">
+  <div class="wrap">
+    <div class="rodape__grade">
+      <div class="rodape__marca">
+        <a class="logo logo--claro" href="${url('/')}" aria-label="${config.nome}: página inicial">${LOGO_MARCA}<span class="logo__nome">${config.nome}</span></a>
+        <p>${config.slogan}</p>
+      </div>
+      <nav aria-label="Informações do site">
+        <h2 class="rodape__titulo">O site</h2>
+        <ul>
+          <li><a href="${url('/sobre/')}">Sobre</a></li>
+          <li><a href="${url('/transparencia/')}">Transparência e afiliados</a></li>
+          ${ctx.temContato ? h`<li><a href="${url('/contato/')}">Contato</a></li>` : ''}
+          <li><a href="${url('/privacidade/')}">Privacidade</a></li>
+          ${analytics.provedor === 'ga4' ? h`<li><button class="rodape__botao" type="button" data-cookies="abrir">Preferências de cookies</button></li>` : ''}
+        </ul>
+      </nav>
+      <nav aria-label="Categorias">
+        <h2 class="rodape__titulo">Categorias</h2>
+        <ul>${config.categorias.map((c) => h`<li><a href="${url(caminhoCategoria(c))}">${c.nome}</a></li>`)}</ul>
+      </nav>
+      ${redes.length
+        ? h`<nav aria-label="Redes sociais"><h2 class="rodape__titulo">Siga</h2><ul>${redes.map(([id, link]) => h`<li><a href="${link}" rel="noopener" target="_blank">${NOMES_REDES[id] ?? id}</a></li>`)}</ul></nav>`
+        : ''}
+    </div>
+    <p class="rodape__aviso">A ${config.nome} é um guia de recomendações e não vende produtos: a compra acontece nas lojas parceiras. Alguns links são de afiliado e, se você comprar por eles, podemos receber uma comissão, sem custo adicional para você. Preços e disponibilidade mudam; confira sempre no anúncio.</p>
+    <p class="rodape__copy">© ${ctx.ano} ${config.nome}</p>
+  </div>
+</footer>`;
+
+  const bannerCookies = () =>
+    analytics.provedor === 'ga4'
+      ? h`<div class="cookies" id="cookies" role="dialog" aria-labelledby="cookies-titulo" hidden>
+  <p id="cookies-titulo"><strong>Cookies de análise.</strong> Usamos o Google Analytics para entender quais páginas ajudam mais. Você autoriza? <a href="${url('/privacidade/')}">Saiba mais</a></p>
+  <div class="cookies__acoes">
+    <button class="btn btn--primario" type="button" data-cookies="aceitar">Aceitar</button>
+    <button class="btn btn--contorno" type="button" data-cookies="recusar">Recusar</button>
+  </div>
+</div>`
+      : '';
+
+  const atributosAnalytics = () => {
+    if (analytics.provedor === 'nenhum') return '';
+    const attrs = { 'data-an': analytics.provedor, 'data-an-id': analytics.id, 'data-an-src': analytics.script, 'data-an-dominio': analytics.dominio };
+    return bruto(
+      Object.entries(attrs)
+        .filter(([, v]) => v)
+        .map(([k, v]) => ` ${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`)
+        .join(''),
+    );
+  };
+
+  function pagina({ titulo, descricao, caminho, corpo, ativo = '', og = 'website', imagem = null, dadosEstruturados = [], noindex = false }) {
+    const tituloCompleto = caminho === '/' ? `${config.nome}: ${config.slogan}` : `${titulo} | ${config.nome}`;
+    const canonica = abs(caminho);
+    const semIndexar = noindex || preview;
+    return h`<!doctype html>
+<html lang="${config.idioma}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${tituloCompleto}</title>
+<meta name="description" content="${descricao}">
+${semIndexar ? bruto('<meta name="robots" content="noindex, nofollow">') : ''}
+${canonica ? h`<link rel="canonical" href="${canonica}">` : ''}
+<meta property="og:type" content="${og}">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="${config.nome}">
+<meta property="og:title" content="${tituloCompleto}">
+<meta property="og:description" content="${descricao}">
+${canonica ? h`<meta property="og:url" content="${canonica}">` : ''}
+${imagem ? h`<meta property="og:image" content="${imagem}"><meta name="twitter:card" content="summary_large_image">` : bruto('<meta name="twitter:card" content="summary">')}
+<meta name="theme-color" content="#1e3d33">
+<link rel="icon" href="${url('/favicon.svg')}" type="image/svg+xml">
+<link rel="stylesheet" href="${url(assets.css)}">
+<noscript><style>.menu-btn{display:none!important}.menu{display:block!important}</style></noscript>
+${dadosEstruturados.map(jsonLd)}
+</head>
+<body${atributosAnalytics()}>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+${preview ? bruto('<div class="faixa-previa" role="status"><strong>Pré-visualização.</strong> Esta versão mostra rascunhos e não deve ser publicada. Para gerar o site publicável, rode <code>npm run build</code>.</div>') : ''}
+${cabecalho(ativo)}
+<main id="conteudo" tabindex="-1">
+${corpo}
+</main>
+${rodape()}
+${bannerCookies()}
+<script src="${url(assets.js)}" defer></script>
+</body>
+</html>
+`;
+  }
+
+  const migalhas = (itens) => h`<nav class="migalhas" aria-label="Você está em"><div class="wrap"><ol>${itens.map((i, n) =>
+    n === itens.length - 1 ? h`<li aria-current="page">${i.nome}</li>` : h`<li><a href="${url(i.href)}">${i.nome}</a></li>`,
+  )}</ol></div></nav>`;
+
+  const listaMigalhas = (itens) => ({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: itens.map((i, n) => ({
+      '@type': 'ListItem',
+      position: n + 1,
+      name: i.nome,
+      ...(abs(i.href) ? { item: abs(i.href) } : {}),
+    })),
+  });
+
+  // ---------- Início ----------
+  function inicio() {
+    const destaques = escolherDestaques(ctx.produtos, 8);
+    const problemas = intercalarPorCategoria(ctx.produtos.filter((p) => p.pergunta), 6);
+    const contagem = (cat) => ctx.produtos.filter((p) => p.categoria.slug === cat.slug).length;
+
+    const corpo = h`
+<section class="hero">
+  <div class="wrap hero__in">
+    <div class="hero__texto">
+      <p class="eyebrow">Guia de soluções para a casa</p>
+      <h1>Pequenas soluções para uma casa mais prática.</h1>
+      <p class="hero__sub">Ideias e produtos úteis para resolver tarefas do dia a dia.</p>
+      <p class="hero__explica">A ${config.nome} é um guia de produtos úteis para casa: você entende para que cada um serve e compra direto na loja parceira, no Mercado Livre ou na Shopee. Sem carrinho e sem cadastro.</p>
+      <p><a class="btn btn--primario btn--grande" href="#categorias">Explorar soluções</a></p>
+    </div>
+    <div class="hero__visual">${ILUSTRACAO_HERO}</div>
+  </div>
+</section>
+
+<section class="secao" id="categorias" aria-labelledby="t-categorias">
+  <div class="wrap">
+    <h2 id="t-categorias">Navegue por categoria</h2>
+    <ul class="cats">${config.categorias.map((c) => {
+      const n = contagem(c);
+      return h`<li><a class="cat tom-${c.tom}" href="${url(caminhoCategoria(c))}">
+        <span class="cat__icone">${icone(iconeDeCategoria(c.slug), 'cat__svg')}</span>
+        <span class="cat__nome">${c.nome}</span>
+        <span class="cat__desc">${c.descricao}</span>
+        <span class="cat__acao">${n ? `${n} ${n === 1 ? 'solução' : 'soluções'} · ` : ''}Explorar categoria ${icone('seta')}</span>
+      </a></li>`;
+    })}</ul>
+  </div>
+</section>
+
+<section class="secao secao--alt" id="destaques" aria-labelledby="t-destaques">
+  <div class="wrap">
+    <h2 id="t-destaques">Soluções em destaque</h2>
+    ${destaques.length
+      ? h`<ul class="grade">${destaques.map(card)}</ul>`
+      : h`<p class="vazio">Estamos selecionando as primeiras soluções. Volte em breve.</p>`}
+  </div>
+</section>
+
+${problemas.length >= 2
+  ? h`<section class="secao" id="problemas" aria-labelledby="t-problemas">
+  <div class="wrap">
+    <h2 id="t-problemas">Escolhas para problemas do dia a dia</h2>
+    <p class="secao__sub">Comece pelo problema. A gente mostra uma solução e explica o que conferir antes de comprar.</p>
+    <ul class="problemas">${problemas.map((p) => h`<li><a class="problema tom-${p.categoria.tom}" href="${url(caminhoProduto(p))}">
+      <span class="problema__q">${p.pergunta}</span>
+      <span class="problema__a">${icone('seta')} ${p.nome}</span>
+    </a></li>`)}</ul>
+  </div>
+</section>`
+  : ''}
+
+<section class="secao secao--alt" id="como-funciona" aria-labelledby="t-como">
+  <div class="wrap">
+    <h2 id="t-como">Como funciona</h2>
+    <ol class="passos">
+      <li><span class="passo__icone">${icone('busca')}</span><h3>Encontramos soluções úteis</h3><p>Escolhemos produtos que resolvem problemas comuns da casa, sem excesso de opções.</p></li>
+      <li><span class="passo__icone">${icone('lista-check')}</span><h3>Explicamos para que servem</h3><p>Cada página diz qual problema o produto resolve, para quem faz sentido e o que conferir antes de comprar.</p></li>
+      <li><span class="passo__icone">${icone('carrinho-compras')}</span><h3>Você compra com a loja parceira</h3><p>Os botões levam ao anúncio no Mercado Livre ou na Shopee, onde a compra é feita e acompanhada.</p></li>
+    </ol>
+    <p class="secao__nota">Alguns links são de afiliado: podemos receber uma comissão se você comprar, sem custo adicional para você. <a href="${url('/transparencia/')}">Saiba mais</a></p>
+  </div>
+</section>`;
+
+    return pagina({
+      titulo: config.nome,
+      descricao: config.descricao,
+      caminho: '/',
+      corpo,
+      dadosEstruturados: [
+        { '@context': 'https://schema.org', '@type': 'WebSite', name: config.nome, description: config.descricao, inLanguage: config.idioma, ...(abs('/') ? { url: abs('/') } : {}) },
+        ...(abs('/')
+          ? [{ '@context': 'https://schema.org', '@type': 'Organization', name: config.nome, url: abs('/'), description: config.descricao, ...(redes.length ? { sameAs: redes.map(([, link]) => link) } : {}) }]
+          : []),
+      ],
+    });
+  }
+
+  // ---------- Categoria ----------
+  function categoria(cat) {
+    const lista = ordenar(ctx.produtos.filter((p) => p.categoria.slug === cat.slug));
+    const lojasPresentes = parceiros.filter(([id]) => lista.some((p) => p.links.some((l) => l.parceiro === id)));
+    const filtrarPorLoja = lojasPresentes.length > 0 && lista.some((p) => lojasPresentes.some(([id]) => !p.links.some((l) => l.parceiro === id)));
+    const ordenavel = lista.length >= 4;
+    const outras = config.categorias.filter((c) => c.slug !== cat.slug);
+    const itens = [
+      { href: '/', nome: 'Início' },
+      { href: caminhoCategoria(cat), nome: cat.nome },
+    ];
+
+    const corpo = h`
+${migalhas(itens)}
+<header class="pagina-topo tom-${cat.tom}">
+  <div class="wrap">
+    <p class="eyebrow">Categoria</p>
+    <h1>${cat.nome}</h1>
+    <p class="lede">${cat.intro}</p>
+  </div>
+</header>
+<section class="secao" aria-labelledby="t-lista">
+  <div class="wrap">
+    <h2 class="sr" id="t-lista">Soluções em ${cat.nome}</h2>
+    ${lista.length
+      ? h`${ordenavel || filtrarPorLoja
+          ? h`<div class="barra" data-barra hidden>
+      ${ordenavel ? h`<label class="barra__campo">Ordenar por <select data-ordenar><option value="recomendados">Recomendados</option><option value="az">Nome (A–Z)</option></select></label>` : ''}
+      ${filtrarPorLoja ? h`<label class="barra__campo">Loja <select data-loja><option value="">Todas</option>${lojasPresentes.map(([id, info]) => h`<option value="${id}">${info.nome}</option>`)}</select></label>` : ''}
+      <p class="barra__contagem" data-contagem aria-live="polite"></p>
+    </div>`
+          : ''}
+    <ul class="grade" data-lista>${lista.map(card)}</ul>
+    <p class="vazio" data-vazio hidden>Nenhuma solução encontrada com esse filtro.</p>`
+      : h`<p class="vazio">Ainda estamos selecionando soluções para esta categoria. Volte em breve ou explore as outras.</p>`}
+    <div class="outras">
+      <h2>Veja também</h2>
+      <ul class="outras__lista">${outras.map((c) => h`<li><a class="btn btn--contorno" href="${url(caminhoCategoria(c))}">${c.nome}</a></li>`)}</ul>
+    </div>
+  </div>
+</section>`;
+
+    return pagina({
+      titulo: `${cat.nome}: soluções para a casa`,
+      descricao: truncar(cat.intro),
+      caminho: caminhoCategoria(cat),
+      ativo: caminhoCategoria(cat),
+      corpo,
+      dadosEstruturados: [
+        listaMigalhas(itens),
+        ...(abs(caminhoCategoria(cat)) && lista.length
+          ? [
+              {
+                '@context': 'https://schema.org',
+                '@type': 'CollectionPage',
+                name: `${cat.nome}: soluções para a casa`,
+                description: cat.intro,
+                url: abs(caminhoCategoria(cat)),
+                mainEntity: {
+                  '@type': 'ItemList',
+                  itemListElement: lista.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(caminhoProduto(p)), name: p.nome })),
+                },
+              },
+            ]
+          : []),
+      ],
+    });
+  }
+
+  // ---------- Produto ----------
+  function painelEditor(p) {
+    const linhas = parceiros.map(([id, info]) => {
+      const ok = p.links.find((l) => l.parceiro === id);
+      const inv = p.linksInvalidos.find((l) => l.parceiro === id);
+      if (ok) return { classe: 'ok', texto: `Link ${info.nome}: válido` };
+      if (inv) return { classe: 'erro', texto: `Link ${info.nome} inválido: ${inv.erros.join('; ')}` };
+      return { classe: 'falta', texto: `Link ${info.nome}: pendente (cole o link no painel ou preencha "${COLUNA_DO_LINK[id] ?? id}" na planilha)` };
+    });
+    linhas.push(
+      p.camposFaltando.length
+        ? { classe: 'falta', texto: `Conteúdo editorial incompleto: faltam ${p.camposFaltando.join(', ')}` }
+        : { classe: 'ok', texto: 'Conteúdo editorial completo' },
+    );
+    linhas.push(p.preco ? { classe: 'ok', texto: 'Preço será exibido (com data de conferência)' } : { classe: 'neutro', texto: 'Preço não exibido' });
+    if (p.foto && !p.foto.remota) linhas.push({ classe: 'ok', texto: 'Foto própria (conteudo/imagens) em uso' });
+    else if (p.foto) {
+      linhas.push({
+        classe: 'ok',
+        texto: p.anuncio.titulo
+          ? `Foto do anúncio no ${p.anuncio.nome} (lida em ${dataBR(p.anuncio.verificadoEm)}): “${p.anuncio.titulo}”`
+          : `Foto informada pelo link da foto, no painel (lida em ${dataBR(p.anuncio.verificadoEm)})`,
+      });
+    } else if (p.links.length) linhas.push({ classe: 'falta', texto: `Sem foto: cole o link da foto no painel, rode "npm run anuncios" ou coloque conteudo/imagens/${p.id}.webp` });
+    return h`<aside class="editor" aria-label="Painel do editor (aparece só na pré-visualização)">
+  <p class="editor__titulo">${p.publicado ? 'Produto publicado' : 'Rascunho'} · status “${p.status}” · linha ${p.linha} da planilha</p>
+  <ul>${linhas.map((l) => h`<li class="editor__${l.classe}">${l.texto}</li>`)}</ul>
+  <p class="editor__busca">Buscas de referência (<strong>não são links de afiliado</strong>):
+    ${parceiros.map(([id, info]) => (p.buscas[id] ? h`<a href="${p.buscas[id]}" target="_blank" rel="noopener noreferrer">${info.nome}</a> ` : ''))}</p>
+</aside>`;
+  }
+
+  // data-posicao permite comparar nos relatórios qual posição do botão gera mais cliques.
+  const botoes = (p, posicao) =>
+    p.links.map(
+      (l) =>
+        h`<a class="btn btn--parceiro" href="${l.url}" target="_blank" rel="sponsored nofollow noopener" data-parceiro="${l.parceiro}" data-produto="${p.id}" data-nome="${p.nome}" data-categoria="${p.categoria.nome}" data-posicao="${posicao}">${l.botao} ${icone('externo')}<span class="sr"> (abre em nova aba)</span></a>`,
+    );
+
+  // Botão no meio do texto, depois do "o que observar": o leitor já sabe o que conferir. Some no desktop, onde a caixa lateral fica sempre visível.
+  function ctaMeio(p) {
+    if (!p.links.length) return '';
+    return h`<aside class="cta-meio" aria-label="Onde comprar">
+      <p class="cta-meio__texto"><strong>Já sabe o que conferir?</strong> Veja as opções deste produto na loja parceira.</p>
+      <div class="cta-meio__botoes">${botoes(p, 'meio')}</div>
+      <p class="cta-meio__aviso">Link de afiliado: podemos receber uma comissão se você comprar, sem custo adicional para você. <a href="${url('/transparencia/')}">Saiba mais</a></p>
+    </aside>`;
+  }
+
+  function blocoCompra(p) {
+    const n = p.links.length;
+    return h`<section class="compra" id="comprar" aria-labelledby="t-comprar">
+  <h2 id="t-comprar">Onde comprar</h2>
+  <p>Escolha a loja parceira para ver as opções deste tipo de produto. O link abre em uma nova aba.</p>
+  <div class="compra__botoes">
+    ${botoes(p, 'caixa')}
+    ${preview
+      ? p.linksPendentes.map((id) => h`<span class="btn btn--desativado" aria-disabled="true">${config.parceiros[id].nome}: link de afiliado pendente</span>`)
+      : ''}
+  </div>
+  ${precoLinha(p, 'preco preco--compra')}
+  ${n
+    ? h`<p class="compra__aviso"><strong>Transparência:</strong> Podemos receber uma comissão se você comprar ${n > 1 ? 'por estes links' : 'por este link'}, sem custo adicional para você. <a href="${url('/transparencia/')}">Saiba mais</a></p>`
+    : ''}
+  <p class="compra__aviso">Preços e disponibilidade mudam e variam por vendedor. Confira medidas, material e condições no anúncio antes de comprar.</p>
+</section>`;
+  }
+
+  function produto(p) {
+    const cat = p.categoria;
+    const itens = [
+      { href: '/', nome: 'Início' },
+      { href: caminhoCategoria(cat), nome: cat.nome },
+      { href: caminhoProduto(p), nome: p.nome },
+    ];
+    const outros = relacionados(p, ctx.produtos, 3);
+    const semConteudo = !p.problema && !p.solucao;
+
+    const corpo = h`
+${migalhas(itens)}
+<article class="produto">
+  <header class="produto__topo tom-${cat.tom}">
+    <div class="wrap produto__topo-in">
+      <figure class="produto__figura">
+        ${midia(p, 'produto__midia', { principal: true })}
+        ${p.foto?.origem ? h`<figcaption class="produto__credito">Foto do anúncio no ${p.foto.origem}</figcaption>` : ''}
+      </figure>
+      <div class="produto__intro">
+        <p class="eyebrow"><a href="${url(caminhoCategoria(cat))}">${cat.nome}</a></p>
+        <h1>${p.titulo}</h1>
+        <p class="lede">${frase(p.resumo)}</p>
+        ${precoLinha(p)}
+        ${p.links.length ? h`<p><a class="link-ancora" href="#comprar">Ver onde comprar ${icone('seta')}</a></p>` : ''}
+      </div>
+    </div>
+  </header>
+  <div class="wrap produto__corpo">
+    <div class="produto__texto">
+    ${preview ? painelEditor(p) : ''}
+    ${semConteudo
+      ? h`<p class="vazio">O conteúdo desta página ainda está sendo escrito.</p>`
+      : h`<section class="bloco" aria-labelledby="t-problema">
+      <h2 id="t-problema"><span class="bloco__icone">${icone('info')}</span>O problema</h2>
+      <p>${p.problema}</p>
+    </section>
+    <section class="bloco" aria-labelledby="t-solucao">
+      <h2 id="t-solucao"><span class="bloco__icone">${icone('lampada')}</span>A solução</h2>
+      <p>${p.solucao}</p>
+    </section>
+    <section class="bloco" aria-labelledby="t-observar">
+      <h2 id="t-observar"><span class="bloco__icone">${icone('regua')}</span>O que observar antes de comprar</h2>
+      <ul class="checklist">${p.observar.map((o) => h`<li>${icone('check', 'ic ic--check')}<span>${o}</span></li>`)}</ul>
+    </section>
+    ${ctaMeio(p)}
+    <section class="bloco" aria-labelledby="t-quem">
+      <h2 id="t-quem"><span class="bloco__icone">${icone('pessoas')}</span>Para quem pode valer a pena</h2>
+      <p>${p.paraQuem}</p>
+    </section>
+    <section class="bloco bloco--atencao" aria-labelledby="t-atencao">
+      <h2 id="t-atencao"><span class="bloco__icone">${icone('alerta')}</span>Pontos de atenção</h2>
+      <p>${p.atencao}</p>
+    </section>`}
+    </div>
+    ${blocoCompra(p)}
+  </div>
+  ${outros.length
+    ? h`<section class="secao secao--alt" aria-labelledby="t-relacionados">
+    <div class="wrap">
+      <h2 id="t-relacionados">Mais soluções em ${cat.nome}</h2>
+      <ul class="grade">${outros.map(card)}</ul>
+    </div>
+  </section>`
+    : ''}
+</article>`;
+
+    const imagemAbs = p.foto ? (p.foto.remota ? (p.foto.grande ?? p.foto.src) : abs(p.foto.src)) : null;
+    return pagina({
+      titulo: p.titulo,
+      descricao: truncar(`${frase(p.resumo)} ${p.solucao}`),
+      caminho: caminhoProduto(p),
+      ativo: caminhoCategoria(cat),
+      corpo,
+      og: 'article',
+      imagem: imagemAbs,
+      dadosEstruturados: [listaMigalhas(itens)],
+    });
+  }
+
+  // ---------- Páginas de texto ----------
+  function texto(doc) {
+    const corpo = h`
+${migalhas([{ href: '/', nome: 'Início' }, { href: `/${doc.slug}/`, nome: doc.titulo }])}
+<section class="texto">
+  <div class="wrap wrap--estreito">
+    <h1>${doc.titulo}</h1>
+    <div class="prosa">${bruto(doc.html)}</div>
+    ${doc.slug === 'contato' && redes.length
+      ? h`<p class="prosa">Você também nos encontra em: ${redes.map(([id, link], i) => h`${i ? ', ' : ''}<a href="${link}" rel="noopener" target="_blank">${NOMES_REDES[id] ?? id}</a>`)}.</p>`
+      : ''}
+  </div>
+</section>`;
+    return pagina({
+      titulo: doc.titulo,
+      descricao: doc.descricao,
+      caminho: `/${doc.slug}/`,
+      ativo: `/${doc.slug}/`,
+      corpo,
+    });
+  }
+
+  function erro404() {
+    const corpo = h`
+<section class="texto">
+  <div class="wrap wrap--estreito">
+    <p class="eyebrow">Erro 404</p>
+    <h1>Página não encontrada</h1>
+    <p class="lede">Esse endereço não existe ou mudou de lugar. Que tal começar por uma categoria?</p>
+    <ul class="outras__lista">${config.categorias.map((c) => h`<li><a class="btn btn--primario" href="${url(caminhoCategoria(c))}">${c.nome}</a></li>`)}</ul>
+    <p><a href="${url('/')}">Voltar para o início</a></p>
+  </div>
+</section>`;
+    return pagina({ titulo: 'Página não encontrada', descricao: 'A página que você procurou não foi encontrada.', caminho: '/404.html', corpo, noindex: true });
+  }
+
+  return { inicio, categoria, produto, texto, erro404, caminhoProduto, caminhoCategoria };
+}

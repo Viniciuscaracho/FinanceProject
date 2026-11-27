@@ -1,0 +1,19 @@
+{
+  "name": "casa-resolvida",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MVP do site Casa Resolvida: vitrine editorial de produtos úteis para casa (site estático, sem dependências).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/servir.mjs",
+    "painel": "node src/servir.mjs --abrir",
+    "preview": "node src/build.mjs --preview",
+    "build": "node src/build.mjs",
+    "anuncios": "node src/anuncios.mjs",
+    "pins": "node src/pins.mjs",
+    "test": "node --test"
+  }
+}

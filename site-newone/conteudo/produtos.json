@@ -1,0 +1,431 @@
+{
+  "CR001": {
+    "titulo": "Organizador ajustável para aproveitar o espaço embaixo da pia",
+    "icone": "armario-pia",
+    "problema": "Produtos de limpeza e utensílios ficam espalhados e dificultam o acesso ao espaço do armário.",
+    "solucao": "O organizador cria níveis ou áreas separadas para acomodar itens e liberar espaço.",
+    "observar": [
+      "Meça a largura e a altura disponíveis no armário.",
+      "Confira se há tubulações no caminho.",
+      "Verifique material, dimensões, capacidade e forma de montagem.",
+      "Veja se a estrutura é estável com os frascos cheios."
+    ],
+    "paraQuem": "Quem tem armário com espaço vertical pouco aproveitado e quer separar produtos de limpeza.",
+    "atencao": "Nem todo modelo serve em pias com sifão ou tubulação ocupando o espaço. Não existe modelo universal: confira as medidas do anúncio antes de comprar.",
+    "pergunta": "Pouco espaço embaixo da pia?"
+  },
+  "CR002": {
+    "titulo": "Prateleira adesiva para o box: espaço extra sem furar a parede",
+    "icone": "prateleira-parede",
+    "problema": "Shampoos e sabonetes acabam no chão ou empilhados num canto do box, e furar o azulejo nem sempre é uma opção, principalmente em imóvel alugado.",
+    "solucao": "Uma prateleira com fixação adesiva cria um apoio na parede do box sem furos. Há versões retas e de canto.",
+    "observar": [
+      "Confira a carga máxima informada e compare com o peso dos seus frascos.",
+      "Veja o material (plástico, aço inox, alumínio) e se resiste à umidade.",
+      "Verifique se o adesivo é indicado para azulejo ou outra superfície lisa.",
+      "Meça o espaço disponível na parede."
+    ],
+    "paraQuem": "Quem mora de aluguel ou não quer furar o box e precisa de um lugar fixo para poucos frascos.",
+    "atencao": "O adesivo depende de superfície lisa, limpa e seca; parede texturizada ou rejunte aparente podem não segurar. Respeite o tempo de cura antes de apoiar peso e não sobrecarregue.",
+    "pergunta": "Sem onde apoiar o shampoo no box?"
+  },
+  "CR003": {
+    "titulo": "Carrinho organizador estreito para aproveitar vãos entre móveis",
+    "icone": "carrinho",
+    "problema": "Existem vãos estreitos entre geladeira, máquina, armário ou parede que ficam sem uso.",
+    "solucao": "Um carrinho de poucos centímetros de largura e vários andares guarda itens em pé e sai do lugar sobre rodinhas quando você precisa.",
+    "observar": [
+      "Meça a largura real do vão e deixe uma folga para entrar e sair.",
+      "Confira a altura total e o espaço entre os andares.",
+      "Veja a carga suportada por andar e o material da estrutura.",
+      "Verifique se as rodas giram bem e se têm trava."
+    ],
+    "paraQuem": "Quem tem um vão sobrando na cozinha, lavanderia ou banheiro e quer guardar itens leves ou médios.",
+    "atencao": "A largura real varia entre modelos e as fotos podem enganar; confira as medidas no anúncio. Rodas e montagem são os pontos que mais mudam de um vendedor para outro, então leia as avaliações. Não é indicado para itens muito pesados."
+  },
+  "CR004": {
+    "titulo": "Organizador colmeia para gavetas: cada peça no seu lugar",
+    "icone": "modulos",
+    "problema": "Gavetas viram um amontoado de itens soltos, e achar o que precisa leva tempo.",
+    "solucao": "Um organizador tipo colmeia forma compartimentos individuais dentro da gaveta, e cada peça ganha o seu lugar.",
+    "observar": [
+      "Meça largura, profundidade e altura da gaveta.",
+      "Confira quantos organizadores vêm no kit e quantas divisórias tem cada um.",
+      "Veja o material (tecido ou plástico) e se ele mantém a forma com o uso.",
+      "Compare o tamanho das divisórias com o das suas peças (meias, roupas íntimas, lenços)."
+    ],
+    "paraQuem": "Quem quer separar meias, roupas íntimas, lenços e acessórios na gaveta do guarda-roupa.",
+    "atencao": "Um kit não se ajusta sozinho a qualquer gaveta: pode sobrar folga ou faltar espaço. Faça as contas antes de comprar.",
+    "pergunta": "Gavetas sempre bagunçadas?"
+  },
+  "CR005": {
+    "titulo": "Suporte adesivo para vassouras e rodos",
+    "icone": "vassoura",
+    "problema": "Vassouras, rodos e pás ficam encostados em cantos, caem com frequência e ocupam o chão.",
+    "solucao": "Um suporte na parede mantém cada item em pé ou pendurado, libera o chão e deixa tudo à mão.",
+    "observar": [
+      "Conte os encaixes ou ganchos e compare com o que você quer guardar.",
+      "Veja o peso suportado e o tipo de fixação (adesivo ou parafuso).",
+      "Verifique se o cabo dos seus itens cabe no encaixe.",
+      "Confira se a superfície da parede é compatível com o adesivo."
+    ],
+    "paraQuem": "Quem tem pouco espaço na área de serviço, varanda ou lavanderia e prefere não furar a parede.",
+    "atencao": "A fixação adesiva depende de parede lisa e limpa e tem limite de peso. Para itens pesados ou molhados, prefira a fixação com parafusos; alguns kits trazem as duas opções.",
+    "pergunta": "Vassouras sempre caindo no canto?"
+  },
+  "CR006": {
+    "titulo": "Cesto organizador para armários e prateleiras",
+    "icone": "cesto",
+    "problema": "Itens soltos em armários e prateleiras se misturam, ficam difíceis de achar e desperdiçam a altura do espaço.",
+    "solucao": "Cestos agrupam itens por tipo e, quando têm encaixe para empilhar, aproveitam a altura do armário.",
+    "observar": [
+      "Confira as dimensões externas e internas e compare com o armário.",
+      "Se a ideia é empilhar, confira se o modelo tem encaixe para isso e quantos cestos aguentam ficar um sobre o outro.",
+      "Verifique o material e se é fácil de limpar.",
+      "Prefira modelos com alças ou frente aberta para facilitar o acesso."
+    ],
+    "paraQuem": "Quem quer separar alimentos, itens de limpeza ou produtos de banheiro em armários e prateleiras.",
+    "atencao": "Para pegar o cesto de baixo é preciso desmontar a pilha: pense na frequência de uso antes de empilhar. Alguns modelos só são empilháveis quando estão leves."
+  },
+  "CR007": {
+    "titulo": "Organizador giratório 360° para armário e bancada",
+    "icone": "giratorio",
+    "problema": "Itens do fundo do armário ficam esquecidos, e é preciso tirar tudo para alcançar o que está atrás.",
+    "solucao": "A base giratória permite girar o conjunto e alcançar qualquer item sem mexer nos demais.",
+    "observar": [
+      "Meça o diâmetro e a altura e compare com a prateleira ou bancada.",
+      "Veja se a base gira com suavidade e tem borda para segurar os itens.",
+      "Confira a capacidade de peso.",
+      "Verifique se o material é fácil de limpar."
+    ],
+    "paraQuem": "Quem guarda temperos, molhos, cosméticos ou produtos de limpeza em armários fundos.",
+    "atencao": "A base redonda ocupa a prateleira inteira e pode desperdiçar os cantos. Itens altos podem não caber sob a prateleira de cima."
+  },
+  "CR008": {
+    "titulo": "Organizador de geladeira transparente: veja o que tem em cada prateleira",
+    "icone": "geladeira",
+    "problema": "Alimentos se perdem no fundo da geladeira, ficam esquecidos e acabam vencendo.",
+    "solucao": "Cestos e bandejas transparentes agrupam itens por tipo e deixam tudo visível; vários modelos puxam como uma gaveta.",
+    "observar": [
+      "Meça largura, profundidade e altura da prateleira da sua geladeira.",
+      "Confira no anúncio se o material é próprio para contato com alimentos.",
+      "Veja se pode ir à lava-louças ou se deve ser lavado à mão.",
+      "Verifique a capacidade e se há alças para puxar."
+    ],
+    "paraQuem": "Quem quer manter a geladeira organizada e encontrar tudo rapidamente.",
+    "atencao": "As prateleiras variam de uma geladeira para outra: meça a sua antes de escolher. Um organizador grande demais pode atrapalhar o uso do espaço.",
+    "pergunta": "Sempre esquece o que tem na geladeira?"
+  },
+  "CR009": {
+    "titulo": "Porta-ovos com tampa para a geladeira",
+    "icone": "ovos",
+    "problema": "Ovos soltos ou na embalagem original ocupam espaço, rolam e quebram com facilidade.",
+    "solucao": "Um porta-ovos com tampa mantém os ovos separados e pode ser empilhado dentro da geladeira.",
+    "observar": [
+      "Confira quantos ovos cabem.",
+      "Meça largura, profundidade e altura (com a tampa) e compare com a prateleira.",
+      "Veja se o material é próprio para alimentos e fácil de limpar.",
+      "Verifique se a tampa encaixa bem."
+    ],
+    "paraQuem": "Quem compra ovos em cartelas grandes e quer arrumar melhor a geladeira.",
+    "atencao": "Cada modelo comporta uma quantidade diferente: confira a capacidade no anúncio. O porta-ovos organiza; não substitui as orientações de conservação da embalagem."
+  },
+  "CR010": {
+    "titulo": "Dispenser de detergente com suporte para esponja",
+    "icone": "dispenser-pia",
+    "problema": "Frasco de detergente e esponja espalhados na pia molham a bancada e dão trabalho para arrumar.",
+    "solucao": "Um dispenser com bomba e apoio para a esponja concentra tudo em um só acessório e ajuda a manter a pia mais limpa.",
+    "observar": [
+      "Confira a capacidade do reservatório e o tipo de bomba.",
+      "Veja se o apoio da esponja escorre a água e é fácil de limpar.",
+      "Verifique a vedação e se o reabastecimento é simples.",
+      "Meça o espaço ao lado da torneira."
+    ],
+    "paraQuem": "Quem quer reduzir a bagunça na pia e usa sempre o mesmo detergente.",
+    "atencao": "A qualidade da bomba varia entre modelos: leia as avaliações sobre vazamento e durabilidade. Se você compra refil grande, confira se a abertura do reservatório facilita o abastecimento."
+  },
+  "CR011": {
+    "titulo": "Escorredor retrátil de silicone para pias pequenas",
+    "icone": "escorredor",
+    "problema": "Escorredores fixos ocupam a bancada o tempo todo, mesmo quando não há louça para secar.",
+    "solucao": "Um escorredor retrátil abre sobre a pia na hora de usar e recolhe depois, liberando espaço.",
+    "observar": [
+      "Confira as medidas com o escorredor aberto e fechado.",
+      "Veja o peso suportado: louças pesadas exigem estrutura reforçada.",
+      "Verifique se a pia comporta a largura quando aberto.",
+      "Cheque se o silicone resiste ao calor e é fácil de limpar."
+    ],
+    "paraQuem": "Quem tem pia pequena ou bancada apertada e lava pouca louça por vez.",
+    "atencao": "Pode não aguentar muita louça pesada de uma vez. Confira a carga máxima e meça o espaço sobre a pia antes de comprar.",
+    "pergunta": ""
+  },
+  "CR012": {
+    "titulo": "Cortador de legumes multifuncional para preparo mais rápido",
+    "icone": "talheres",
+    "problema": "Cortar muitos legumes à mão toma tempo e cansa.",
+    "solucao": "Um cortador multifuncional troca lâminas para fatiar, picar ou ralar, com pedaços mais uniformes.",
+    "observar": [
+      "Priorize modelos com proteção para as mãos (porta-alimentos, tampa ou luva).",
+      "Confira o material das lâminas e se são removíveis para lavar.",
+      "Veja quais lâminas vêm no kit e a capacidade do recipiente.",
+      "Leia as avaliações sobre durabilidade das lâminas."
+    ],
+    "paraQuem": "Quem cozinha com frequência ou prepara refeições para a semana e quer cortes mais uniformes.",
+    "atencao": "Lâminas exigem cuidado ao montar, usar e lavar, e devem ficar longe de crianças. A qualidade das lâminas varia bastante entre anúncios, então vale ler as avaliações com atenção."
+  },
+  "CR013": {
+    "titulo": "Suporte para tampas e frigideiras: armário mais fácil de usar",
+    "icone": "frigideira",
+    "problema": "Tampas e frigideiras empilhadas fazem barulho, escorregam e dificultam pegar a que está embaixo.",
+    "solucao": "Um suporte com divisórias deixa cada peça em pé e ao alcance da mão, dentro do armário ou sobre a bancada.",
+    "observar": [
+      "Conte as divisórias e veja se cabem as suas peças.",
+      "Meça largura, profundidade e altura do suporte e do armário.",
+      "Veja o material e se tem base antiderrapante.",
+      "Confira o espaço entre as divisórias para tampas com puxador alto."
+    ],
+    "paraQuem": "Quem tem muitas panelas e tampas e quer organizá-las no armário ou na bancada.",
+    "atencao": "Modelos estreitos podem não segurar frigideiras grandes. Confira o espaço entre as divisórias e a estabilidade do suporte."
+  },
+  "CR014": {
+    "titulo": "Potes organizadores para temperos: tudo padronizado e identificado",
+    "icone": "temperos",
+    "problema": "Temperos em embalagens diferentes ocupam espaço, tombam e são difíceis de identificar.",
+    "solucao": "Potes iguais, com tampa e identificação, padronizam o armário e deixam cada tempero fácil de achar; alguns kits vêm com suporte.",
+    "observar": [
+      "Confira quantos potes vêm no kit e a capacidade de cada um.",
+      "Veja se as tampas vedam bem e se os potes são fáceis de abrir.",
+      "Verifique o material e se é fácil de limpar.",
+      "Meça a altura do armário e o espaço na prateleira."
+    ],
+    "paraQuem": "Quem cozinha com frequência e usa muitos temperos.",
+    "atencao": "Potes de plástico podem manchar com temperos fortes, e nem todo kit vem com etiquetas ou suporte. Compare o que vem no kit."
+  },
+  "CR015": {
+    "titulo": "Tapete de silicone para a pia: menos respingos na bancada",
+    "icone": "gotas",
+    "problema": "Água e respingos escorrem pela bancada, e a área ao redor da pia vive molhada.",
+    "solucao": "Um tapete de silicone protege a superfície, segura respingos e facilita a limpeza.",
+    "observar": [
+      "Confira se é feito para a bancada ao lado da pia ou para o fundo da cuba.",
+      "Meça o espaço disponível.",
+      "Veja se tem canais ou furos para a água escorrer.",
+      "Verifique a resistência ao calor, se vai apoiar louça ou panelas quentes."
+    ],
+    "paraQuem": "Quem quer proteger a bancada, apoiar louça para secar ou reduzir poças perto da pia.",
+    "atencao": "Se a água ficar presa embaixo do tapete, pode acumular sujeira: levante, seque e lave de tempos em tempos. Não substitui um escorredor com drenagem.",
+    "pergunta": "Bancada sempre molhada?"
+  },
+  "CR016": {
+    "titulo": "Escorredor de louças compacto para bancadas pequenas",
+    "icone": "caneca",
+    "problema": "Escorredores grandes tomam a bancada inteira, e quem mora sozinho ou tem cozinha pequena raramente precisa de tanto espaço.",
+    "solucao": "Um escorredor compacto seca poucos pratos, copos e talheres por vez e ocupa menos espaço.",
+    "observar": [
+      "Confira quantos pratos e copos cabem.",
+      "Veja se tem bandeja de drenagem e como a água escoa.",
+      "Verifique o material e se ele resiste à umidade.",
+      "Meça o espaço da bancada."
+    ],
+    "paraQuem": "Quem mora sozinho, em casal ou em cozinha pequena e lava pouca louça por vez.",
+    "atencao": "A capacidade é pequena: a louça pode precisar secar em etapas. Sem boa drenagem, a água pode acumular na bancada.", "pergunta": "Sem espaço na pia para secar a louça?"
+  },
+  "CR017": {
+    "titulo": "Cesto de roupa dobrável para a lavanderia",
+    "icone": "roupa",
+    "problema": "Roupa suja se acumula no chão, e um cesto fixo ocupa espaço mesmo vazio.",
+    "solucao": "Um cesto dobrável recebe a roupa suja e, vazio, pode ser dobrado e guardado, o que ajuda em espaços pequenos.",
+    "observar": [
+      "Confira a capacidade e as dimensões.",
+      "Veja se a estrutura é firme quando cheia e se as alças aguentam o peso.",
+      "Verifique o material (tecido, tela, plástico) e se é lavável.",
+      "Prefira modelos com alças reforçadas."
+    ],
+    "paraQuem": "Quem tem pouco espaço, divide a casa com mais gente ou quer separar roupa clara e escura.",
+    "atencao": "Estruturas dobráveis podem perder a forma com o uso; leia as avaliações sobre durabilidade. Roupa úmida guardada no cesto pode gerar mau cheiro."
+  },
+  "CR018": {
+    "titulo": "Varal retrátil de parede para secar roupa em espaços pequenos",
+    "icone": "varal",
+    "problema": "Sem quintal ou com pouco espaço, secar roupa vira improviso.",
+    "solucao": "Um varal retrátil fixado na parede se estende quando necessário e recolhe quando não está em uso.",
+    "observar": [
+      "Confira o comprimento e quantos fios ou hastes o modelo tem.",
+      "Veja a carga máxima suportada.",
+      "Verifique o tipo de fixação e se serve para a sua parede (alvenaria, drywall, azulejo).",
+      "Meça a distância entre os pontos de apoio e a altura da instalação."
+    ],
+    "paraQuem": "Quem mora em apartamento, tem varanda ou área de serviço pequena e precisa secar roupa de vez em quando.",
+    "atencao": "A instalação exige furar a parede e usar buchas adequadas. Roupa molhada pesa bastante; respeite o limite de carga. Em caso de dúvida na instalação, chame um profissional.",
+    "pergunta": "Sem espaço para secar roupa?"
+  },
+  "CR019": {
+    "titulo": "Prateleira modular para lavanderia: use o espaço vertical",
+    "icone": "estante",
+    "problema": "Produtos de limpeza e cestos ocupam o chão, enquanto o espaço vertical da lavanderia fica vazio.",
+    "solucao": "Prateleiras modulares criam níveis de armazenamento e podem ser montadas no formato que cabe na sua área.",
+    "observar": [
+      "Meça largura, profundidade e altura disponíveis.",
+      "Confira a carga por prateleira e a estabilidade da estrutura.",
+      "Veja o material e se resiste à umidade.",
+      "Verifique se a montagem exige ferramentas e se dá para fixar na parede."
+    ],
+    "paraQuem": "Quem quer guardar produtos de limpeza, cestos e utensílios na lavanderia ou área de serviço.",
+    "atencao": "Estantes altas e leves podem tombar se forem carregadas no alto. Sempre que possível, fixe na parede e deixe o peso nos níveis de baixo."
+  },
+  "CR020": {
+    "titulo": "Pés antivibração para máquina de lavar: menos deslocamento e vibração",
+    "icone": "maquina",
+    "problema": "Na centrifugação, a máquina vibra, pode andar pelo piso e fazer barulho.",
+    "solucao": "Suportes de borracha ou material similar sob os pés da máquina ajudam a reduzir o deslocamento e a vibração transmitida ao piso.",
+    "observar": [
+      "Confira a capacidade de carga: máquina cheia é pesada.",
+      "Veja se o modelo é compatível com os pés da sua máquina.",
+      "Confira quantas peças vêm no anúncio: a máquina costuma ter 4 pés, e alguns kits trazem apenas 2.",
+      "Cheque o nivelamento da máquina depois de instalar."
+    ],
+    "paraQuem": "Quem tem máquina que anda ou vibra durante a centrifugação e quer amenizar o problema.",
+    "atencao": "Eles ajudam a reduzir, mas não eliminam vibração e ruído. Se a máquina balança muito, confira também o nivelamento e as orientações do manual."
+  },
+  "CR021": {
+    "titulo": "Dispenser hermético para sabão e amaciante",
+    "icone": "galao",
+    "problema": "Galões pesados são difíceis de dosar e deixam a área de serviço suja de produto escorrido.",
+    "solucao": "Recipientes do tipo dispenser (com torneira, bomba ou copo medidor) permitem guardar e dosar sabão e amaciante com menos desperdício.",
+    "observar": [
+      "Confira a capacidade e se o refil ou galão que você usa cabe.",
+      "Veja se a vedação é boa para evitar vazamentos.",
+      "Veja o tipo de tampa, torneira, bomba ou copo medidor.",
+      "Escolha um modelo em que dê para identificar o conteúdo."
+    ],
+    "paraQuem": "Quem compra sabão ou amaciante em refil grande e quer guardar e dosar melhor.",
+    "atencao": "Vedação e tampa são os pontos mais sensíveis: leia as avaliações sobre vazamento e umidade. Identifique o conteúdo para não confundir os produtos."
+  },
+  "CR022": {
+    "titulo": "Saco para lavar roupas delicadas na máquina",
+    "icone": "saco-delicado",
+    "problema": "Lingerie, meias e peças delicadas podem enroscar, esticar ou se perder na lavagem.",
+    "solucao": "O saco de malha protege as peças dentro da máquina e mantém tudo agrupado.",
+    "observar": [
+      "Confira os tamanhos incluídos no kit.",
+      "Veja a qualidade do zíper e se é fácil de fechar.",
+      "Verifique se a malha é adequada ao tipo de peça.",
+      "Não encha demais, para a lavagem ser eficaz."
+    ],
+    "paraQuem": "Quem lava lingerie, meias, peças com alças ou rendas e itens pequenos.",
+    "atencao": "Não substitui as instruções de lavagem da etiqueta da peça. Muito cheio, o saco prejudica a lavagem."
+  },
+  "CR023": {
+    "titulo": "Kit de ferramentas domésticas compacto para pequenos ajustes",
+    "icone": "ferramentas",
+    "problema": "Sem ferramentas básicas, qualquer ajuste ou montagem vira dor de cabeça.",
+    "solucao": "Um kit compacto reúne em uma só maleta as ferramentas manuais mais usadas em casa. A composição varia de kit para kit.",
+    "observar": [
+      "Confira a lista de itens: o número de peças não diz tudo, pois pontas e parafusos podem contar como peças.",
+      "Veja o material e o acabamento das ferramentas.",
+      "Verifique se a maleta fecha bem e organiza os itens.",
+      "Leia as avaliações sobre durabilidade."
+    ],
+    "paraQuem": "Quem está montando a casa, mora sozinho e quer o básico para pendurar um quadro ou montar um móvel.",
+    "atencao": "Kits de uso doméstico são pensados para trabalhos leves. Para uso pesado ou frequente, vale buscar ferramentas avulsas de melhor qualidade."
+  },
+  "CR024": {
+    "titulo": "Jogo de buchas e parafusos sortidos em maleta",
+    "icone": "parafuso",
+    "problema": "Na hora de pendurar algo, nunca tem a bucha ou o parafuso certo.",
+    "solucao": "Uma maleta com buchas e parafusos de vários tamanhos ajuda a ter a peça certa à mão.",
+    "observar": [
+      "Confira medidas, materiais e a quantidade de cada tipo.",
+      "Veja se o kit tem buchas para a sua parede (alvenaria, drywall).",
+      "Verifique a qualidade da maleta e dos compartimentos.",
+      "Leia as avaliações sobre o acabamento dos parafusos."
+    ],
+    "paraQuem": "Quem faz pequenas instalações, como prateleiras, quadros e cortinas, e quer ter variedade em casa.",
+    "atencao": "O tipo de bucha depende da parede e do peso a fixar. Para cargas pesadas, siga a recomendação do fabricante do item e, em dúvida, consulte um profissional."
+  },
+  "CR025": {
+    "titulo": "Fita veda-rosca: para que serve e quando usar",
+    "icone": "fita",
+    "problema": "Conexões roscadas de torneiras, registros e mangueiras podem pingar ou vazar.",
+    "solucao": "A fita de PTFE é enrolada na rosca antes de conectar e ajuda a vedar a junção.",
+    "observar": [
+      "Confira a largura e o comprimento do rolo.",
+      "Veja a cor e o uso indicado: a fita amarela costuma ser a indicada para gás e a branca para água; siga o que o fabricante informa.",
+      "Enrole no sentido certo e sem excesso.",
+      "Leia as instruções de uso do fabricante."
+    ],
+    "paraQuem": "Quem faz trocas simples em torneiras, chuveiros ou mangueiras e precisa vedar roscas.",
+    "atencao": "A fita ajuda em conexões roscadas; não resolve cano rachado nem borracha de vedação gasta. Para gás, use apenas produto específico e instalação por profissional habilitado. Se o vazamento persistir, chame um encanador."
+  },
+  "CR026": {
+    "titulo": "Vedação adesiva para portas e janelas: menos frestas e poeira",
+    "icone": "porta",
+    "problema": "Frestas deixam entrar poeira, vento e barulho.",
+    "solucao": "Fitas e borrachas adesivas preenchem o vão entre a porta ou janela e o batente, reduzindo a passagem de poeira e de corrente de ar.",
+    "observar": [
+      "Meça a largura da fresta e a espessura que a vedação deve ter.",
+      "Confira o material (espuma, borracha, escova).",
+      "Veja se o adesivo serve para a sua superfície (madeira, alumínio, PVC, vidro).",
+      "Calcule o comprimento total necessário."
+    ],
+    "paraQuem": "Quem tem portas ou janelas com frestas e quer reduzir poeira, vento e ruído.",
+    "atencao": "Ajuda a reduzir, mas não elimina infiltrações nem substitui o reparo de uma esquadria. Se a vedação for grossa demais, a porta ou janela pode não fechar. Limpe bem a superfície antes de colar.",
+    "pergunta": "Poeira entrando pelas frestas?"
+  },
+  "CR027": {
+    "titulo": "Kit de chaves de precisão para pequenos objetos",
+    "icone": "chave",
+    "problema": "Óculos, brinquedos, controles remotos e eletrônicos pequenos usam parafusos minúsculos que chaves comuns não alcançam.",
+    "solucao": "Um kit de chaves de precisão traz pontas e tamanhos variados para esses parafusos.",
+    "observar": [
+      "Confira os tipos de ponta (fenda, Phillips, Torx etc.) e os tamanhos.",
+      "Veja se o kit tem as pontas que o seu aparelho usa.",
+      "Verifique a qualidade das pontas e do cabo.",
+      "Leia as avaliações sobre desgaste das pontas."
+    ],
+    "paraQuem": "Quem faz pequenos reparos em óculos, controles e brinquedos ou troca pilhas em aparelhos lacrados.",
+    "atencao": "Desligue da tomada e retire a bateria antes de abrir qualquer aparelho. Não é para mexer na instalação elétrica da casa, e abrir um aparelho pode anular a garantia."
+  },
+  "CR028": {
+    "titulo": "Trava ou limitador de porta: evite batidas e proteja a parede",
+    "icone": "calco-porta",
+    "problema": "A maçaneta bate na parede ou a porta bate com o vento, deixando marcas e fazendo barulho.",
+    "solucao": "Um limitador (adesivo, parafusado ou com ímã) segura a porta e protege a parede.",
+    "observar": [
+      "Veja o tipo de fixação: os adesivos dispensam furos, os parafusados costumam ser mais firmes. Nos modelos com ímã, confira a força do ímã.",
+      "Meça a distância entre a porta e a parede ou o piso.",
+      "Confira onde ele será fixado (piso, parede ou rodapé).",
+      "Verifique o material."
+    ],
+    "paraQuem": "Quem quer proteger a parede da maçaneta ou manter a porta aberta sem calço improvisado.",
+    "atencao": "Meça a posição certa antes de fixar: mal posicionado, o limitador pode não alcançar a porta. Nos modelos adesivos, respeite o tempo de cura. Modelos com ímã podem não segurar portas pesadas ou com vento forte."
+  },
+  "CR029": {
+    "titulo": "Gancho adesivo multiuso para pendurar sem furar",
+    "icone": "gancho",
+    "problema": "Faltam pontos de apoio para pendurar toalhas, chaves, panos e utensílios, e furar nem sempre é opção.",
+    "solucao": "Ganchos adesivos criam pontos de apoio em superfícies lisas, sem furos.",
+    "observar": [
+      "Confira a carga declarada por gancho e respeite o limite.",
+      "Veja se a superfície (azulejo, vidro, metal, pintura lisa) é compatível.",
+      "Verifique o material e a resistência à umidade.",
+      "Cheque se o adesivo pode ser removido sem danificar a parede."
+    ],
+    "paraQuem": "Quem mora de aluguel ou quer organizar cozinha, banheiro e área de serviço sem furar.",
+    "atencao": "A fixação depende de superfície lisa, limpa e seca e tem limite de peso. Em parede texturizada ou com tinta frágil, pode não segurar ou descascar a pintura ao remover."
+  },
+  "CR030": {
+    "titulo": "Organizador de cabos e fios: menos emaranhado em mesas e tomadas",
+    "icone": "cabos",
+    "problema": "Fios soltos se embolam atrás de mesas, TVs e carregadores e dificultam a limpeza.",
+    "solucao": "Clips, presilhas e tiras prendem e guiam os fios, mantendo tudo no lugar.",
+    "observar": [
+      "Prefira kits com tamanhos variados e confira para qual espessura de cabo cada clip serve.",
+      "Veja se a fixação é adesiva e se a superfície aceita cola.",
+      "Considere a espessura dos cabos que quer organizar.",
+      "Confira se dá para abrir e reorganizar depois."
+    ],
+    "paraQuem": "Quem tem escritório em casa, TV, computador ou vários carregadores.",
+    "atencao": "Não aperte os cabos demais e evite agrupar fios de aparelhos que esquentam."
+  }
+}
