@@ -89,3 +89,11 @@ tests/test-results/
 
 # Claude Code local settings (não versionar)
 .claude/settings.local.json
+
+# Generated reports
+/coverage
+/test-results
+/test_results.log
+/FrontEnd/.vite
+/FrontEnd/dist
+/site-newone/node_modules
