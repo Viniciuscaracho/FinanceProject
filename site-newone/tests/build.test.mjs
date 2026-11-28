@@ -63,52 +63,50 @@ test('a chamada da home continua levando a uma seção válida sem perguntas cad
   assert.match(home, /Estamos preparando mais temas/);
 });
 
-test('substitui os produtos antigos pelos produtos OLLED em "Produtos que podem ajudar"', () => {
-  const { saida } = gerar('loja-olled', {
-    produtosLoja: [{
-      id: 'OLLED-01',
-      nome: 'Luminária de teste',
-      categoria: 'Iluminação',
-      problema: 'A iluminação do ambiente precisa de reforço.',
-      icone: 'lampada',
-      linkAfiliado: 'https://meli.la/1jWxppn',
-      urlProduto: 'https://www.mercadolivre.com.br/item/MLB123456',
-      imagem: 'https://http2.mlstatic.com/imagem.webp',
-    }, {
-      id: 'OLLED-02',
-      nome: 'Spot de teste',
-      categoria: 'Iluminação',
-      problema: 'Faltam pontos de luz direcionáveis.',
-      icone: 'lampada',
-      linkAfiliado: 'https://meli.la/1Gx7CeS',
-      urlProduto: 'https://www.mercadolivre.com.br/item/MLB123457',
-      imagem: 'https://http2.mlstatic.com/imagem-2.webp',
-    }],
+test('a home destaca o especial de Natal e recomenda soluções editoriais relacionadas a problemas', () => {
+  const editorialComPerguntas = {
+    ...editorial,
+    CR001: { ...editorial.CR001, pergunta: 'Pouco espaço embaixo da pia?' },
+    CR003: { ...editorial.CR003, pergunta: 'Como organizar a cozinha?' },
+  };
+  const { saida } = gerar('home-recomendacoes', {
+    editorial: editorialComPerguntas,
+    produtosLoja: [{ id: 'OLLED-01', nome: 'Luminária de posto de gasolina' }],
   });
   const home = ler(saida, 'index.html');
-  const sitemap = ler(saida, 'sitemap.xml');
   const secao = /<section class="secao" id="destaques"[\s\S]*?<\/section>/.exec(home)?.[0];
-  const botoes = [...(secao ?? '').matchAll(/<a class="btn btn--parceiro btn--bloco"[^>]*>/g)].map((m) => m[0]);
 
-  assert.ok(secao);
-  assert.equal(botoes.length, 2);
-  for (const botao of botoes) {
-    assert.match(botao, /href="https:\/\/meli\.la\//);
-    assert.match(botao, /target="_blank"/);
-    assert.match(botao, /rel="sponsored nofollow noopener"/);
-    assert.match(botao, /data-posicao="catalogo"/);
-  }
-  assert.match(secao, /<h2 id="t-destaques">Produtos que podem ajudar<\/h2>/);
-  assert.match(secao, /href="https:\/\/meli\.la\/1jWxppn"/);
-  assert.match(secao, /rel="sponsored nofollow noopener"/);
-  assert.match(secao, /data-produto="OLLED-01"/);
-  assert.match(secao, /data-posicao="catalogo"/);
-  assert.match(secao, /Pode ajudar quando:<\/strong> A iluminação do ambiente precisa de reforço\./);
-  assert.match(secao, /Perfil Social Casa Resolvida/);
-  assert.ok(secao.indexOf('href="https://meli.la/1jWxppn"') < secao.indexOf('href="https://meli.la/1Gx7CeS"'));
-  assert.doesNotMatch(secao, /href="\/produto\//);
-  assert.doesNotMatch(home, /href="#produtos-olled"/);
-  assert.doesNotMatch(sitemap, /loja-olled/);
+  assert.match(home, /href="\/natal-em-casa\/">Explorar ideias de Natal/);
+  assert.match(home, /100 tipos de produtos para pesquisar no Mercado Livre/);
+  assert.match(home, /href="\/natal-em-casa\/">Natal<\/a>/);
+  assert.match(secao ?? '', /Soluções para problemas do dia a dia/);
+  assert.match(secao ?? '', /href="\/produto\/organizador-ajustavel-para-pia\/"/);
+  assert.doesNotMatch(home, /OLLED|Perfil Social Casa Resolvida|Ver produtos da loja/);
+});
+
+test('a campanha de Natal publica 100 buscas com links afiliados, aviso do Perfil Social e preview social', () => {
+  const { saida } = gerar('campanha-natal');
+  const natal = ler(saida, 'natal-em-casa/index.html');
+  const sitemap = ler(saida, 'sitemap.xml');
+  const links = [...natal.matchAll(/data-posicao="natal"/g)];
+
+  assert.equal(links.length, 100);
+  assert.match(natal, /href="https:\/\/meli\.la\/14mCTc8"/);
+  assert.match(natal, /rel="sponsored nofollow noopener"/);
+  assert.match(natal, /Perfil Social Casa Resolvida/);
+  assert.match(natal, /property="og:image" content="https:\/\/exemplo\.com\.br\/og-natal\.png"/);
+  assert.match(natal, /name="twitter:card" content="summary_large_image"/);
+  assert.match(sitemap, /https:\/\/exemplo\.com\.br\/natal-em-casa\//);
+});
+
+test('páginas publicadas recebem imagem Open Graph padrão quando não têm foto própria', () => {
+  const { saida } = gerar('preview-social');
+  const home = ler(saida, 'index.html');
+
+  assert.match(home, /property="og:image" content="https:\/\/exemplo\.com\.br\/og-casa-resolvida\.png"/);
+  assert.match(home, /property="og:image:width" content="1200"/);
+  assert.match(home, /property="og:image:height" content="630"/);
+  assert.match(home, /name="twitter:card" content="summary_large_image"/);
 });
 
 test('mensagem do filtro vazio orienta como voltar a ver as soluções', () => {
@@ -118,13 +116,6 @@ test('mensagem do filtro vazio orienta como voltar a ver as soluções', () => {
   assert.match(
     categoria,
     /<p class="vazio" data-vazio hidden>Não há soluções disponíveis nesta loja\. Selecione “Todas” para ver todas as opções\.<\/p>/,
-  );
-});
-
-test('exige uma situação de uso para cada produto do catálogo OLLED', () => {
-  assert.throws(
-    () => gerar('catalogo-sem-problema', { produtosLoja: [{ id: 'OLLED-01' }] }),
-    (e) => e instanceof ErroDeBuild && /produto 1 precisa informar o campo "problema"/.test(e.message),
   );
 });
 

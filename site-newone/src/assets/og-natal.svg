@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#16382d"/>
+  <circle cx="930" cy="300" r="234" fill="#245242"/>
+  <circle cx="1065" cy="130" r="18" fill="#d2ad5f"/>
+  <circle cx="794" cy="160" r="10" fill="#f3e7c7"/>
+  <circle cx="1101" cy="448" r="12" fill="#f3e7c7"/>
+  <path d="m941 102 26 63 68 5-52 45 16 66-58-36-58 36 16-66-52-45 68-5z" fill="#d2ad5f"/>
+  <path d="m937 207-142 176h83L783 479h105v81h99v-81h105l-95-96h83z" fill="#edf1e8"/>
+  <path d="m937 252-106 132h72l-94 95h250l-94-95h72z" fill="#2c6b4d"/>
+  <path d="m937 315-75 90h51l-71 74h190l-71-74h51z" fill="#39835b"/>
+  <rect x="920" y="480" width="34" height="80" fill="#a96c45"/>
+  <circle cx="901" cy="368" r="11" fill="#d2ad5f"/>
+  <circle cx="973" cy="409" r="11" fill="#bd5c4c"/>
+  <circle cx="914" cy="455" r="11" fill="#f3e7c7"/>
+  <circle cx="968" cy="340" r="11" fill="#bd5c4c"/>
+  <text x="82" y="155" fill="#e8d39b" font-family="Arial, sans-serif" font-size="23" font-weight="700" letter-spacing="5">CASA RESOLVIDA APRESENTA</text>
+  <text x="82" y="263" fill="#fffdf7" font-family="Arial, sans-serif" font-size="73" font-weight="700">Natal em Casa</text>
+  <text x="84" y="328" fill="#dbe8df" font-family="Arial, sans-serif" font-size="31">Ideias para decorar cada cantinho.</text>
+  <text x="84" y="416" fill="#fffdf7" font-family="Arial, sans-serif" font-size="26">Ambientes, estilos e 100 produtos</text>
+  <text x="84" y="455" fill="#fffdf7" font-family="Arial, sans-serif" font-size="26">para pesquisar no Mercado Livre.</text>
+  <rect x="84" y="506" width="238" height="4" rx="2" fill="#d2ad5f"/>
+</svg>

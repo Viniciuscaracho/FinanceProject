@@ -152,6 +152,39 @@ function publicarAsset(saida, origem, nome, extensao, transformar = (x) => x) {
   return `/${relativo}`;
 }
 
+function validarProdutosNatal(produtos) {
+  if (!Array.isArray(produtos) || produtos.length !== 100) {
+    throw new ErroDeBuild('conteudo/produtos-natal.json precisa conter exatamente 100 itens.');
+  }
+
+  const ids = new Set();
+  for (const [indice, produto] of produtos.entries()) {
+    const numero = String(indice + 1).padStart(3, '0');
+    if (produto.id !== `NT${numero}` || !produto.nome?.trim() || !produto.categoria?.trim()) {
+      throw new ErroDeBuild(`conteudo/produtos-natal.json: item ${indice + 1} precisa ter ID sequencial NT${numero}, nome e categoria.`);
+    }
+    if (ids.has(produto.id)) {
+      throw new ErroDeBuild(`conteudo/produtos-natal.json: ID duplicado "${produto.id}".`);
+    }
+    ids.add(produto.id);
+
+    let busca;
+    let afiliado;
+    try {
+      busca = new URL(produto.buscaUrl);
+      afiliado = new URL(produto.affiliateUrl);
+    } catch {
+      throw new ErroDeBuild(`conteudo/produtos-natal.json: item ${produto.id} precisa de links válidos para busca e afiliado.`);
+    }
+    if (busca.protocol !== 'https:' || busca.hostname !== 'lista.mercadolivre.com.br') {
+      throw new ErroDeBuild(`conteudo/produtos-natal.json: a busca de ${produto.id} deve ser do Mercado Livre em HTTPS.`);
+    }
+    if (afiliado.protocol !== 'https:' || afiliado.hostname !== 'meli.la') {
+      throw new ErroDeBuild(`conteudo/produtos-natal.json: o link afiliado de ${produto.id} deve ser meli.la em HTTPS.`);
+    }
+  }
+}
+
 /** Lê a planilha, o conteúdo editorial e o cache de anúncios e monta os produtos (usado pelo build e pelo kit de Pins). */
 export function carregarCatalogo(opcoes = {}) {
   const raiz = opcoes.raiz ?? RAIZ;
@@ -179,17 +212,6 @@ export function construir(opcoes = {}) {
   const preview = modo === 'preview';
   const { raiz, hoje, config, produtos, erros, avisos } = carregarCatalogo(opcoes);
   const saida = resolve(opcoes.saida ?? join(raiz, preview ? 'preview' : 'dist'));
-  const arquivoProdutosLoja = join(raiz, 'conteudo', 'produtos-loja.json');
-  const produtosLoja =
-    opcoes.produtosLoja ?? (existsSync(arquivoProdutosLoja) ? JSON.parse(readFileSync(arquivoProdutosLoja, 'utf8')) : []);
-
-  if (!Array.isArray(produtosLoja)) {
-    throw new ErroDeBuild('conteudo/produtos-loja.json precisa conter uma lista de produtos.');
-  }
-  const produtoSemProblema = produtosLoja.findIndex((produto) => typeof produto?.problema !== 'string' || !produto.problema.trim());
-  if (produtoSemProblema !== -1) {
-    throw new ErroDeBuild(`conteudo/produtos-loja.json: produto ${produtoSemProblema + 1} precisa informar o campo "problema".`);
-  }
 
   if (erros.length && !preview) {
     throw new ErroDeBuild(`O site não foi gerado: ${erros.length} problema(s) impedem a publicação.`, erros);
@@ -197,6 +219,12 @@ export function construir(opcoes = {}) {
 
   const analytics = normalizarAnalytics(config, avisos);
   const visiveis = preview ? produtos : produtos.filter((p) => p.publicado);
+  const arquivoProdutosNatal = join(raiz, 'conteudo', 'produtos-natal.json');
+  if (!opcoes.produtosNatal && !existsSync(arquivoProdutosNatal)) {
+    throw new ErroDeBuild('Catálogo de Natal não encontrado: conteúdo esperado em conteudo/produtos-natal.json.');
+  }
+  const produtosNatal = opcoes.produtosNatal ?? JSON.parse(readFileSync(arquivoProdutosNatal, 'utf8'));
+  validarProdutosNatal(produtosNatal);
 
   prepararSaida(saida);
   publicarImagens(raiz, saida, visiveis, avisos);
@@ -209,6 +237,8 @@ export function construir(opcoes = {}) {
     js: publicarAsset(saida, join(raiz, 'src', 'assets', 'site.js'), 'site', 'js'),
   };
   copyFileSync(join(raiz, 'src', 'assets', 'favicon.svg'), join(saida, 'favicon.svg'));
+  copyFileSync(join(raiz, 'src', 'assets', 'og-casa-resolvida.png'), join(saida, 'og-casa-resolvida.png'));
+  copyFileSync(join(raiz, 'src', 'assets', 'og-natal.png'), join(saida, 'og-natal.png'));
 
   const paginasTexto = carregarPaginasDeTexto(raiz, config, analytics, preview, avisos);
   const ctx = {
@@ -217,13 +247,14 @@ export function construir(opcoes = {}) {
     assets,
     analytics,
     produtos: visiveis,
-    produtosLoja,
+    produtosNatal,
     ano: hoje.slice(0, 4),
     temContato: paginasTexto.some((p) => p.slug === 'contato'),
   };
   const t = criarTemplates(ctx);
 
   const paginas = [{ caminho: '/', html: t.inicio() }];
+  paginas.push({ caminho: '/natal-em-casa/', html: t.natal() });
   for (const cat of config.categorias) paginas.push({ caminho: t.caminhoCategoria(cat), html: t.categoria(cat) });
   for (const p of visiveis) paginas.push({ caminho: t.caminhoProduto(p), html: t.produto(p) });
   for (const doc of paginasTexto) paginas.push({ caminho: `/${doc.slug}/`, html: t.texto(doc) });

@@ -309,6 +309,52 @@ main:focus { outline: none; }
 .editor__erro::before { background: #c0392b !important; }
 .editor__busca { margin: 0; color: var(--texto-suave); }
 
+/* Campanha sazonal: Natal em Casa */
+.natal-destaque { border-block: 1px solid var(--areia-300); background: linear-gradient(120deg, var(--areia-100), #fffaf0); }
+.natal-destaque__in { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 28px; align-items: center; }
+.natal-destaque h2 { max-width: 20em; margin-bottom: 0.45em; }
+.natal-destaque .secao__sub { margin: 0 0 1.2em; }
+.natal-destaque__arte { display: grid; place-items: center; width: 160px; height: 160px; justify-self: center; border: 1px solid var(--areia-300); border-radius: 50%; background: #fff; color: var(--verde-700); }
+.natal-destaque__icone { width: 94px; height: 94px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.natal-topo { --tom-bg: #f5eee0; --tom-borda: #dccdb0; background: linear-gradient(130deg, #f5eee0, #f2f6f1); }
+.natal-topo__in { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 36px; align-items: center; }
+.natal-topo h1 { max-width: 16em; }
+.natal-topo .lede { margin: 0 0 1.4em; }
+.natal-topo__arte { display: grid; place-items: center; width: 190px; height: 190px; justify-self: center; border: 1px solid var(--areia-300); border-radius: 42% 58% 55% 45%; background: #fff; color: var(--verde-700); transform: rotate(-4deg); }
+.natal-topo__icone { width: 118px; height: 118px; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.natal-estilos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.natal-estilo { min-height: 120px; padding: 20px; border: 1px solid var(--linha); border-radius: var(--raio-g); background: #fff; }
+.natal-estilo h3 { margin-bottom: 6px; }
+.natal-estilo p { margin: 0; color: var(--texto-suave); }
+.natal-estilo--tradicional { border-top: 5px solid #9a3e34; }
+.natal-estilo--elegante { border-top: 5px solid #c5a452; }
+.natal-estilo--rustico { border-top: 5px solid #8b6744; }
+.natal-estilo--divertido { border-top: 5px solid #58816f; }
+.natal-grupo { margin-top: 42px; }
+.natal-grupo h3 { margin-bottom: 12px; color: var(--verde-800); font-size: 1.3rem; }
+.natal-produtos { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.natal-produto { display: grid; grid-template-columns: 42px minmax(0, 1fr) max-content; gap: 14px; align-items: center; padding: 12px 16px; border: 1px solid var(--linha); border-radius: 12px; background: #fff; }
+.natal-produto__numero { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--salvia-100); color: var(--verde-800); font-size: 0.82rem; font-weight: 800; }
+.natal-produto__nome { font-weight: 650; line-height: 1.35; }
+.natal-produto a { display: inline-flex; align-items: center; gap: 6px; color: var(--verde-700); font-size: 0.9rem; font-weight: 700; text-decoration: none; }
+.natal-produto a:hover { color: var(--verde-900); text-decoration: underline; }
+.natal-produto .ic { width: 1em; height: 1em; }
+.natal-nota { display: flex; gap: 14px; max-width: 900px; padding: 20px 24px; border: 1px solid var(--salvia-300); border-radius: var(--raio-g); background: var(--salvia-50); }
+.natal-nota > .ic { flex: none; color: var(--verde-700); }
+.natal-nota p { margin: 0; color: var(--texto-suave); }
+@media (max-width: 700px) {
+  .natal-destaque__in, .natal-topo__in { grid-template-columns: 1fr; }
+  .natal-destaque__arte, .natal-topo__arte { display: none; }
+  .natal-estilos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .natal-produto { grid-template-columns: 36px minmax(0, 1fr); gap: 8px 12px; }
+  .natal-produto a { grid-column: 2; min-height: 36px; }
+}
+@media (max-width: 420px) {
+  .natal-produto { padding: 10px 12px; }
+  .natal-produto__nome { font-size: 0.96rem; }
+  .natal-produto a { font-size: 0.86rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }

@@ -99,6 +99,8 @@ const ICONES = {
   'carrinho-compras':
     '<path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M17 17h-11v-14h-2" /><path d="M6 5l14 1l-1 7h-13" />', // [t] shopping-cart
   casa: '<path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />', // [t] home
+  natal:
+    '<path d="M12 2l1.2 3.2L16 4l-.5 3.4L19 8l-2.6 2.2L19 13l-3.5-.3L16 16l-3.4-1.6L12 18l-.6-3.6L8 16l.5-3.3L5 13l2.6-2.8L5 8l3.5-.6L8 4l2.8 1.2L12 2z" /><path d="M12 8l-7 9h14z" /><path d="M12 17v4" /><circle cx="10" cy="14" r=".7" /><circle cx="14" cy="14" r=".7" />',
 };
 
 export const nomesDeIcones = () => Object.keys(ICONES);

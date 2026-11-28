@@ -36,7 +36,6 @@ const ILUSTRACAO_HERO = bruto(`<svg class="hero__arte" viewBox="0 0 480 420" ari
 
 export function criarTemplates(ctx) {
   const { config, modo, assets, analytics } = ctx;
-  const produtosLoja = ctx.produtosLoja ?? [];
   const preview = modo === 'preview';
   const url = (caminho) => `${config.basePath}${caminho}`;
   const abs = (caminho) => (config.url ? `${config.url}${config.basePath}${caminho}` : null);
@@ -47,6 +46,7 @@ export function criarTemplates(ctx) {
 
   const paginasMenu = [
     ...config.categorias.map((c) => ({ href: caminhoCategoria(c), nome: c.nome })),
+    { href: '/natal-em-casa/', nome: 'Natal' },
     { href: '/sobre/', nome: 'Sobre' },
   ];
 
@@ -84,26 +84,6 @@ export function criarTemplates(ctx) {
 </li>`;
   }
 
-  function cardLoja(p) {
-    const produto = {
-      ...p,
-      categoria: { nome: p.categoria, slug: 'manutencao', tom: 'salvia' },
-      foto: p.imagem ? { src: p.imagem, remota: true, grande: null, origem: 'Mercado Livre' } : null,
-    };
-
-    return h`<li class="grade__item">
-  <article class="card tom-salvia">
-    ${midia(produto, 'card__midia', { decorativa: true })}
-    <div class="card__corpo">
-      <p class="card__cat">${produto.categoria.nome}</p>
-      <h3 class="card__titulo">${produto.nome}</h3>
-      <p class="card__beneficio"><strong>Pode ajudar quando:</strong> ${produto.problema}</p>
-      <a class="btn btn--parceiro btn--bloco" href="${produto.linkAfiliado}" target="_blank" rel="sponsored nofollow noopener" data-parceiro="mercadolivre" data-produto="${produto.id}" data-nome="${produto.nome}" data-categoria="${produto.categoria.nome}" data-posicao="catalogo">Ver no Mercado Livre ${icone('externo')}<span class="sr"> (abre em nova aba)</span></a>
-    </div>
-  </article>
-</li>`;
-  }
-
   const cabecalho = (ativo) => h`<header class="topo">
   <div class="wrap topo__in">
     <a class="logo" href="${url('/')}" aria-label="${config.nome}: página inicial">${LOGO_MARCA}<span class="logo__nome">${config.nome}</span></a>
@@ -135,7 +115,7 @@ export function criarTemplates(ctx) {
       </nav>
       <nav aria-label="Categorias">
         <h2 class="rodape__titulo">Categorias</h2>
-        <ul>${config.categorias.map((c) => h`<li><a href="${url(caminhoCategoria(c))}">${c.nome}</a></li>`)}</ul>
+        <ul>${config.categorias.map((c) => h`<li><a href="${url(caminhoCategoria(c))}">${c.nome}</a></li>`)}<li><a href="${url('/natal-em-casa/')}">Natal em Casa</a></li></ul>
       </nav>
       ${redes.length
         ? h`<nav aria-label="Redes sociais"><h2 class="rodape__titulo">Siga</h2><ul>${redes.map(([id, link]) => h`<li><a href="${link}" rel="noopener" target="_blank">${NOMES_REDES[id] ?? id}</a></li>`)}</ul></nav>`
@@ -158,8 +138,13 @@ export function criarTemplates(ctx) {
       : '';
 
   const atributosAnalytics = () => {
-    if (analytics.provedor === 'nenhum') return '';
-    const attrs = { 'data-an': analytics.provedor, 'data-an-id': analytics.id, 'data-an-src': analytics.script, 'data-an-dominio': analytics.dominio };
+    const attrs = {
+      'data-api-url': config.apiUrl || '',
+      'data-an': analytics.provedor,
+      'data-an-id': analytics.id,
+      'data-an-src': analytics.script,
+      'data-an-dominio': analytics.dominio,
+    };
     return bruto(
       Object.entries(attrs)
         .filter(([, v]) => v)
@@ -187,7 +172,8 @@ ${canonica ? h`<link rel="canonical" href="${canonica}">` : ''}
 <meta property="og:title" content="${tituloCompleto}">
 <meta property="og:description" content="${descricao}">
 ${canonica ? h`<meta property="og:url" content="${canonica}">` : ''}
-${imagem ? h`<meta property="og:image" content="${imagem}"><meta name="twitter:card" content="summary_large_image">` : bruto('<meta name="twitter:card" content="summary">')}
+${config.url ? h`<meta property="og:image" content="${imagem || abs('/og-casa-resolvida.png')}"><meta property="og:image:alt" content="${tituloCompleto}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">` : ''}
+<meta name="twitter:card" content="${config.url ? 'summary_large_image' : 'summary'}">
 <meta name="theme-color" content="#1e3d33">
 <link rel="icon" href="${url('/favicon.svg')}" type="image/svg+xml">
 <link rel="stylesheet" href="${url(assets.css)}">
@@ -238,12 +224,24 @@ ${bannerCookies()}
       <p class="hero__sub">Encontre ideias para entender problemas e cuidar melhor dos espaços.</p>
       <p class="hero__explica">Escolha uma situação para conhecer soluções possíveis, o que observar e quando é melhor chamar um profissional. Quando um produto pode ajudar, mostramos opções nas lojas parceiras.</p>
       <p><a class="btn btn--primario btn--grande" href="#problemas">Ver problemas comuns</a></p>
+      <p><a class="btn btn--contorno" href="#destaques">Conhecer soluções recomendadas</a></p>
     </div>
     <div class="hero__visual">${ILUSTRACAO_HERO}</div>
   </div>
 </section>
 
-      ${produtosLoja.length ? h`<p><a class="btn btn--contorno" href="#destaques">Ver produtos da loja OLLED</a></p>` : ''}
+<section class="secao natal-destaque" aria-labelledby="t-natal">
+  <div class="wrap natal-destaque__in">
+    <div>
+      <p class="eyebrow">Especial de fim de ano</p>
+      <h2 id="t-natal">Natal em Casa: ideias para decorar cada cantinho.</h2>
+      <p class="secao__sub">Explore ambientes, estilos e uma lista de 100 tipos de produtos para pesquisar no Mercado Livre.</p>
+      <a class="btn btn--primario" href="${url('/natal-em-casa/')}">Explorar ideias de Natal ${icone('seta')}</a>
+    </div>
+    <div class="natal-destaque__arte" aria-hidden="true">${icone('natal', 'natal-destaque__icone')}</div>
+  </div>
+</section>
+
 <section class="secao" id="problemas" aria-labelledby="t-problemas">
   <div class="wrap">
     <p class="eyebrow">Por problema</p>
@@ -291,12 +289,11 @@ ${bannerCookies()}
 <section class="secao" id="destaques" aria-labelledby="t-destaques">
   <div class="wrap">
     <p class="eyebrow">Produtos recomendados</p>
-    <h2 id="t-destaques">Produtos que podem ajudar</h2>
-    <p class="secao__sub">Veja em quais situações cada produto pode ser útil e confira compatibilidade e condições no anúncio.</p>
-    ${produtosLoja.length
-      ? h`<ul class="grade">${produtosLoja.map(cardLoja)}</ul>
-    <p class="secao__nota">Os links de afiliado abrem o Perfil Social Casa Resolvida com o produto correspondente em destaque; selecione “Ir para produto” para acessar o anúncio. Podemos receber uma comissão se você comprar, sem custo adicional. Preços e disponibilidade podem mudar.</p>`
-      : h`<p class="vazio">Estamos preparando os produtos. Volte em breve.</p>`}
+    <h2 id="t-destaques">Soluções para problemas do dia a dia</h2>
+    <p class="secao__sub">Uma seleção ligada às situações acima. Leia os guias para avaliar medidas, compatibilidade e pontos de atenção.</p>
+    ${problemas.length
+      ? h`<ul class="grade">${problemas.map(card)}</ul>`
+      : h`<p class="vazio">Estamos preparando novas soluções. Explore as categorias para ver o catálogo disponível.</p>`}
   </div>
 </section>`;
 
@@ -311,6 +308,73 @@ ${bannerCookies()}
           ? [{ '@context': 'https://schema.org', '@type': 'Organization', name: config.nome, url: abs('/'), description: config.descricao, ...(redes.length ? { sameAs: redes.map(([, link]) => link) } : {}) }]
           : []),
       ],
+    });
+  }
+
+  // ---------- Especial de Natal ----------
+  function natal() {
+    const grupos = new Map();
+    for (const produto of ctx.produtosNatal) {
+      if (!grupos.has(produto.categoria)) grupos.set(produto.categoria, []);
+      grupos.get(produto.categoria).push(produto);
+    }
+
+    const corpo = h`
+${migalhas([{ href: '/', nome: 'Início' }, { href: '/natal-em-casa/', nome: 'Natal em Casa' }])}
+<header class="pagina-topo natal-topo">
+  <div class="wrap natal-topo__in">
+    <div>
+      <p class="eyebrow">Especial de fim de ano</p>
+      <h1>Natal em Casa: o Natal começa em cada cantinho.</h1>
+      <p class="lede">Não sabe por onde começar? Escolha um ambiente, encontre ideias e pesquise opções para montar uma decoração com a sua cara.</p>
+      <a class="btn btn--primario btn--grande" href="#catalogo-natal">Explorar os 100 produtos ${icone('seta')}</a>
+    </div>
+    <div class="natal-topo__arte" aria-hidden="true">${icone('natal', 'natal-topo__icone')}</div>
+  </div>
+</header>
+<section class="secao" aria-labelledby="t-estilos">
+  <div class="wrap">
+    <p class="eyebrow">Inspire-se</p>
+    <h2 id="t-estilos">Escolha um estilo para começar</h2>
+    <div class="natal-estilos">
+      <article class="natal-estilo natal-estilo--tradicional"><h3>Tradicional</h3><p>Vermelho e verde</p></article>
+      <article class="natal-estilo natal-estilo--elegante"><h3>Elegante</h3><p>Branco e dourado</p></article>
+      <article class="natal-estilo natal-estilo--rustico"><h3>Rústico</h3><p>Madeira e pinhas</p></article>
+      <article class="natal-estilo natal-estilo--divertido"><h3>Divertido</h3><p>Cores e personagens</p></article>
+    </div>
+  </div>
+</section>
+<section class="secao secao--alt" id="catalogo-natal" aria-labelledby="t-catalogo-natal">
+  <div class="wrap">
+    <p class="eyebrow">Mapa de pesquisa</p>
+    <h2 id="t-catalogo-natal">100 ideias para pesquisar no Mercado Livre</h2>
+    <p class="secao__sub">São tipos de produto para ajudar na pesquisa, não anúncios individuais validados. Confira vendedor, avaliações, preço, prazo, estoque e especificações antes de comprar.</p>
+    ${[...grupos.entries()].map(([nome, produtos]) => h`<section class="natal-grupo" aria-label="${nome}">
+      <h3>${nome}</h3>
+      <ul class="natal-produtos">${produtos.map((produto) => h`<li class="natal-produto">
+        <span class="natal-produto__numero">${produto.id.replace('NT', '')}</span>
+        <span class="natal-produto__nome">${produto.nome}</span>
+        <a href="${produto.affiliateUrl}" target="_blank" rel="sponsored nofollow noopener" data-parceiro="mercadolivre" data-produto="${produto.id}" data-nome="${produto.nome}" data-categoria="${produto.categoria}" data-posicao="natal">Ver no Mercado Livre ${icone('externo')}<span class="sr"> (abre em nova aba)</span></a>
+      </li>`)}</ul>
+    </section>`)}
+    <p class="secao__nota">As buscas são dinâmicas e podem mudar por localização, disponibilidade e relevância. Os links afiliados do Mercado Livre podem abrir primeiro o Perfil Social Casa Resolvida; nesse caso, toque em “Ir para produto” para acessar o anúncio. Para iluminação, confirme tensão e uso interno/externo; não presuma resistência à chuva.</p>
+  </div>
+</section>
+<section class="secao" aria-labelledby="t-transparencia-natal">
+  <div class="wrap natal-nota">
+    ${icone('info')}
+    <p id="t-transparencia-natal"><strong>Transparência:</strong> a compra acontece no marketplace. Alguns links podem gerar comissão para o site, sem custo adicional. Preços, estoque e prazos podem mudar; confira os detalhes no anúncio.</p>
+  </div>
+</section>`;
+
+    return pagina({
+      titulo: 'Natal em Casa: ideias e produtos para decorar',
+      descricao: 'Explore ideias de decoração de Natal por ambiente e estilo e pesquise 100 tipos de produtos no Mercado Livre.',
+      caminho: '/natal-em-casa/',
+      ativo: '/natal-em-casa/',
+      corpo,
+      og: 'website',
+      imagem: abs('/og-natal.png'),
     });
   }
 
@@ -567,5 +631,5 @@ ${migalhas([{ href: '/', nome: 'Início' }, { href: `/${doc.slug}/`, nome: doc.t
     return pagina({ titulo: 'Página não encontrada', descricao: 'A página que você procurou não foi encontrada.', caminho: '/404.html', corpo, noindex: true });
   }
 
-  return { inicio, categoria, produto, texto, erro404, caminhoProduto, caminhoCategoria };
+  return { inicio, categoria, produto, texto, natal, erro404, caminhoProduto, caminhoCategoria };
 }

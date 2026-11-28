@@ -7,6 +7,7 @@
     id: corpo.dataset.anId || '',
     script: corpo.dataset.anSrc || '',
     dominio: corpo.dataset.anDominio || '',
+    apiUrl: corpo.dataset.apiUrl || '',
   };
 
   // ---- Menu no celular ----
@@ -137,6 +138,35 @@
   d.querySelectorAll('img[data-foto]').forEach((img) => {
     if (img.complete && img.naturalWidth === 0) usarIlustracao(img);
   });
+
+  // ---- Links cadastrados no painel administrativo ---------------------------
+  if (cfg.apiUrl) {
+    fetch(cfg.apiUrl, { headers: { Accept: 'application/json' } })
+      .then((resposta) => {
+        if (!resposta.ok) throw new Error('Falha ao carregar links');
+        return resposta.json();
+      })
+      .then((dados) => {
+        const produtos = new Map((dados.products || []).map((produto) => [produto.id, produto]));
+        produtos.forEach((produto, id) => {
+          d.querySelectorAll(`a[data-produto="${CSS.escape(id)}"]`).forEach((link) => {
+            const mercadoLivre = produto.mercadolivre_url;
+            const shopee = produto.shopee_url;
+            if (link.dataset.parceiro === 'mercadolivre' && mercadoLivre) link.href = mercadoLivre;
+            if (link.dataset.parceiro === 'shopee' && shopee) link.href = shopee;
+          });
+
+          if (produto.photo_url) {
+            d.querySelectorAll(`img[data-foto][alt*="${id}"]`).forEach((img) => {
+              img.src = produto.photo_url;
+            });
+          }
+        });
+      })
+      .catch(() => {
+        // O conteúdo e os links locais continuam funcionando se a API estiver indisponível.
+      });
+  }
 
   // ---- Categoria: ordenação e filtro por loja ----
   const lista = d.querySelector('[data-lista]');

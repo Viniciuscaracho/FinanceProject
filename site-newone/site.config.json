@@ -4,6 +4,7 @@
   "descricao": "Ideias e explicações para problemas comuns da casa, organização e pequenos reparos. Entenda soluções possíveis e encontre produtos úteis nas lojas parceiras.",
   "idioma": "pt-BR",
   "url": "https://casaresolvida.orbinutri.com.br",
+  "apiUrl": "https://orbinutri.com.br/api/v1/public/affiliate-products",
   "basePath": "",
   "contato": {
     "email": ""

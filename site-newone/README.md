@@ -44,11 +44,11 @@ Para trocar o produto de uma linha, cole o novo link no painel: a foto antiga é
 
 Quem prefere a planilha pode continuar usando: preencha **Link afiliado ML** / **Link afiliado Shopee** e **Status** (aba **Catálogo 30**) e rode `npm run anuncios` para ler as fotos. Só lembre que o painel tem prioridade nos campos que ele já gravou.
 
-## Catálogo da loja OLLED
+## Especial de Natal
 
-Os produtos adicionais do Mercado Livre ficam em [conteudo/produtos-loja.json](conteudo/produtos-loja.json) e aparecem na página inicial, sem exigir página editorial individual. Em cada item, mantenha juntos `urlProduto` e `linkAfiliado` correspondentes e informe `problema` com uma situação de uso possível, sem prometer resultado; os cards mostram essa situação e a foto do anúncio.
+O menu e a home levam à página `/natal-em-casa/`. Os 100 tipos de produto vêm de [conteudo/produtos-natal.json](conteudo/produtos-natal.json), importados do CSV de curadoria. Cada item é uma ideia de pesquisa, não um anúncio individual validado. Antes de promover um anúncio, confira vendedor, avaliações, preço, prazo, estoque e especificações.
 
-Esse catálogo é uma cópia estática: novos anúncios ou mudanças na loja só aparecem depois de atualizar o arquivo e gerar/publicar o site novamente.
+Os links afiliados `meli.la` podem abrir primeiro o Perfil Social Casa Resolvida; nesse caso, a pessoa ainda precisa tocar em “Ir para produto”. A landing informa esse passo. A lista do catálogo da OLLED em `conteudo/produtos-loja.json` não é exibida na home, que recomenda os produtos editoriais relacionados às situações descritas.
 
 ## Regras que o build aplica
 
@@ -86,6 +86,20 @@ Configure `analytics` no [site.config.json](site.config.json) com `plausible`, `
 5. Abra os botões de cada produto no celular e confirme que levam à página certa.
 6. Publique a pasta `dist/` em uma hospedagem estática com HTTPS (Cloudflare Pages, Netlify, GitHub Pages…). O arquivo `_headers` já traz cabeçalhos de segurança e cache para Netlify e Cloudflare Pages.
 
+### Publicar no Cloudflare Pages com Git
+
+No Cloudflare, crie um projeto em **Workers & Pages → Create application → Pages → Connect to Git** e conecte `Viniciuscaracho/FinanceProject`. Use a branch `stage` como branch de produção e configure:
+
+| Configuração | Valor |
+| --- | --- |
+| Diretório raiz | `site-newone` |
+| Preset | `None` |
+| Comando de build | `npm run build` |
+| Diretório de saída | `dist` |
+| Versão do Node.js | `20` (definida em `.nvmrc`) |
+
+Depois que o primeiro deploy passar, abra **Custom domains** no projeto Pages e adicione `casaresolvida.orbinutri.com.br`. A cada push na branch `stage`, o Pages recompila o site e publica a nova versão. O build bloqueia a publicação se houver problemas nos produtos marcados como publicados.
+
 ## Estrutura
 
 ```
@@ -94,8 +108,10 @@ dados/links.json          links e status colados no painel (têm prioridade sobr
 dados/anuncios.json       título e foto de cada anúncio (gerado pelo painel e por npm run anuncios)
 dados/pins.md             kit de Pins para o Pinterest (gerado por npm run pins)
 conteudo/produtos.json    texto da página de cada produto
+conteudo/produtos-natal.json  100 pesquisas e links afiliados da campanha sazonal
 conteudo/paginas/*.md     Sobre, Transparência, Privacidade e Contato
 conteudo/imagens/         fotos próprias (CR001.webp...)
+src/assets/og-*.svg       fontes das imagens de compartilhamento
 site.config.json          nome, categorias, parceiros, medição
 abrir-painel.cmd          atalho para abrir o painel no Windows
 src/                      gerador do site e servidor local (src/painel/ é a tela do painel)
