@@ -94,9 +94,18 @@ test('a campanha de Natal publica 100 buscas com links afiliados, aviso do Perfi
   assert.match(natal, /href="https:\/\/meli\.la\/14mCTc8"/);
   assert.match(natal, /rel="sponsored nofollow noopener"/);
   assert.match(natal, /Perfil Social Casa Resolvida/);
+  assert.match(natal, /<img class="natal-produto__foto" src="https:\/\/http2\.mlstatic\.com\/D_NQ_NP_/);
+  assert.match(natal, /alt="Árvore de Natal artificial 1,20 m"/);
+  assert.match(natal, /class="natal-produto__sem-foto"/);
   assert.match(natal, /property="og:image" content="https:\/\/exemplo\.com\.br\/og-natal\.png"/);
   assert.match(natal, /name="twitter:card" content="summary_large_image"/);
   assert.match(sitemap, /https:\/\/exemplo\.com\.br\/natal-em-casa\//);
+});
+
+test('a campanha de Natal rejeita imagens que não venham do CDN de produtos do Mercado Livre', () => {
+  const produtosNatal = JSON.parse(readFileSync(new URL('../conteudo/produtos-natal.json', import.meta.url), 'utf8'));
+  produtosNatal[0].imagemUrl = 'https://example.com/not-a-product-photo.jpg';
+  assert.throws(() => gerar('campanha-natal-imagem-invalida', { produtosNatal }), /imagemUrl de NT001 deve ser uma foto de anúncio do Mercado Livre/);
 });
 
 test('páginas publicadas recebem imagem Open Graph padrão quando não têm foto própria', () => {

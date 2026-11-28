@@ -128,15 +128,28 @@
     caixa.classList.add(base + '--arte');
     img.remove();
   };
+  const usarReservaNatal = (img) => {
+    const reserva = d.createElement('span');
+    reserva.className = 'natal-produto__sem-foto';
+    reserva.setAttribute('role', 'img');
+    reserva.setAttribute('aria-label', 'Foto do produto indisponível');
+    reserva.textContent = 'Foto indisponível';
+    img.replaceWith(reserva);
+  };
   d.addEventListener(
     'error',
     (e) => {
-      if (e.target && e.target.matches && e.target.matches('img[data-foto]')) usarIlustracao(e.target);
+      if (!e.target || !e.target.matches) return;
+      if (e.target.matches('img[data-foto]')) usarIlustracao(e.target);
+      else if (e.target.matches('img[data-natal-foto]')) usarReservaNatal(e.target);
     },
     true,
   );
   d.querySelectorAll('img[data-foto]').forEach((img) => {
     if (img.complete && img.naturalWidth === 0) usarIlustracao(img);
+  });
+  d.querySelectorAll('img[data-natal-foto]').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0) usarReservaNatal(img);
   });
 
   // ---- Links cadastrados no painel administrativo ---------------------------

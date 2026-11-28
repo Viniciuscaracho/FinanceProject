@@ -314,6 +314,7 @@ ${bannerCookies()}
   // ---------- Especial de Natal ----------
   function natal() {
     const grupos = new Map();
+    const semImagem = ctx.produtosNatal.filter((produto) => !produto.imagemUrl).length;
     for (const produto of ctx.produtosNatal) {
       if (!grupos.has(produto.categoria)) grupos.set(produto.categoria, []);
       grupos.get(produto.categoria).push(produto);
@@ -352,12 +353,19 @@ ${migalhas([{ href: '/', nome: 'Início' }, { href: '/natal-em-casa/', nome: 'Na
     ${[...grupos.entries()].map(([nome, produtos]) => h`<section class="natal-grupo" aria-label="${nome}">
       <h3>${nome}</h3>
       <ul class="natal-produtos">${produtos.map((produto) => h`<li class="natal-produto">
-        <span class="natal-produto__numero">${produto.id.replace('NT', '')}</span>
-        <span class="natal-produto__nome">${produto.nome}</span>
+        <div class="natal-produto__midia">
+          ${produto.imagemUrl
+            ? h`<img class="natal-produto__foto" src="${produto.imagemUrl}" alt="${produto.nome}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-natal-foto>`
+            : h`<span class="natal-produto__sem-foto" role="img" aria-label="Foto do produto indisponível">${icone('natal')}<span>Foto indisponível</span></span>`}
+        </div>
+        <div class="natal-produto__texto">
+          <span class="natal-produto__numero">${produto.id.replace('NT', '')}</span>
+          <span class="natal-produto__nome">${produto.nome}</span>
+        </div>
         <a href="${produto.affiliateUrl}" target="_blank" rel="sponsored nofollow noopener" data-parceiro="mercadolivre" data-produto="${produto.id}" data-nome="${produto.nome}" data-categoria="${produto.categoria}" data-posicao="natal">Ver no Mercado Livre ${icone('externo')}<span class="sr"> (abre em nova aba)</span></a>
       </li>`)}</ul>
     </section>`)}
-    <p class="secao__nota">As buscas são dinâmicas e podem mudar por localização, disponibilidade e relevância. Os links afiliados do Mercado Livre podem abrir primeiro o Perfil Social Casa Resolvida; nesse caso, toque em “Ir para produto” para acessar o anúncio. Para iluminação, confirme tensão e uso interno/externo; não presuma resistência à chuva.</p>
+    <p class="secao__nota">As fotos mostram anúncios reais encontrados pelos links afiliados e servem como referência visual; o resultado, preço e disponibilidade podem mudar. ${semImagem ? h`${semImagem} ${semImagem === 1 ? 'produto ainda não tem' : 'produtos ainda não têm'} foto de anúncio específica.` : ''} As buscas também variam por localização e relevância. Os links afiliados podem abrir primeiro o Perfil Social Casa Resolvida; nesse caso, toque em “Ir para produto” para acessar o anúncio. Para iluminação, confirme tensão e uso interno/externo; não presuma resistência à chuva.</p>
   </div>
 </section>
 <section class="secao" aria-labelledby="t-transparencia-natal">

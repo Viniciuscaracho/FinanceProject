@@ -182,6 +182,17 @@ function validarProdutosNatal(produtos) {
     if (afiliado.protocol !== 'https:' || afiliado.hostname !== 'meli.la') {
       throw new ErroDeBuild(`conteudo/produtos-natal.json: o link afiliado de ${produto.id} deve ser meli.la em HTTPS.`);
     }
+    if (produto.imagemUrl) {
+      let imagem;
+      try {
+        imagem = new URL(produto.imagemUrl);
+      } catch {
+        throw new ErroDeBuild(`conteudo/produtos-natal.json: imagemUrl de ${produto.id} inválida.`);
+      }
+      if (imagem.protocol !== 'https:' || imagem.hostname !== 'http2.mlstatic.com' || !imagem.pathname.startsWith('/D_NQ_NP_')) {
+        throw new ErroDeBuild(`conteudo/produtos-natal.json: imagemUrl de ${produto.id} deve ser uma foto de anúncio do Mercado Livre em HTTPS.`);
+      }
+    }
   }
 }
 

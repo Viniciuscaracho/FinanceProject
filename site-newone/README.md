@@ -48,6 +48,8 @@ Quem prefere a planilha pode continuar usando: preencha **Link afiliado ML** / *
 
 O menu e a home levam à página `/natal-em-casa/`. Os 100 tipos de produto vêm de [conteudo/produtos-natal.json](conteudo/produtos-natal.json), importados do CSV de curadoria. Cada item é uma ideia de pesquisa, não um anúncio individual validado. Antes de promover um anúncio, confira vendedor, avaliações, preço, prazo, estoque e especificações.
 
+As imagens em `imagemUrl` vêm da prévia pública do anúncio associada ao link afiliado e são carregadas do CDN do Mercado Livre; quando a prévia não fornece foto específica, a página mostra um espaço reservado em vez de uma imagem de outro produto. As imagens dos anúncios pertencem aos vendedores.
+
 Os links afiliados `meli.la` podem abrir primeiro o Perfil Social Casa Resolvida; nesse caso, a pessoa ainda precisa tocar em “Ir para produto”. A landing informa esse passo. A lista do catálogo da OLLED em `conteudo/produtos-loja.json` não é exibida na home, que recomenda os produtos editoriais relacionados às situações descritas.
 
 ## Regras que o build aplica
