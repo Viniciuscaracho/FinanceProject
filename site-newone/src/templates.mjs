@@ -34,6 +34,23 @@ const ILUSTRACAO_HERO = bruto(`<svg class="hero__arte" viewBox="0 0 480 420" ari
 <rect x="388" y="304" width="36" height="38" rx="8" fill="#2c5545"/><rect x="394" y="294" width="24" height="12" rx="4" fill="#d3e0d5"/>
 </svg>`);
 
+const ILUSTRACAO_NATAL_BANNER = bruto(`<svg class="natal-destaque__arte" viewBox="0 0 400 340" role="img" aria-label="Árvore de Natal enfeitada com luzes e presentes">
+<polygon points="200,28 250,110 150,110" fill="#2f8a5c"/>
+<polygon points="200,80 275,185 125,185" fill="#27774e"/>
+<polygon points="200,140 300,265 100,265" fill="#1f6b4a"/>
+<rect x="182" y="265" width="36" height="34" fill="#7a5230"/>
+<polygon points="200,6 207,22 225,23 211,34 216,51 200,42 184,51 189,34 175,23 193,22" fill="#e0b24a"/>
+<g>
+  <circle class="natal-banner-luz" cx="178" cy="92" r="5" fill="#ffd54a"/><circle class="natal-banner-luz" cx="222" cy="100" r="5" fill="#ff5c7a"/>
+  <circle class="natal-banner-luz" cx="165" cy="150" r="5" fill="#ff5c7a"/><circle class="natal-banner-luz" cx="205" cy="150" r="5" fill="#ffd54a"/><circle class="natal-banner-luz" cx="245" cy="160" r="5" fill="#7ad7ff"/>
+  <circle class="natal-banner-luz" cx="140" cy="215" r="5" fill="#ffd54a"/><circle class="natal-banner-luz" cx="185" cy="222" r="5" fill="#7ad7ff"/><circle class="natal-banner-luz" cx="232" cy="216" r="5" fill="#ff5c7a"/><circle class="natal-banner-luz" cx="268" cy="240" r="5" fill="#ffd54a"/>
+</g>
+<circle cx="196" cy="118" r="7" fill="#b0243a"/><circle cx="225" cy="175" r="7" fill="#e0b24a"/><circle cx="160" cy="185" r="7" fill="#b0243a"/><circle cx="210" cy="245" r="7" fill="#e0b24a"/>
+<rect x="84" y="276" width="52" height="40" fill="#b0243a"/><rect x="106" y="276" width="8" height="40" fill="#e0b24a"/><rect x="84" y="292" width="52" height="8" fill="#e0b24a"/>
+<rect x="262" y="286" width="44" height="30" fill="#e0b24a"/><rect x="280" y="286" width="8" height="30" fill="#b0243a"/>
+<rect x="140" y="296" width="36" height="20" fill="#fffdf8"/><rect x="154" y="296" width="8" height="20" fill="#b0243a"/>
+</svg>`);
+
 export function criarTemplates(ctx) {
   const { config, modo, assets, analytics } = ctx;
   const preview = modo === 'preview';
@@ -183,6 +200,7 @@ ${dadosEstruturados.map(jsonLd)}
 <body${atributosAnalytics()}>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 ${preview ? bruto('<div class="faixa-previa" role="status"><strong>Pré-visualização.</strong> Esta versão mostra rascunhos e não deve ser publicada. Para gerar o site publicável, rode <code>npm run build</code>.</div>') : ''}
+<div class="faixa-natal"><span>${icone('natal')}Natal em Casa: 100 ideias para decorar</span><a href="${url('/natal-em-casa/#catalogo-natal')}">Ver coleção ${icone('seta')}</a></div>
 ${cabecalho(ativo)}
 <main id="conteudo" tabindex="-1">
 ${corpo}
@@ -237,14 +255,24 @@ ${bannerCookies()}
 <section class="secao natal-destaque" aria-labelledby="t-natal">
   <div class="wrap">
     <div class="natal-destaque__in">
-      <div>
-        <p class="eyebrow">Especial de fim de ano</p>
-        <h2 id="t-natal">Natal em Casa: ideias para decorar cada cantinho.</h2>
-        <p class="secao__sub">Veja 6 produtos em destaque e explore ambientes, estilos e a lista de 100 tipos de produtos para pesquisar no Mercado Livre.</p>
-        <a class="btn btn--primario" href="${url('/natal-em-casa/')}">Explorar ideias de Natal ${icone('seta')}</a>
+      <div class="natal-destaque__texto">
+        <span class="natal-destaque__tag">Especial de fim de ano</span>
+        <h2 id="t-natal">O Natal da sua casa começa aqui.</h2>
+        <p class="secao__sub">Árvore, luzes, mesa de ceia, portas e jardim. Explore 100 tipos de produtos para pesquisar no Mercado Livre e veja 6 destaques abaixo.</p>
+        <a class="btn natal-destaque__cta" href="${url('/natal-em-casa/#catalogo-natal')}">Ver a coleção de Natal ${icone('seta')}</a>
       </div>
-      <div class="natal-destaque__arte" aria-hidden="true">${icone('natal', 'natal-destaque__icone')}</div>
+      ${ILUSTRACAO_NATAL_BANNER}
     </div>
+    <section class="natal-home-estilos" aria-labelledby="t-estilos-home">
+      <h3 id="t-estilos-home">Inspirações de estilo</h3>
+      <p>Ideias visuais para começar — não são filtros de produtos.</p>
+      <div class="natal-home-estilos__lista">
+        <a class="natal-home-estilo natal-home-estilo--tradicional" href="${url('/natal-em-casa/#catalogo-natal')}"><strong>Tradicional</strong><span>Vermelho e verde</span></a>
+        <a class="natal-home-estilo natal-home-estilo--elegante" href="${url('/natal-em-casa/#catalogo-natal')}"><strong>Elegante</strong><span>Branco e dourado</span></a>
+        <a class="natal-home-estilo natal-home-estilo--rustico" href="${url('/natal-em-casa/#catalogo-natal')}"><strong>Rústico</strong><span>Madeira e pinhas</span></a>
+        <a class="natal-home-estilo natal-home-estilo--divertido" href="${url('/natal-em-casa/#catalogo-natal')}"><strong>Divertido</strong><span>Cores e personagens</span></a>
+      </div>
+    </section>
     <div class="natal-destaque__catalogo">
       <h3 id="t-produtos-natal-home">Produtos de Natal em destaque</h3>
       <ul class="natal-destaque__produtos" aria-labelledby="t-produtos-natal-home">

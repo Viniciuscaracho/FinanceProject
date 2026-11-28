@@ -76,9 +76,12 @@ test('a home destaca o especial de Natal e recomenda soluções editoriais relac
   const home = ler(saida, 'index.html');
   const secao = /<section class="secao" id="destaques"[\s\S]*?<\/section>/.exec(home)?.[0];
 
-  assert.match(home, /href="\/natal-em-casa\/">Explorar ideias de Natal/);
+  assert.match(home, /href="\/natal-em-casa\/#catalogo-natal">Ver a coleção de Natal/);
   assert.match(home, /100 tipos de produtos para pesquisar no Mercado Livre/);
   assert.match(home, /href="\/natal-em-casa\/">Natal<\/a>/);
+  assert.match(home, /class="faixa-natal"[\s\S]*Natal em Casa: 100 ideias para decorar/);
+  assert.match(home, /class="natal-destaque__in"[\s\S]*aria-label="Árvore de Natal enfeitada com luzes e presentes"/);
+  assert.equal([...home.matchAll(/class="natal-home-estilo natal-home-estilo--[^"]+" href="\/natal-em-casa\/#catalogo-natal"/g)].length, 4);
   assert.equal([...home.matchAll(/data-posicao="home-natal"/g)].length, 6);
   assert.equal([...home.matchAll(/class="natal-destaque__categoria"/g)].length, 10);
   assert.match(home, /href="\/natal-em-casa\/#catalogo-natal">Ver todos os 100 produtos/);
