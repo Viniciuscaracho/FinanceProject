@@ -1,6 +1,6 @@
 import { bruto, h } from './html.mjs';
 import { icone, iconeDeCategoria } from './icones.mjs';
-import { dataBR, esc, formatarBRL, truncar } from './util.mjs';
+import { dataBR, esc, formatarBRL, slugify, truncar } from './util.mjs';
 import { intercalarPorCategoria, ordenar, relacionados } from './catalogo.mjs';
 
 const COLUNA_DO_LINK = { mercadolivre: 'Link afiliado ML', shopee: 'Link afiliado Shopee' };
@@ -214,6 +214,10 @@ ${bannerCookies()}
   function inicio() {
     const problemas = intercalarPorCategoria(ctx.produtos.filter((p) => p.pergunta), 6);
     const contagem = (cat) => ctx.produtos.filter((p) => p.categoria.slug === cat.slug).length;
+    const natalDestaques = ['NT001', 'NT021', 'NT031', 'NT047', 'NT056', 'NT061']
+      .map((id) => ctx.produtosNatal.find((produto) => produto.id === id))
+      .filter((produto) => produto?.imagemUrl && !produto.linkEmRevisao);
+    const categoriasNatal = [...new Set(ctx.produtosNatal.map((produto) => produto.categoria))];
 
     const corpo = h`
 <section class="hero">
@@ -231,14 +235,39 @@ ${bannerCookies()}
 </section>
 
 <section class="secao natal-destaque" aria-labelledby="t-natal">
-  <div class="wrap natal-destaque__in">
-    <div>
-      <p class="eyebrow">Especial de fim de ano</p>
-      <h2 id="t-natal">Natal em Casa: ideias para decorar cada cantinho.</h2>
-      <p class="secao__sub">Explore ambientes, estilos e uma lista de 100 tipos de produtos para pesquisar no Mercado Livre.</p>
-      <a class="btn btn--primario" href="${url('/natal-em-casa/')}">Explorar ideias de Natal ${icone('seta')}</a>
+  <div class="wrap">
+    <div class="natal-destaque__in">
+      <div>
+        <p class="eyebrow">Especial de fim de ano</p>
+        <h2 id="t-natal">Natal em Casa: ideias para decorar cada cantinho.</h2>
+        <p class="secao__sub">Veja 6 produtos em destaque e explore ambientes, estilos e a lista de 100 tipos de produtos para pesquisar no Mercado Livre.</p>
+        <a class="btn btn--primario" href="${url('/natal-em-casa/')}">Explorar ideias de Natal ${icone('seta')}</a>
+      </div>
+      <div class="natal-destaque__arte" aria-hidden="true">${icone('natal', 'natal-destaque__icone')}</div>
     </div>
-    <div class="natal-destaque__arte" aria-hidden="true">${icone('natal', 'natal-destaque__icone')}</div>
+    <div class="natal-destaque__catalogo">
+      <h3 id="t-produtos-natal-home">Produtos de Natal em destaque</h3>
+      <ul class="natal-destaque__produtos" aria-labelledby="t-produtos-natal-home">
+        ${natalDestaques.map((produto) => h`<li class="natal-destaque__produto">
+          <a href="${produto.affiliateUrl}" target="_blank" rel="sponsored nofollow noopener" data-parceiro="mercadolivre" data-produto="${produto.id}" data-nome="${produto.nome}" data-categoria="${produto.categoria}" data-posicao="home-natal">
+            <div class="natal-produto__midia"><img class="natal-produto__foto" src="${produto.imagemUrl}" alt="${produto.nome}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-natal-foto></div>
+            <span class="natal-destaque__produto-nome">${produto.nome}</span>
+            <span class="natal-destaque__produto-acao">Ver no Mercado Livre ${icone('externo')}</span>
+          </a>
+        </li>`)}
+      </ul>
+      <div class="natal-destaque__acoes">
+        <a class="btn btn--primario" href="${url('/natal-em-casa/#catalogo-natal')}">Ver todos os 100 produtos ${icone('seta')}</a>
+        <a class="btn btn--contorno" href="#categorias">Produtos para casa ${icone('seta')}</a>
+      </div>
+      <nav class="natal-destaque__categorias" aria-label="Categorias de produtos de Natal">
+        <p class="natal-destaque__categorias-titulo">Ou explore o Natal por categoria:</p>
+        <ul class="natal-destaque__categorias-lista">${categoriasNatal.map((categoria) => {
+          const idCategoria = `natal-cat-${slugify(categoria)}`;
+          return h`<li><a class="natal-destaque__categoria" href="${url(`/natal-em-casa/#${idCategoria}`)}">${categoria}</a></li>`;
+        })}</ul>
+      </nav>
+    </div>
   </div>
 </section>
 
@@ -350,7 +379,7 @@ ${migalhas([{ href: '/', nome: 'Início' }, { href: '/natal-em-casa/', nome: 'Na
     <p class="eyebrow">Mapa de pesquisa</p>
     <h2 id="t-catalogo-natal">100 ideias para pesquisar no Mercado Livre</h2>
     <p class="secao__sub">São tipos de produto para ajudar na pesquisa, não anúncios individuais validados. Confira vendedor, avaliações, país de envio, prazo, preço, estoque e especificações antes de comprar.</p>
-    ${[...grupos.entries()].map(([nome, produtos]) => h`<section class="natal-grupo" aria-label="${nome}">
+    ${[...grupos.entries()].map(([nome, produtos]) => h`<section class="natal-grupo" id="natal-cat-${slugify(nome)}" aria-label="${nome}">
       <h3>${nome}</h3>
       <ul class="natal-produtos">${produtos.map((produto) => h`<li class="natal-produto">
         <div class="natal-produto__midia">

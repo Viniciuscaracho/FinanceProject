@@ -79,6 +79,11 @@ test('a home destaca o especial de Natal e recomenda soluções editoriais relac
   assert.match(home, /href="\/natal-em-casa\/">Explorar ideias de Natal/);
   assert.match(home, /100 tipos de produtos para pesquisar no Mercado Livre/);
   assert.match(home, /href="\/natal-em-casa\/">Natal<\/a>/);
+  assert.equal([...home.matchAll(/data-posicao="home-natal"/g)].length, 6);
+  assert.equal([...home.matchAll(/class="natal-destaque__categoria"/g)].length, 10);
+  assert.match(home, /href="\/natal-em-casa\/#catalogo-natal">Ver todos os 100 produtos/);
+  assert.match(home, /href="#categorias">Produtos para casa/);
+  assert.match(home, /href="\/natal-em-casa\/#natal-cat-arvore-e-estrutura"/);
   assert.match(secao ?? '', /Soluções para problemas do dia a dia/);
   assert.match(secao ?? '', /href="\/produto\/organizador-ajustavel-para-pia\/"/);
   assert.doesNotMatch(home, /OLLED|Perfil Social Casa Resolvida|Ver produtos da loja/);
@@ -102,6 +107,7 @@ test('a campanha de Natal publica 100 produtos, com busca direta para links em r
   assert.match(natal, /alt="Árvore de Natal artificial 1,20 m"/);
   assert.match(natal, /class="natal-produto__sem-foto"/);
   assert.match(natal, /href="https:\/\/lista\.mercadolivre\.com\.br\/kit-de-bolas-natalinas-douradas"[^>]*data-link-revisao="true"/);
+  assert.match(natal, /id="natal-cat-arvore-e-estrutura"/);
   assert.doesNotMatch(natal, /href="https:\/\/meli\.la\/22mab9t"/);
   assert.doesNotMatch(natal, /D_NQ_NP_880569-MLB81415877543_122024-P\.webp/);
   assert.doesNotMatch(natal, /D_NQ_NP_651368-CBT80326967972_112024-P\.webp/);

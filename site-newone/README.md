@@ -46,7 +46,7 @@ Quem prefere a planilha pode continuar usando: preencha **Link afiliado ML** / *
 
 ## Especial de Natal
 
-O menu e a home levam à página `/natal-em-casa/`. Os 100 tipos de produto vêm de [conteudo/produtos-natal.json](conteudo/produtos-natal.json), importados do CSV de curadoria. Cada item é uma ideia de pesquisa, não um anúncio individual validado. Antes de promover um anúncio, confira vendedor, avaliações, preço, prazo, estoque e especificações.
+O menu e a home levam à página `/natal-em-casa/`. A home exibe 6 produtos em destaque, botões para as categorias de Natal e um acesso às categorias de produtos para casa. O catálogo completo reúne 100 tipos de produto em [conteudo/produtos-natal.json](conteudo/produtos-natal.json), importados do CSV de curadoria. Cada item é uma ideia de pesquisa, não um anúncio individual validado. Antes de promover um anúncio, confira vendedor, avaliações, preço, prazo, estoque e especificações.
 
 As imagens em `imagemUrl` vêm da prévia pública do anúncio associada ao link afiliado e são carregadas do CDN do Mercado Livre; quando não há foto específica ou o anúncio não corresponde ao item, a página mostra um espaço reservado em vez de uma imagem inadequada. As imagens dos anúncios pertencem aos vendedores.
 
