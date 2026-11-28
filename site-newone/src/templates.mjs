@@ -336,7 +336,7 @@ ${migalhas([{ href: '/', nome: 'Início' }, { href: '/natal-em-casa/', nome: 'Na
 <section class="secao" aria-labelledby="t-estilos">
   <div class="wrap">
     <p class="eyebrow">Inspire-se</p>
-    <h2 id="t-estilos">Escolha um estilo para começar</h2>
+    <h2 id="t-estilos">Inspirações de estilo (não aplicam filtros)</h2>
     <div class="natal-estilos">
       <article class="natal-estilo natal-estilo--tradicional"><h3>Tradicional</h3><p>Vermelho e verde</p></article>
       <article class="natal-estilo natal-estilo--elegante"><h3>Elegante</h3><p>Branco e dourado</p></article>
@@ -349,7 +349,7 @@ ${migalhas([{ href: '/', nome: 'Início' }, { href: '/natal-em-casa/', nome: 'Na
   <div class="wrap">
     <p class="eyebrow">Mapa de pesquisa</p>
     <h2 id="t-catalogo-natal">100 ideias para pesquisar no Mercado Livre</h2>
-    <p class="secao__sub">São tipos de produto para ajudar na pesquisa, não anúncios individuais validados. Confira vendedor, avaliações, preço, prazo, estoque e especificações antes de comprar.</p>
+    <p class="secao__sub">São tipos de produto para ajudar na pesquisa, não anúncios individuais validados. Confira vendedor, avaliações, país de envio, prazo, preço, estoque e especificações antes de comprar.</p>
     ${[...grupos.entries()].map(([nome, produtos]) => h`<section class="natal-grupo" aria-label="${nome}">
       <h3>${nome}</h3>
       <ul class="natal-produtos">${produtos.map((produto) => h`<li class="natal-produto">
@@ -362,10 +362,12 @@ ${migalhas([{ href: '/', nome: 'Início' }, { href: '/natal-em-casa/', nome: 'Na
           <span class="natal-produto__numero">${produto.id.replace('NT', '')}</span>
           <span class="natal-produto__nome">${produto.nome}</span>
         </div>
-        <a href="${produto.affiliateUrl}" target="_blank" rel="sponsored nofollow noopener" data-parceiro="mercadolivre" data-produto="${produto.id}" data-nome="${produto.nome}" data-categoria="${produto.categoria}" data-posicao="natal">Ver no Mercado Livre ${icone('externo')}<span class="sr"> (abre em nova aba)</span></a>
+        ${produto.linkEmRevisao
+          ? h`<a href="${produto.buscaUrl}" target="_blank" rel="noopener noreferrer" data-link-revisao="true" data-posicao="natal">Pesquisar no Mercado Livre ${icone('externo')}<span class="sr"> (abre em nova aba; link afiliado em revisão)</span></a>`
+          : h`<a href="${produto.affiliateUrl}" target="_blank" rel="sponsored nofollow noopener" data-parceiro="mercadolivre" data-produto="${produto.id}" data-nome="${produto.nome}" data-categoria="${produto.categoria}" data-posicao="natal">Ver no Mercado Livre ${icone('externo')}<span class="sr"> (abre em nova aba)</span></a>`}
       </li>`)}</ul>
     </section>`)}
-    <p class="secao__nota">As fotos mostram anúncios reais encontrados pelos links afiliados e servem como referência visual; o resultado, preço e disponibilidade podem mudar. ${semImagem ? h`${semImagem} ${semImagem === 1 ? 'produto ainda não tem' : 'produtos ainda não têm'} foto de anúncio específica.` : ''} As buscas também variam por localização e relevância. Os links afiliados podem abrir primeiro o Perfil Social Casa Resolvida; nesse caso, toque em “Ir para produto” para acessar o anúncio. Para iluminação, confirme tensão e uso interno/externo; não presuma resistência à chuva.</p>
+    <p class="secao__nota">As fotos mostram anúncios reais encontrados pelos links e servem como referência visual; resultado, preço e disponibilidade podem mudar. ${semImagem ? h`${semImagem} ${semImagem === 1 ? 'produto ainda não tem' : 'produtos ainda não têm'} foto de anúncio específica.` : ''} Alguns itens usam busca direta enquanto a foto ou o link afiliado específico é conferido; buscas diretas não geram comissão. Confira país de envio e data estimada de entrega no anúncio; não é possível confirmar o prazo apenas pela foto. Os links afiliados podem abrir primeiro o Perfil Social Casa Resolvida; nesse caso, toque em “Ir para produto” para acessar o anúncio. Para iluminação, confirme tensão e uso interno/externo; não presuma resistência à chuva.</p>
   </div>
 </section>
 <section class="secao" aria-labelledby="t-transparencia-natal">

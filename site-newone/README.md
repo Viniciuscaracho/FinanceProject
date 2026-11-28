@@ -48,9 +48,9 @@ Quem prefere a planilha pode continuar usando: preencha **Link afiliado ML** / *
 
 O menu e a home levam à página `/natal-em-casa/`. Os 100 tipos de produto vêm de [conteudo/produtos-natal.json](conteudo/produtos-natal.json), importados do CSV de curadoria. Cada item é uma ideia de pesquisa, não um anúncio individual validado. Antes de promover um anúncio, confira vendedor, avaliações, preço, prazo, estoque e especificações.
 
-As imagens em `imagemUrl` vêm da prévia pública do anúncio associada ao link afiliado e são carregadas do CDN do Mercado Livre; quando a prévia não fornece foto específica, a página mostra um espaço reservado em vez de uma imagem de outro produto. As imagens dos anúncios pertencem aos vendedores.
+As imagens em `imagemUrl` vêm da prévia pública do anúncio associada ao link afiliado e são carregadas do CDN do Mercado Livre; quando não há foto específica ou o anúncio não corresponde ao item, a página mostra um espaço reservado em vez de uma imagem inadequada. As imagens dos anúncios pertencem aos vendedores.
 
-Os links afiliados `meli.la` podem abrir primeiro o Perfil Social Casa Resolvida; nesse caso, a pessoa ainda precisa tocar em “Ir para produto”. A landing informa esse passo. A lista do catálogo da OLLED em `conteudo/produtos-loja.json` não é exibida na home, que recomenda os produtos editoriais relacionados às situações descritas.
+Os links afiliados `meli.la` podem abrir primeiro o Perfil Social Casa Resolvida; nesse caso, a pessoa ainda precisa tocar em “Ir para produto”. Itens com `linkEmRevisao: true` usam temporariamente a busca direta do Mercado Livre, sem comissão, até o anúncio afiliado ser conferido. A landing informa esses casos e recomenda conferir origem e data estimada de entrega. A lista do catálogo da OLLED em `conteudo/produtos-loja.json` não é exibida na home, que recomenda os produtos editoriais relacionados às situações descritas.
 
 ## Regras que o build aplica
 
@@ -110,7 +110,7 @@ dados/links.json          links e status colados no painel (têm prioridade sobr
 dados/anuncios.json       título e foto de cada anúncio (gerado pelo painel e por npm run anuncios)
 dados/pins.md             kit de Pins para o Pinterest (gerado por npm run pins)
 conteudo/produtos.json    texto da página de cada produto
-conteudo/produtos-natal.json  100 pesquisas e links afiliados da campanha sazonal
+conteudo/produtos-natal.json  100 pesquisas, links afiliados e status de revisão da campanha sazonal
 conteudo/paginas/*.md     Sobre, Transparência, Privacidade e Contato
 conteudo/imagens/         fotos próprias (CR001.webp...)
 src/assets/og-*.svg       fontes das imagens de compartilhamento

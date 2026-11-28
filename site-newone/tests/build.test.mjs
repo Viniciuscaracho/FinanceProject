@@ -84,19 +84,33 @@ test('a home destaca o especial de Natal e recomenda soluções editoriais relac
   assert.doesNotMatch(home, /OLLED|Perfil Social Casa Resolvida|Ver produtos da loja/);
 });
 
-test('a campanha de Natal publica 100 buscas com links afiliados, aviso do Perfil Social e preview social', () => {
+test('a campanha de Natal publica 100 produtos, com busca direta para links em revisão', () => {
   const { saida } = gerar('campanha-natal');
   const natal = ler(saida, 'natal-em-casa/index.html');
   const sitemap = ler(saida, 'sitemap.xml');
   const links = [...natal.matchAll(/data-posicao="natal"/g)];
+  const linksAfiliados = [...natal.matchAll(/data-parceiro="mercadolivre"[^>]*data-posicao="natal"/g)];
+  const linksEmRevisao = [...natal.matchAll(/data-link-revisao="true"/g)];
 
   assert.equal(links.length, 100);
+  assert.equal(linksAfiliados.length, 89);
+  assert.equal(linksEmRevisao.length, 11);
   assert.match(natal, /href="https:\/\/meli\.la\/14mCTc8"/);
   assert.match(natal, /rel="sponsored nofollow noopener"/);
   assert.match(natal, /Perfil Social Casa Resolvida/);
   assert.match(natal, /<img class="natal-produto__foto" src="https:\/\/http2\.mlstatic\.com\/D_NQ_NP_/);
   assert.match(natal, /alt="Árvore de Natal artificial 1,20 m"/);
   assert.match(natal, /class="natal-produto__sem-foto"/);
+  assert.match(natal, /href="https:\/\/lista\.mercadolivre\.com\.br\/kit-de-bolas-natalinas-douradas"[^>]*data-link-revisao="true"/);
+  assert.doesNotMatch(natal, /href="https:\/\/meli\.la\/22mab9t"/);
+  assert.doesNotMatch(natal, /D_NQ_NP_880569-MLB81415877543_122024-P\.webp/);
+  assert.doesNotMatch(natal, /D_NQ_NP_651368-CBT80326967972_112024-P\.webp/);
+  assert.doesNotMatch(natal, /D_NQ_NP_722995-MLB78651503651_082024-P\.webp/);
+  assert.match(natal, /D_NQ_NP_635195-CBT115928472383_082026-P\.webp/);
+  assert.match(natal, /D_NQ_NP_808955-MLA120667438231_112026-P\.webp/);
+  assert.match(natal, /não aplicam filtros/);
+  assert.match(natal, /país de envio e data estimada de entrega/);
+  assert.match(natal, /buscas diretas não geram comissão/);
   assert.match(natal, /property="og:image" content="https:\/\/exemplo\.com\.br\/og-natal\.png"/);
   assert.match(natal, /name="twitter:card" content="summary_large_image"/);
   assert.match(sitemap, /https:\/\/exemplo\.com\.br\/natal-em-casa\//);
@@ -174,7 +188,9 @@ test('produção gera sitemap só com páginas publicadas, libera os buscadores 
   assert.match(home, /<link rel="canonical" href="https:\/\/exemplo\.com\.br\/">/);
   assert.match(ler(saida, '404.html'), /noindex/);
   for (const [arquivo, conteudo] of todasAsPaginas(saida)) {
-    assert.doesNotMatch(conteudo, /lista\.mercadolivre\.com\.br|shopee\.com\.br\/search/, `${arquivo} expõe link de busca`);
+    if (!conteudo.includes('id="catalogo-natal"')) {
+      assert.doesNotMatch(conteudo, /lista\.mercadolivre\.com\.br|shopee\.com\.br\/search/, `${arquivo} expõe link de busca`);
+    }
   }
 });
 

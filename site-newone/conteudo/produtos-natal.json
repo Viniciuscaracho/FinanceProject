@@ -92,7 +92,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/kit-de-bolas-natalinas-douradas",
         "nome":  "Kit de bolas natalinas douradas",
         "id":  "NT012",
-        "imagemUrl":  "https://http2.mlstatic.com/D_NQ_NP_733704-MLB120850472081_112026-P.webp",
+        "linkEmRevisao":  true,
         "affiliateUrl":  "https://meli.la/22mab9t"
     },
     {
@@ -108,6 +108,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/kit-de-bolas-natalinas-coloridas",
         "nome":  "Kit de bolas natalinas coloridas",
         "id":  "NT014",
+        "linkEmRevisao":  true,
         "affiliateUrl":  "https://meli.la/2phVEXD"
     },
     {
@@ -115,7 +116,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/enfeites-de-arvore-em-formato-de-estrelas",
         "nome":  "Enfeites de árvore em formato de estrelas",
         "id":  "NT015",
-        "imagemUrl":  "https://http2.mlstatic.com/D_NQ_NP_804168-MLM103592856564_012026-P.webp",
+        "linkEmRevisao":  true,
         "affiliateUrl":  "https://meli.la/1sE7FUT"
     },
     {
@@ -155,7 +156,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/pingentes-de-madeira-estilo-rustico",
         "nome":  "Pingentes de madeira estilo rústico",
         "id":  "NT020",
-        "imagemUrl":  "https://http2.mlstatic.com/D_NQ_NP_880569-MLB81415877543_122024-P.webp",
+        "linkEmRevisao":  true,
         "affiliateUrl":  "https://meli.la/1b9tQf6"
     },
     {
@@ -259,6 +260,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/guirlanda-iluminada-com-led",
         "nome":  "Guirlanda iluminada com LED",
         "id":  "NT033",
+        "linkEmRevisao":  true,
         "affiliateUrl":  "https://meli.la/17inC3A"
     },
     {
@@ -266,7 +268,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/festao-verde-para-porta-e-parede",
         "nome":  "Festão verde para porta e parede",
         "id":  "NT034",
-        "imagemUrl":  "https://http2.mlstatic.com/D_NQ_NP_764141-MLB80925711320_122024-P.webp",
+        "linkEmRevisao":  true,
         "affiliateUrl":  "https://meli.la/1g8E77b"
     },
     {
@@ -362,6 +364,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/bandeja-decorativa-com-tema-de-natal",
         "nome":  "Bandeja decorativa com tema de Natal",
         "id":  "NT046",
+        "linkEmRevisao":  true,
         "affiliateUrl":  "https://meli.la/1F4Uuym"
     },
     {
@@ -377,7 +380,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/conjunto-de-presentes-decorativos-para-arvore",
         "nome":  "Conjunto de presentes decorativos para árvore",
         "id":  "NT048",
-        "imagemUrl":  "https://http2.mlstatic.com/D_NQ_NP_828546-MLM99902853577_112025-P.webp",
+        "imagemUrl":  "https://http2.mlstatic.com/D_NQ_NP_635195-CBT115928472383_082026-P.webp",
         "affiliateUrl":  "https://meli.la/2e44fUz"
     },
     {
@@ -385,7 +388,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/quadro-decorativo-feliz-natal",
         "nome":  "Quadro decorativo Feliz Natal",
         "id":  "NT049",
-        "imagemUrl":  "https://http2.mlstatic.com/D_NQ_NP_651368-CBT80326967972_112024-P.webp",
+        "linkEmRevisao":  true,
         "affiliateUrl":  "https://meli.la/1PfFYHt"
     },
     {
@@ -497,6 +500,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/kit-de-sousplats-natalinos",
         "nome":  "Kit de sousplats natalinos",
         "id":  "NT063",
+        "linkEmRevisao":  true,
         "affiliateUrl":  "https://meli.la/2WPgGfv"
     },
     {
@@ -536,6 +540,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/travessa-decorativa-natalina",
         "nome":  "Travessa decorativa natalina",
         "id":  "NT068",
+        "linkEmRevisao":  true,
         "affiliateUrl":  "https://meli.la/2cPRUhZ"
     },
     {
@@ -623,7 +628,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/enfeite-luminoso-de-caminho",
         "nome":  "Enfeite luminoso de caminho",
         "id":  "NT079",
-        "imagemUrl":  "https://http2.mlstatic.com/D_NQ_NP_722995-MLB78651503651_082024-P.webp",
+        "linkEmRevisao":  true,
         "affiliateUrl":  "https://meli.la/1425tMt"
     },
     {
@@ -671,7 +676,7 @@
         "buscaUrl":  "https://lista.mercadolivre.com.br/enfeite-de-corrimao-com-lacos",
         "nome":  "Enfeite de corrimão com laços",
         "id":  "NT085",
-        "imagemUrl":  "https://http2.mlstatic.com/D_NQ_NP_658985-MLA118073383266_102026-P.webp",
+        "imagemUrl":  "https://http2.mlstatic.com/D_NQ_NP_808955-MLA120667438231_112026-P.webp",
         "affiliateUrl":  "https://meli.la/214cmb6"
     },
     {
