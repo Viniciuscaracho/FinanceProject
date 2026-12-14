@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Soluções digitais para comércio, clínicas, gestão de resíduos e crescimento de negócios.">
+  <meta name="theme-color" content="#10263d">
+  <title>Vinícius Caracho | Soluções Digitais</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #10263d;
+      --muted: #647789;
+      --teal: #17a98e;
+      --blue: #438ce0;
+      --paper: #f5f8fa;
+      --line: #e4ebf0;
+      --white: #fff;
+      --shadow: 0 24px 70px rgba(16, 38, 61, .10);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--white); line-height: 1.6; }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .topbar { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid rgba(228, 235, 240, .82); background: rgba(255, 255, 255, .92); backdrop-filter: blur(14px); }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+    .brand-role { color: #647789; font-weight: 600; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; color: var(--ink); background: linear-gradient(135deg, #5de0c1, #74b6ff); font-size: 18px; }
+    .nav-links { display: flex; align-items: center; gap: 30px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .nav-links a { text-decoration: none; }
+    .nav-links a:hover { color: var(--ink); }
+    .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 10px; padding: 0 20px; border: 0; border-radius: 12px; color: #fff; background: var(--ink); font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
+    .button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16, 38, 61, .18); }
+    .button.light { color: var(--ink); background: #fff; }
+    .button .arrow { font-size: 18px; line-height: 1; }
+
+    .hero { position: relative; overflow: hidden; padding: 92px 0 88px; background: var(--paper); }
+    .hero::after { position: absolute; top: -250px; right: -210px; width: 650px; height: 650px; border: 1px solid rgba(23, 169, 142, .14); border-radius: 50%; box-shadow: 0 0 0 60px rgba(23, 169, 142, .035), 0 0 0 120px rgba(67, 140, 224, .035); content: ""; pointer-events: none; }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.12fr .88fr; align-items: center; gap: 64px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #178b77; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .eyebrow::before { width: 23px; height: 2px; background: var(--teal); content: ""; }
+    h1 { max-width: 650px; margin: 20px 0; font-size: clamp(42px, 5.2vw, 66px); line-height: 1.04; letter-spacing: -.055em; }
+    h1 span { color: #168d79; }
+    .hero-copy { max-width: 550px; margin: 0; color: var(--muted); font-size: 18px; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 30px; }
+    .text-link { color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+    .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .hero-note { display: flex; align-items: center; gap: 10px; margin-top: 30px; color: #738494; font-size: 13px; }
+    .note-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 5px rgba(23, 169, 142, .12); }
+    .hero-art { position: relative; min-height: 430px; display: grid; place-items: center; }
+    .orbit { position: absolute; width: 330px; height: 330px; border: 1px solid #dfe9ed; border-radius: 50%; }
+    .orbit::before, .orbit::after { position: absolute; inset: 36px; border: 1px dashed #dfe9ed; border-radius: 50%; content: ""; }
+    .orbit::after { inset: 76px; border-style: solid; opacity: .7; }
+    .portrait-frame { position: relative; z-index: 2; width: 300px; height: 380px; margin: 0; padding: 7px; border: 1px solid rgba(255,255,255,.9); border-radius: 29px; background: #fff; box-shadow: 0 22px 55px rgba(16,38,61,.18); }
+    .portrait-frame img { display: block; width: 100%; height: 100%; border-radius: 22px; object-fit: cover; object-position: center 30%; }
+    .portrait-note { position: absolute; z-index: 3; right: 0; bottom: 27px; display: flex; align-items: center; gap: 10px; padding: 13px 16px; border: 1px solid #edf1f3; border-radius: 14px; background: #fff; box-shadow: 0 13px 35px rgba(16,38,61,.13); }
+    .portrait-note strong, .portrait-note small { display: block; white-space: nowrap; }
+    .portrait-note strong { font-size: 12px; }
+    .portrait-note small { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .partner-links { position: absolute; z-index: 4; left: 0; bottom: 2px; width: 190px; display: grid; gap: 6px; }
+    .partner-links a { min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border: 1px solid #edf1f3; border-radius: 10px; background: rgba(255,255,255,.96); box-shadow: 0 8px 22px rgba(16,38,61,.08); color: var(--ink); font-size: 11px; font-weight: 800; text-decoration: none; transition: transform .18s ease, border-color .18s ease; }
+    .partner-links a:hover { transform: translateX(3px); border-color: #b7ddd4; }
+    .partner-links a span:last-child { color: #168b77; font-size: 14px; }
+
+    .section { padding: 96px 0; }
+    .section-head { max-width: 650px; margin-bottom: 38px; }
+    .section-head h2 { margin: 14px 0 12px; font-size: clamp(32px, 4vw, 46px); line-height: 1.1; letter-spacing: -.045em; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 17px; }
+    .solution-filters { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 24px; }
+    .solution-filter { min-height: 40px; padding: 0 15px; border: 1px solid var(--line); border-radius: 999px; color: #536879; background: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease; }
+    .solution-filter:hover { border-color: #b7ddd4; color: var(--ink); }
+    .solution-filter[aria-pressed="true"] { border-color: var(--ink); color: #fff; background: var(--ink); }
+    .filter-status { min-height: 20px; margin: -12px 0 17px; color: var(--muted); font-size: 12px; }
+    .solutions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 17px; }
+    .solution { min-height: 230px; display: flex; flex-direction: column; padding: 25px; border: 1px solid var(--line); border-radius: 18px; background: #fff; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .solution[hidden] { display: none; }
+    .solution:hover { transform: translateY(-4px); border-color: #bedcd5; box-shadow: var(--shadow); }
+    .solution-top { display: flex; align-items: center; justify-content: space-between; }
+    .solution-icon { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 13px; color: #117e6d; background: #e5f8f3; font-size: 14px; font-weight: 800; }
+    .solution:nth-child(2) .solution-icon { color: #3977c5; background: #eaf2ff; }
+    .solution:nth-child(3) .solution-icon { color: #9b681c; background: #fff3dc; }
+    .solution:nth-child(4) .solution-icon { color: #7651b5; background: #f1eaff; }
+    .solution:nth-child(5) .solution-icon { color: #3977c5; background: #eaf2ff; }
+    .external { color: #9aa8b2; font-size: 20px; }
+    .solution h3 { margin: 20px 0 6px; font-size: 20px; letter-spacing: -.025em; }
+    .solution p { margin: 0; color: var(--muted); font-size: 14px; }
+    .solution-label { margin-top: auto; padding-top: 17px; color: #168b77; font-size: 12px; font-weight: 700; }
+
+    .diagnostic { background: var(--paper); }
+    .diagnostic-layout { display: grid; grid-template-columns: 1.08fr .92fr; align-items: stretch; gap: 24px; }
+    .diagnostic-options { display: grid; align-content: start; gap: 10px; }
+    .diagnostic-option { width: 100%; min-height: 76px; display: grid; grid-template-columns: 38px 1fr 22px; align-items: center; gap: 13px; padding: 13px 17px; border: 1px solid var(--line); border-radius: 15px; color: var(--ink); background: #fff; font: inherit; text-align: left; cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease; }
+    .diagnostic-option:hover { transform: translateY(-2px); border-color: #b7ddd4; box-shadow: 0 10px 24px rgba(16, 38, 61, .07); }
+    .diagnostic-option[aria-pressed="true"] { border-color: var(--teal); background: #f1fbf8; box-shadow: 0 0 0 3px rgba(23, 169, 142, .10); }
+    .option-number { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; color: #168b77; background: #e5f8f3; font-size: 12px; font-weight: 800; }
+    .option-copy strong, .option-copy small { display: block; }
+    .option-copy strong { font-size: 14px; }
+    .option-copy small { margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .option-arrow { color: #8a9ba8; font-size: 20px; }
+    .diagnostic-result { min-height: 420px; display: flex; flex-direction: column; padding: 31px; border-radius: 20px; color: #fff; background: linear-gradient(145deg, #10263d, #17465b); box-shadow: 0 18px 45px rgba(16, 38, 61, .14); }
+    .diagnostic-result .eyebrow { color: #65e1c4; }
+    .diagnostic-result h3 { margin: 20px 0 11px; font-size: clamp(24px, 3vw, 32px); line-height: 1.15; letter-spacing: -.035em; }
+    .diagnostic-result > p { margin: 0; color: #c3d1db; font-size: 14px; }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 23px; }
+    .result-action { min-height: 44px; padding-inline: 14px; font-size: 12px; }
+    .result-action.secondary { border: 1px solid rgba(255,255,255,.28); color: #fff; background: transparent; }
+    .result-action.secondary:hover { background: rgba(255,255,255,.08); }
+    .diagnostic-result .result-note { margin-top: auto; padding-top: 27px; color: #9eb2c0; font-size: 11px; }
+    .diagnostic-option:focus-visible, .result-action:focus-visible { outline: 3px solid #65e1c4; outline-offset: 3px; }
+
+    .approach { background: #fff; }
+    .approach-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 70px; align-items: start; }
+    .approach .section-head { margin: 0; }
+    .steps { display: grid; gap: 0; }
+    .step { display: grid; grid-template-columns: 48px 1fr; gap: 17px; padding: 0 0 27px; }
+    .step + .step { padding-top: 25px; border-top: 1px solid #e0e8ed; }
+    .step-number { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #cfe7e0; border-radius: 13px; color: #168b77; background: #fff; font-size: 13px; font-weight: 800; }
+    .step h3 { margin: 2px 0 5px; font-size: 17px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .cta-wrap { padding: 86px 0; }
+    .cta { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 47px 52px; border-radius: 24px; color: #fff; background: linear-gradient(115deg, #10263d, #17465b); }
+    .cta::after { position: absolute; top: -150px; right: 100px; width: 340px; height: 340px; border: 1px solid rgba(101,225,196,.25); border-radius: 50%; box-shadow: 0 0 0 48px rgba(101,225,196,.05), 0 0 0 96px rgba(101,225,196,.035); content: ""; }
+    .cta-content, .cta .button { position: relative; z-index: 1; }
+    .cta h2 { margin: 0 0 9px; font-size: clamp(27px, 3.5vw, 38px); line-height: 1.15; letter-spacing: -.04em; }
+    .cta p { max-width: 590px; margin: 0; color: #c1d0da; font-size: 15px; }
+    .footer { padding: 26px 0 34px; border-top: 1px solid var(--line); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; color: var(--muted); font-size: 12px; }
+    .footer-brand { color: var(--ink); font-weight: 800; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a { text-decoration: none; }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 850px) {
+      .nav-links { gap: 18px; }
+      .nav-links a:not(.button) { display: none; }
+      .hero { padding: 70px 0 58px; }
+      .hero-grid, .approach-grid { grid-template-columns: 1fr; gap: 35px; }
+      .hero-art { min-height: 430px; }
+      .solutions-grid { grid-template-columns: repeat(2, 1fr); }
+      .diagnostic-layout { grid-template-columns: 1fr; }
+      .diagnostic-result { min-height: 340px; }
+      .approach-grid { gap: 38px; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 34px, 1120px); }
+      .nav { min-height: 66px; }
+      .brand { font-size: 13px; }
+      .brand-role { display: none; }
+      .nav .button { min-height: 41px; padding: 0 13px; font-size: 12px; }
+      .hero { padding: 58px 0 48px; }
+      h1 { font-size: 43px; }
+      .hero-copy { font-size: 16px; }
+      .hero-art { min-height: 390px; transform: scale(.88); margin: -5px -20px; }
+      .partner-links { left: -8px; bottom: -8px; width: 176px; }
+      .partner-links a { min-height: 35px; padding: 7px 9px; }
+      .diagnostic-option { grid-template-columns: 34px 1fr 18px; gap: 10px; padding-inline: 12px; }
+      .diagnostic-result { min-height: 320px; padding: 25px; }
+      .result-actions { flex-direction: column; align-items: stretch; }
+      .result-action { width: 100%; }
+      .section { padding: 70px 0; }
+      .solutions-grid { grid-template-columns: 1fr; }
+      .solution { min-height: 205px; }
+      .cta-wrap { padding: 60px 0; }
+      .cta { align-items: flex-start; flex-direction: column; padding: 34px 26px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Navegação principal">
+      <a class="brand" href="#inicio" aria-label="Vinícius Caracho, início">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>VINÍCIUS CARACHO <span class="brand-role"><span style="color:#17a98e">/</span> SOLUÇÕES DIGITAIS</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#diagnostico">Diagnóstico</a>
+        <a href="#solucoes">Soluções</a>
+        <a class="button" href="#diagnostico">Encontrar solução <span class="arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-grid wrap">
+        <div>
+          <div class="eyebrow">Tecnologia aplicada ao dia a dia</div>
+          <h1>Menos tarefas manuais. <span>Mais clareza</span> para crescer.</h1>
+          <p class="hero-copy">Escolha o desafio do seu negócio, descubra opções relevantes e siga direto para experimentar, conhecer ou discutir o próximo passo.</p>
+          <div class="hero-actions">
+            <a class="button" href="#diagnostico">Começar diagnóstico <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#solucoes">Conheça o portfólio ↓</a>
+          </div>
+          <div class="hero-note"><span class="note-dot" aria-hidden="true"></span>Sem formulário para começar</div>
+        </div>
+        <div class="hero-art" aria-label="Retrato profissional de Vinícius Caracho">
+          <div class="orbit" aria-hidden="true"></div>
+          <figure class="portrait-frame">
+            <img src="assets/vinicius-caracho.png" alt="Retrato profissional de Vinícius Caracho">
+          </figure>
+          <div class="portrait-note"><span class="note-dot" aria-hidden="true"></span><span><strong>Vinícius Caracho</strong><small>Soluções digitais para negócios</small></span></div>
+          <nav class="partner-links" aria-label="Parcerias">
+            <a href="https://torge.com.br/" target="_blank" rel="noopener noreferrer"><span>Torge Sistemas</span><span aria-hidden="true">↗</span></a>
+            <a href="https://rsclinica.com.br/" target="_blank" rel="noopener noreferrer"><span>RS Clínica</span><span aria-hidden="true">↗</span></a>
+            <a href="https://residuos.rswebsites.com.br/" target="_blank" rel="noopener noreferrer"><span>RS Resíduos</span><span aria-hidden="true">↗</span></a>
+            <a href="https://despertemkt.com/" target="_blank" rel="noopener noreferrer"><span>Desperte Growth Systems</span><span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="section diagnostic" id="diagnostico">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Comece pelo seu desafio</div>
+          <h2>Descubra por onde começar.</h2>
+          <p>Escolha o que mais trava sua operação. Você recebe opções e um próximo passo — sem cadastro nesta etapa.</p>
+        </div>
+        <div class="diagnostic-layout">
+          <div class="diagnostic-options" role="group" aria-label="Escolha o principal desafio do seu negócio">
+            <button class="diagnostic-option" type="button" data-path="commerce" aria-pressed="false">
+              <span class="option-number">01</span><span class="option-copy"><strong>Vendas, estoque ou emissão fiscal</strong><small>Comércio e ponto de venda</small></span><span class="option-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="diagnostic-option" type="button" data-path="clinic" aria-pressed="false">
+              <span class="option-number">02</span><span class="option-copy"><strong>Gestão de uma clínica</strong><small>Agenda, prontuário e financeiro</small></span><span class="option-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="diagnostic-option" type="button" data-path="waste" aria-pressed="false">
+              <span class="option-number">03</span><span class="option-copy"><strong>Controle de resíduos</strong><small>Da geração à destinação</small></span><span class="option-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="diagnostic-option" type="button" data-path="growth" aria-pressed="false">
+              <span class="option-number">04</span><span class="option-copy"><strong>Crescer vendas e aquisição</strong><small>Estratégia, marketing e conversão</small></span><span class="option-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="diagnostic-option" type="button" data-path="other" aria-pressed="false">
+              <span class="option-number">05</span><span class="option-copy"><strong>Outro desafio</strong><small>Quero explorar possibilidades</small></span><span class="option-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+          <div class="diagnostic-result" id="diagnostic-result" role="status" aria-live="polite" aria-atomic="true">
+            <div class="eyebrow" id="result-kicker">Seu próximo passo</div>
+            <h3 id="result-title">Escolha um desafio</h3>
+            <p id="result-description">A recomendação aparece aqui, junto com um caminho para testar, conhecer ou conversar sobre a solução.</p>
+            <div class="result-actions" id="result-actions"></div>
+            <p class="result-note" id="result-note">O diagnóstico é feito nesta página; nenhum dado é enviado.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="solucoes">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Portfólio por categoria</div>
+          <h2>Encontre soluções para cada frente do negócio.</h2>
+          <p>Filtre por tipo de necessidade e explore soluções parceiras, de sistemas prontos a projetos sob medida.</p>
+        </div>
+        <div class="solution-filters" role="group" aria-label="Filtrar soluções por categoria">
+          <button class="solution-filter" type="button" data-filter="all" aria-pressed="true">Todas</button>
+          <button class="solution-filter" type="button" data-filter="management" aria-pressed="false">Sistemas por segmento</button>
+          <button class="solution-filter" type="button" data-filter="custom" aria-pressed="false">Desenvolvimento sob medida</button>
+          <button class="solution-filter" type="button" data-filter="growth" aria-pressed="false">Growth e vendas</button>
+        </div>
+        <p class="filter-status" id="filter-status" role="status" aria-live="polite">4 soluções no portfólio</p>
+        <div class="solutions-grid">
+          <a class="solution" data-categories="management" href="https://torge.com.br/" target="_blank" rel="noopener noreferrer">
+            <div class="solution-top"><span class="solution-icon">TG</span><span class="external" aria-hidden="true">↗</span></div>
+            <h3>Torge Sistemas</h3>
+            <p>Gestão comercial para vendas, estoque, financeiro e documentos fiscais.</p>
+            <span class="solution-label">Comércio · ERP e automação</span>
+          </a>
+          <a class="solution" data-categories="management" href="https://rsclinica.com.br/" target="_blank" rel="noopener noreferrer">
+            <div class="solution-top"><span class="solution-icon">RC</span><span class="external" aria-hidden="true">↗</span></div>
+            <h3>RS Clínica</h3>
+            <p>Agenda, prontuário, financeiro e ferramentas integradas para clínicas.</p>
+            <span class="solution-label">Saúde · gestão de clínicas</span>
+          </a>
+          <a class="solution" data-categories="management" href="https://residuos.rswebsites.com.br/" target="_blank" rel="noopener noreferrer">
+            <div class="solution-top"><span class="solution-icon">RS</span><span class="external" aria-hidden="true">↗</span></div>
+            <h3>RS Resíduos</h3>
+            <p>Acompanhamento da gestão de resíduos, da geração à destinação final.</p>
+            <span class="solution-label">Ambiental · gestão de resíduos</span>
+          </a>
+          <a class="solution" data-categories="custom ai growth" href="https://despertemkt.com/" target="_blank" rel="noopener noreferrer">
+            <div class="solution-top"><span class="solution-icon">DG</span><span class="external" aria-hidden="true">↗</span></div>
+            <h3>Desperte Growth Systems</h3>
+            <p>Software, estratégia de crescimento e estruturação de vendas e aquisição.</p>
+            <span class="solution-label">Growth · vendas e tecnologia</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section approach" id="como-funciona">
+      <div class="approach-grid wrap">
+        <div class="section-head">
+          <div class="eyebrow">Do desafio à próxima ação</div>
+          <h2>Explore antes de decidir.</h2>
+          <p>Comece pelo problema, avalie as opções disponíveis e avance no seu ritmo — com ajuda quando fizer sentido.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="step-number">01</span>
+            <div><h3>Escolha um desafio</h3><p>Sem cadastro: indique a área que você quer melhorar e veja recomendações.</p></div>
+          </div>
+          <div class="step">
+            <span class="step-number">02</span>
+            <div><h3>Explore as opções</h3><p>Compare produtos, conheça um sistema ou entenda o caminho para um projeto sob medida.</p></div>
+          </div>
+          <div class="step">
+            <span class="step-number">03</span>
+            <div><h3>Avance no seu ritmo</h3><p>Teste quando houver período gratuito, peça um diagnóstico ou converse sobre um projeto.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-wrap" id="contato">
+      <div class="cta wrap">
+        <div class="cta-content">
+          <h2>Não encontrou o seu desafio?</h2>
+          <p>Se nenhuma opção parece encaixar, conte o que você quer melhorar e vamos explorar o próximo passo.</p>
+        </div>
+        <a class="button light" href="https://www.linkedin.com/in/vinicius-caracho-3ab946229/" target="_blank" rel="noopener noreferrer">Converse comigo <span class="arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner wrap">
+      <span class="footer-brand">VINÍCIUS CARACHO <span style="color:#17a98e">/</span> SOLUÇÕES DIGITAIS</span>
+      <span>Um portfólio de soluções para negócios em movimento.</span>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/vinicius-caracho-3ab946229/" target="_blank" rel="noopener noreferrer">Perfil profissional no LinkedIn ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    const solutionFilters = document.querySelectorAll(".solution-filter");
+    const solutionCards = document.querySelectorAll(".solution");
+    const filterStatus = document.querySelector("#filter-status");
+    const categoryLabels = {
+      all: "no portfólio",
+      management: "em sistemas de gestão",
+      custom: "em desenvolvimento sob medida",
+      growth: "em growth e vendas"
+    };
+
+    solutionFilters.forEach((filterButton) => {
+      filterButton.addEventListener("click", () => {
+        const category = filterButton.dataset.filter;
+        let visibleCount = 0;
+
+        solutionFilters.forEach((button) => {
+          button.setAttribute("aria-pressed", String(button === filterButton));
+        });
+
+        solutionCards.forEach((card) => {
+          const matches = category === "all" || card.dataset.categories.split(" ").includes(category);
+          card.hidden = !matches;
+          if (matches) visibleCount += 1;
+        });
+
+        const noun = visibleCount === 1 ? "solução" : "soluções";
+        filterStatus.textContent = `${visibleCount} ${noun} ${categoryLabels[category]}`;
+      });
+    });
+
+    const recommendations = {
+      commerce: {
+        kicker: "Seu próximo passo: comparar",
+        title: "Gestão comercial",
+        description: "A Torge atende rotinas de vendas, estoque, financeiro e emissão fiscal em uma plataforma para a operação comercial.",
+        note: "A Torge apresenta opções de experimentação no próprio site.",
+        actions: [
+          { label: "Explorar Torge", href: "https://torge.com.br/" }
+        ]
+      },
+      clinic: {
+        kicker: "Seu próximo passo: experimentar",
+        title: "Gestão para clínicas",
+        description: "O RS Clínica reúne agenda, prontuário, financeiro e recursos de atendimento em uma plataforma para saúde.",
+        note: "O site do RS Clínica anuncia 7 dias grátis. Confira os termos no cadastro.",
+        actions: [
+          { label: "Começar teste · 7 dias", href: "https://rsclinica.com.br/cadastro" },
+          { label: "Ver funcionalidades", href: "https://rsclinica.com.br/#funcionalidades", secondary: true }
+        ]
+      },
+      waste: {
+        kicker: "Seu próximo passo: conhecer",
+        title: "Gestão de resíduos",
+        description: "Conheça o RS Resíduos para acompanhar a gestão do gerador ao destino final, incluindo coleta, transporte e destinação.",
+        note: "Não encontrei uma oferta pública de teste grátis; por isso, o próximo passo é explorar a solução.",
+        actions: [
+          { label: "Explorar RS Resíduos", href: "https://residuos.rswebsites.com.br/" }
+        ]
+      },
+      growth: {
+        kicker: "Seu próximo passo: explorar crescimento",
+        title: "Estratégia, vendas e aquisição",
+        description: "A Desperte reúne frentes de Growth & Estratégia, Vendas & Aquisição e Software & Engenharia. Explore os escopos e encontre o que se aproxima do seu gargalo.",
+        note: "A Desperte apresenta projetos sob medida; o próximo passo público é conversar sobre o seu cenário.",
+        actions: [
+          { label: "Explorar soluções", href: "https://despertemkt.com/solucoes" },
+          { label: "Conversar no WhatsApp", href: "https://wa.me/5546991258351?text=Ol%C3%A1!%20Gostaria%20de%20agendar%20uma%20conversa%20sobre%20estrat%C3%A9gia%20de%20crescimento%20para%20minha%20empresa.", secondary: true }
+        ]
+      },
+      other: {
+        kicker: "Seu próximo passo: explorar",
+        title: "Vamos entender o que você precisa",
+        description: "Se o seu desafio não está na lista, descreva o processo que quer melhorar e podemos explorar as opções do portfólio.",
+        note: "O diagnóstico não coleta informações nem envia dados.",
+        actions: [
+          { label: "Conversar com Vinícius", href: "https://www.linkedin.com/in/vinicius-caracho-3ab946229/" }
+        ]
+      }
+    };
+
+    const diagnosticOptions = document.querySelectorAll(".diagnostic-option");
+    const resultKicker = document.querySelector("#result-kicker");
+    const resultTitle = document.querySelector("#result-title");
+    const resultDescription = document.querySelector("#result-description");
+    const resultActions = document.querySelector("#result-actions");
+    const resultNote = document.querySelector("#result-note");
+
+    diagnosticOptions.forEach((option) => {
+      option.addEventListener("click", () => {
+        diagnosticOptions.forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === option));
+        });
+
+        const recommendation = recommendations[option.dataset.path];
+        resultKicker.textContent = recommendation.kicker;
+        resultTitle.textContent = recommendation.title;
+        resultDescription.textContent = recommendation.description;
+        resultNote.textContent = recommendation.note;
+        resultActions.replaceChildren();
+
+        recommendation.actions.forEach((action) => {
+          const link = document.createElement("a");
+          link.className = `button result-action${action.secondary ? " secondary" : ""}`;
+          link.href = action.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = action.label;
+          resultActions.append(link);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
