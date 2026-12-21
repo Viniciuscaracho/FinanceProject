@@ -41,6 +41,30 @@ module WhatsApp
         )
       end
 
+      # Envia uma mensagem DENTRO de um grupo (copiloto de resposta aprovada
+      # pela vendedora). Diferente de send_message: o destino é o jid do
+      # grupo (termina em @g.us), não um telefone — por isso não passa pela
+      # normalização de número (que destruiria o jid).
+      def send_group_message(account:, group_jid:, message:, retries: 2)
+        return error_response('Account é obrigatório') unless account.present?
+        return error_response('Grupo é obrigatório') unless group_jid.present?
+        return error_response('Mensagem é obrigatória') unless message.present?
+
+        params = effective_params(account)
+        return error_response('Evolution API não configurada') unless params
+
+        post_text_message(
+          base_url: params[:base_url],
+          api_key:  params[:api_key],
+          instance: params[:instance],
+          phone:    group_jid,
+          message:  message,
+          retries:  retries,
+          tag:      "grupo #{group_jid}",
+          normalize: false
+        )
+      end
+
       # Verdadeiro se o bot central da plataforma estiver configurado via ENV.
       def platform_configured?
         ENV['PLATFORM_WA_API_URL'].present? &&
@@ -262,10 +286,37 @@ module WhatsApp
         nil
       end
 
+      # Lista os grupos que a instância conectada participa (jid/nome/tamanho).
+      # Usado para dar nome amigável aos WhatsappGroup descobertos via webhook —
+      # o evento de mensagem (MESSAGES_UPSERT) não traz o "subject" do grupo.
+      #
+      # @return [Hash] { success: true, response: [{ jid:, name:, participants: }] }
+      def fetch_groups(account:)
+        params = effective_params(account)
+        return error_response('Evolution API não configurada') unless params
+
+        response = HTTParty.get(
+          "#{params[:base_url]}/group/fetchAllGroups/#{params[:instance]}",
+          headers: { 'apikey' => params[:api_key] },
+          query:   { getParticipants: false },
+          timeout: 20
+        )
+
+        return error_response("Erro ao buscar grupos: #{response.body}") unless response.success?
+
+        groups = Array(response.parsed_response).map do |g|
+          { jid: g['id'], name: g['subject'], participants: g['size'] }
+        end
+        success_response(groups)
+      rescue StandardError => e
+        Rails.logger.error "❌ fetch_groups error: #{e.message}"
+        error_response("Erro ao buscar grupos: #{e.message}")
+      end
+
       private
 
-      def post_text_message(base_url:, api_key:, instance:, phone:, message:, retries:, tag:)
-        normalized_phone = normalize_phone(phone)
+      def post_text_message(base_url:, api_key:, instance:, phone:, message:, retries:, tag:, normalize: true)
+        normalized_phone = normalize ? normalize_phone(phone) : phone
         attempt = 0
         last_error = nil
 

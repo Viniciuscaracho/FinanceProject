@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { apiService } from '../lib/api';
 import { supabase, getCurrentUser, getCurrentSession, isSupabaseAvailable, mfaEnroll, mfaChallenge, mfaVerify, mfaUnenroll, mfaListFactors } from '../lib/supabase';
 import { trackEvent } from '../lib/analytics'
+import { DEV_AUTH_BYPASS } from '../config/featureFlags'
 
 const AuthContext = createContext();
 
@@ -42,11 +43,14 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => DEV_AUTH_BYPASS
+    ? { id: 'local-preview', name: 'Vendedora (prévia)', email: 'vendedora@localhost', admin: false }
+    : null);
+  const [loading, setLoading] = useState(!DEV_AUTH_BYPASS);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (DEV_AUTH_BYPASS) return
     checkAuth();
     
     // Listener para mudanças de autenticação do Supabase (apenas se configurado)
@@ -183,6 +187,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
+    if (DEV_AUTH_BYPASS) return
     try {
       // Logout do backend primeiro (enquanto o token ainda existe no localStorage)
       await apiService.logout();

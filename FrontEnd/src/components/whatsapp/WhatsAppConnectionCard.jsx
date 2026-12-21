@@ -1,14 +1,17 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Loader2, CheckCircle2, Unlink, RefreshCw,
   SmartphoneNfc, Phone, AlertCircle,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
 import { apiService } from '@/lib/api'
 import { T } from '@/lib/tokens'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { SELLER_MODE } from '@/config/featureFlags'
 
 // view: 'loading' | 'not_configured' | 'idle' | 'qr' | 'pairing' | 'connected'
 
@@ -44,7 +47,9 @@ function ViewIdle({ onQr, onPairing, isMobile }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <p style={{ fontSize: 13, color: T.muted, margin: 0 }}>
-        Conecte seu WhatsApp para que o sistema envie confirmações de agendamento, lembretes e avisos de cobrança automaticamente pelo seu número.
+        {SELLER_MODE
+          ? 'Conecte o número usado no atendimento para acompanhar mensagens privadas e grupos de clientes.'
+          : 'Conecte seu WhatsApp para que o sistema envie confirmações de agendamento, lembretes e avisos de cobrança automaticamente pelo seu número.'}
       </p>
       {isMobile && (
         <div style={{
@@ -253,7 +258,7 @@ function ViewPairing({ onSwitchToQr }) {
 }
 
 /* ── Tela: Conectado ────────────────────────────────────────────────────────── */
-function ViewConnected({ phone, onDisconnect, disconnecting }) {
+function ViewConnected({ phone, onDisconnect, disconnecting, salesAssistantEnabled, onToggleSalesAssistant, togglingSalesAssistant }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -264,8 +269,28 @@ function ViewConnected({ phone, onDisconnect, disconnecting }) {
         )}
       </div>
       <p style={{ fontSize: 13, color: T.muted, margin: 0 }}>
-        Seus envios automáticos de WhatsApp estão ativos. Confirmações de agendamento, lembretes e cobranças serão enviados pelo seu número.
+        {SELLER_MODE
+          ? 'O número está conectado para receber mensagens de clientes. Respostas sugeridas continuam dependendo da sua revisão antes do envio.'
+          : 'Seus envios automáticos de WhatsApp estão ativos. Confirmações de agendamento, lembretes e cobranças serão enviados pelo seu número.'}
       </p>
+
+      <div style={{
+        display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10,
+        padding: '10px 12px', borderRadius: 8, background: T.chip,
+      }}>
+        <div style={{ minWidth: 0 }}>
+          <p style={{ fontSize: 13, fontWeight: 600, color: T.text, margin: 0 }}>Atendente de IA no privado</p>
+          <p style={{ fontSize: 12, color: T.muted, margin: '2px 0 0' }}>
+            Direcione suas clientes pra esse número: a IA rascunha a resposta usando o catálogo de produtos, e você aprova antes de enviar em <Link to="/whatsapp-conversations">Conversas privadas</Link>.
+          </p>
+        </div>
+        {togglingSalesAssistant ? (
+          <Loader2 size={16} style={{ animation: 'spin 1s linear infinite', color: T.muted, flexShrink: 0, marginTop: 2 }} />
+        ) : (
+          <Switch checked={salesAssistantEnabled} onCheckedChange={onToggleSalesAssistant} />
+        )}
+      </div>
+
       <Button
         size="sm"
         variant="ghost"
@@ -292,6 +317,8 @@ export function WhatsAppConnectionCard() {
   const [qrBase64, setQrBase64] = useState(null)
   const [qrLoading, setQrLoading] = useState(false)
   const [disconnecting, setDisconnecting] = useState(false)
+  const [salesAssistantEnabled, setSalesAssistantEnabled] = useState(false)
+  const [togglingSalesAssistant, setTogglingSalesAssistant] = useState(false)
   const pollRef = useRef(null)
 
   /* Verifica status (usa silent=true para polls sem mostrar spinner) */
@@ -318,6 +345,14 @@ export function WhatsAppConnectionCard() {
     checkStatus()
     return () => clearInterval(pollRef.current)
   }, [checkStatus])
+
+  /* Busca o estado do atendente de IA no privado assim que a conexão é confirmada */
+  useEffect(() => {
+    if (view !== 'connected') return
+    apiService.getWhatsappConfig()
+      .then((res) => setSalesAssistantEnabled(!!res?.sales_assistant_enabled))
+      .catch(() => {})
+  }, [view])
 
   /* Poll 3s quando QR está visível (detecta scan do usuário) */
   useEffect(() => {
@@ -367,6 +402,19 @@ export function WhatsAppConnectionCard() {
     }
   }
 
+  const handleToggleSalesAssistant = async (checked) => {
+    setTogglingSalesAssistant(true)
+    try {
+      await apiService.updateWhatsappConfig({ sales_assistant_enabled: checked })
+      setSalesAssistantEnabled(checked)
+      toast.success(checked ? 'Atendente de IA no privado ligado' : 'Atendente de IA no privado desligado')
+    } catch (err) {
+      toast.error(err.message || 'Erro ao atualizar o atendente de IA')
+    } finally {
+      setTogglingSalesAssistant(false)
+    }
+  }
+
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -381,7 +429,7 @@ export function WhatsAppConnectionCard() {
           <div>
             <CardTitle>WhatsApp</CardTitle>
             <CardDescription style={{ margin: 0 }}>
-              Conecte seu número para envios automáticos de confirmação e lembrete
+              {SELLER_MODE ? 'Conecte o número usado no atendimento comercial' : 'Conecte seu número para envios automáticos de confirmação e lembrete'}
             </CardDescription>
           </div>
         </div>
@@ -425,6 +473,9 @@ export function WhatsAppConnectionCard() {
             phone={phone}
             onDisconnect={handleDisconnect}
             disconnecting={disconnecting}
+            salesAssistantEnabled={salesAssistantEnabled}
+            onToggleSalesAssistant={handleToggleSalesAssistant}
+            togglingSalesAssistant={togglingSalesAssistant}
           />
         )}
       </CardContent>

@@ -1,8 +1,10 @@
 import { lazy } from 'react'
-import { COACHING_ONLY, COACHING_ONLY_ROUTES } from './featureFlags'
+import { Navigate } from 'react-router-dom'
+import { COACHING_ONLY, COACHING_ONLY_ROUTES, PERSONAL_MODE, SELLER_MODE } from './featureFlags'
 
 // LandingPage — eager (primeira tela para usuários não autenticados)
 export { LandingPage } from '../pages/LandingPage'
+export const SellerLandingPage = lazy(() => import('../pages/SellerLandingPage').then(m => ({ default: m.SellerLandingPage })))
 
 // ─── Páginas públicas ativas ───────────────────────────────────────────────
 // [LEGACY] export const PublicAppointmentBooking = lazy(() => import('../pages/legacy/PublicAppointmentBooking').then(m => ({ default: m.PublicAppointmentBooking })))
@@ -12,13 +14,14 @@ export { LandingPage } from '../pages/LandingPage'
 // [LEGACY] export const PublicAnamneseForm = lazy(() => import('../pages/legacy/PublicAnamneseForm').then(m => ({ default: m.PublicAnamneseForm })))
 // [LEGACY] export const PublicPatientDocument = lazy(() => import('../pages/legacy/PublicPatientDocument').then(m => ({ default: m.PublicPatientDocument })))
 
-// ─── Páginas protegidas ativas ─────────────────────────────────────────────
-export const Dashboard          = lazy(() => import('../pages/Dashboard').then(m => ({ default: m.Dashboard })))
+// ─── Páginas protegidas ativas (vendedores de Monjauro) ────────────────────
+export const SellerDashboard    = lazy(() => import('../pages/SellerDashboard').then(m => ({ default: m.SellerDashboard })))
 export const Transactions       = lazy(() => import('../pages/Transactions').then(m => ({ default: m.Transactions })))
 export const Contacts           = lazy(() => import('../pages/Contacts').then(m => ({ default: m.Contacts })))
 export const FinancialReports   = lazy(() => import('../pages/FinancialReports').then(m => ({ default: m.FinancialReports })))
 export const Products           = lazy(() => import('../pages/Products').then(m => ({ default: m.Products })))
 export const WhatsappGroups     = lazy(() => import('../pages/WhatsappGroups').then(m => ({ default: m.WhatsappGroups })))
+export const WhatsappConversations = lazy(() => import('../pages/WhatsappConversations').then(m => ({ default: m.WhatsappConversations })))
 export const Subscription       = lazy(() => import('../pages/Subscription').then(m => ({ default: m.Subscription })))
 export const Admin              = lazy(() => import('../pages/Admin').then(m => ({ default: m.Admin })))
 export const AdminAccountDetails = lazy(() => import('../pages/AdminAccountDetails').then(m => ({ default: m.AdminAccountDetails })))
@@ -26,8 +29,8 @@ export const Profile            = lazy(() => import('../pages/Profile').then(m =
 export const Settings           = lazy(() => import('../pages/Settings').then(m => ({ default: m.Settings })))
 export const CompanySettings    = lazy(() => import('../pages/CompanySettings').then(m => ({ default: m.CompanySettings })))
 
-// ─── Legado — mantido como referência, não roteado ─────────────────────────
-// [LEGACY] export const PatientProfile = lazy(() => import('../pages/legacy/PatientProfile').then(m => ({ default: m.PatientProfile })))
+// ─── Legado — mantido como referência em pages/legacy/, não roteado ────────
+// [LEGACY] export const Dashboard = lazy(() => import('../pages/legacy/Dashboard').then(m => ({ default: m.Dashboard })))
 // [LEGACY] export const Appointments = lazy(() => import('../pages/legacy/Appointments').then(m => ({ default: m.Appointments })))
 // [LEGACY] export const AppointmentLinks = lazy(() => import('../pages/legacy/AppointmentLinks').then(m => ({ default: m.AppointmentLinks })))
 // [LEGACY] export const AppointmentNotes = lazy(() => import('../pages/legacy/AppointmentNotes').then(m => ({ default: m.AppointmentNotes })))
@@ -40,6 +43,7 @@ export const CompanySettings    = lazy(() => import('../pages/CompanySettings').
 // [LEGACY] export const DocumentTemplateForm = lazy(() => import('../pages/legacy/DocumentTemplateForm').then(m => ({ default: m.DocumentTemplateForm })))
 // [LEGACY] export const Vitrine = lazy(() => import('../pages/legacy/Vitrine').then(m => ({ default: m.Vitrine })))
 // [LEGACY] export const AnamneseTemplates = lazy(() => import('../pages/legacy/AnamneseTemplates').then(m => ({ default: m.AnamneseTemplates })))
+// [LEGACY] export const PatientProfile = lazy(() => import('../pages/legacy/PatientProfile').then(m => ({ default: m.PatientProfile })))
 // [LEGACY] export const MealPlanBuilder = lazy(() => import('../pages/legacy/MealPlanBuilder'))
 // [LEGACY] export const MealPlanTemplates = lazy(() => import('../pages/legacy/MealPlanTemplates'))
 // [LEGACY] export const MealPlanTemplateBuilder = lazy(() => import('../pages/legacy/MealPlanTemplateBuilder'))
@@ -50,18 +54,19 @@ export const CompanySettings    = lazy(() => import('../pages/CompanySettings').
 
 const baseProtectedRoutes = [
   // ─── Ativas ──────────────────────────────────────────────────────────────
-  { path: '/',                   element: Dashboard },
-  { path: '/transactions',       element: Transactions },
-  { path: '/contacts',           element: Contacts },
-  { path: '/products',           element: Products },
-  { path: '/whatsapp-groups',    element: WhatsappGroups },
-  { path: '/reports',            element: FinancialReports },
-  { path: '/subscription',       element: Subscription },
-  { path: '/admin',              element: Admin },
-  { path: '/admin/accounts/:id', element: AdminAccountDetails },
-  { path: '/profile',            element: Profile },
-  { path: '/settings',           element: Settings },
-  { path: '/company-settings',   element: CompanySettings },
+  { path: '/',                    element: SellerDashboard },
+  { path: '/transactions',        element: Transactions },
+  { path: '/contacts',            element: Contacts },
+  { path: '/products',            element: Products },
+  { path: '/whatsapp-groups',     element: WhatsappGroups },
+  { path: '/whatsapp-conversations', element: WhatsappConversations },
+  { path: '/reports',             element: FinancialReports },
+  { path: '/subscription',        element: Subscription },
+  { path: '/admin',               element: Admin },
+  { path: '/admin/accounts/:id',  element: AdminAccountDetails },
+  { path: '/profile',             element: Profile },
+  { path: '/settings',            element: Settings },
+  { path: '/company-settings',    element: CompanySettings },
   {
     path: '/reconciliations',
     element: lazy(() => Promise.resolve({
@@ -72,6 +77,7 @@ const baseProtectedRoutes = [
   },
 
   // ─── Legado — comentado, mantido como referência ──────────────────────────
+  // [LEGACY] { path: '/legacy/dashboard',              element: Dashboard },
   // [LEGACY] { path: '/me',                            element: PersonalDashboard },
   // [LEGACY] { path: '/contacts/:id',                  element: PatientProfile },
   // [LEGACY] { path: '/coaching',                      element: CoachingDashboard },
@@ -94,6 +100,10 @@ const baseProtectedRoutes = [
   // [LEGACY] { path: '/vitrine',                       element: Vitrine },
   // [LEGACY] { path: '/anamnese',                      element: AnamneseTemplates },
 ]
+
+function SellerRedirect() {
+  return <Navigate to="/" replace />
+}
 
 export const protectedRoutes = COACHING_ONLY
   ? baseProtectedRoutes.filter(r => r.path !== '/' && COACHING_ONLY_ROUTES.includes(r.path))

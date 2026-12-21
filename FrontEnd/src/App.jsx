@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react'
+import { createElement, Suspense, lazy } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { HelmetProvider } from 'react-helmet-async'
@@ -13,7 +13,8 @@ import { ModalProvider } from './components/ui/enhanced-modal'
 import { CommandPaletteProvider } from './contexts/CommandPaletteContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import { PageSkeleton } from './components/Skeleton'
-import { LandingPage, Dashboard, protectedRoutes } from './config/routes'
+import { LandingPage, SellerLandingPage, SellerDashboard, protectedRoutes } from './config/routes'
+import { COACHING_ONLY, SELLER_MODE } from './config/featureFlags'
 import { TermsAcceptanceModal } from './components/TermsAcceptanceModal'
 import { Analytics } from './components/Analytics'
 
@@ -62,11 +63,14 @@ function ProtectedRoute({ children }) {
 function Root() {
   const { isAuthenticated, loading } = useAuth()
   if (loading) return <PageSkeleton />
-  if (!isAuthenticated) return <LandingPage />
+  if (!isAuthenticated) {
+    if (SELLER_MODE) return <Suspense fallback={<PageSkeleton />}><SellerLandingPage /></Suspense>
+    return <LandingPage />
+  }
   return (
     <Layout>
       <Suspense fallback={<PageSkeleton />}>
-        <Dashboard />
+        <SellerDashboard />
       </Suspense>
     </Layout>
   )
@@ -102,13 +106,15 @@ function AppContent() {
               <ProtectedRoute>
                 <Layout>
                   <Suspense fallback={<PageSkeleton />}>
-                    <Page />
+                    {createElement(Page)}
                   </Suspense>
                 </Layout>
               </ProtectedRoute>
             }
           />
         ))}
+
+        {COACHING_ONLY && <Route path="*" element={<Navigate to="/coaching" replace />} />}
       </Routes>
       {needsTermsAcceptance && <TermsAcceptanceModal />}
     </Router>

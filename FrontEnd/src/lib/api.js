@@ -953,6 +953,49 @@ class ApiService {
     });
   }
 
+  // Products (catálogo de produtos/tópicos — imagem + texto automático)
+  async getProducts() {
+    return this.request('/products')
+  }
+
+  async getProduct(id) {
+    return this.request(`/products/${id}`)
+  }
+
+  async createProduct(data) {
+    return this.request('/products', {
+      method: 'POST',
+      body: JSON.stringify({ product: data }),
+    })
+  }
+
+  async updateProduct(id, data) {
+    return this.request(`/products/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ product: data }),
+    })
+  }
+
+  async deleteProduct(id) {
+    return this.request(`/products/${id}`, { method: 'DELETE' })
+  }
+
+  async uploadProductImage(id, file) {
+    const url = `${this.baseURL}/products/${id}/upload_image`
+    const formData = new FormData()
+    formData.append('image', file)
+    const response = await fetch(url, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${this.token || localStorage.getItem('auth_token')}` },
+      body: formData,
+    })
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({ error: response.statusText }))
+      throw new Error(err.error || 'Erro ao enviar imagem do produto')
+    }
+    return response.json()
+  }
+
   // Imports
   async getImports(page = 1, perPage = 20, filters = {}) {
     const params = new URLSearchParams({
@@ -1839,6 +1882,74 @@ class ApiService {
     return this.request('/whatsapp_config', {
       method: 'PATCH',
       body: JSON.stringify({ whatsapp_config: data }),
+    })
+  }
+
+  // ── WhatsApp Groups (leitura de grupos + resumo por IA) ───────────────────────
+
+  async getWhatsappGroups() {
+    return this.request('/whatsapp_groups')
+  }
+
+  async updateWhatsappGroup(id, data) {
+    return this.request(`/whatsapp_groups/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ whatsapp_group: data }),
+    })
+  }
+
+  async syncWhatsappGroupNames() {
+    return this.request('/whatsapp_groups/sync_names', { method: 'POST' })
+  }
+
+  async getWhatsappGroupMessages(id, limit = 50) {
+    return this.request(`/whatsapp_groups/${id}/messages?limit=${limit}`)
+  }
+
+  async summarizeWhatsappGroup(id) {
+    return this.request(`/whatsapp_groups/${id}/summarize`, { method: 'POST' })
+  }
+
+  async getWhatsappGroupSummaries(id) {
+    return this.request(`/whatsapp_groups/${id}/summaries`)
+  }
+
+  async sendWhatsappGroupReply(id, body) {
+    return this.request(`/whatsapp_groups/${id}/send_reply`, {
+      method: 'POST',
+      body: JSON.stringify({ body }),
+    })
+  }
+
+  async confirmWhatsappSale(messageId, productId, quantity) {
+    return this.request(`/whatsapp_group_messages/${messageId}/confirm_sale`, {
+      method: 'POST',
+      body: JSON.stringify({ product_id: productId, quantity }),
+    })
+  }
+
+  // ── WhatsApp Conversas privadas (atendente de IA no privado) ──────────────────
+
+  async getWhatsappConversations() {
+    return this.request('/whatsapp_conversations')
+  }
+
+  async getWhatsappConversationMessages(id, limit = 50) {
+    return this.request(`/whatsapp_conversations/${id}/messages?limit=${limit}`)
+  }
+
+  async generateWhatsappConversationDraft(id) {
+    return this.request(`/whatsapp_conversations/${id}/generate_draft`, { method: 'POST' })
+  }
+
+  async getWhatsappConversationDrafts(id) {
+    return this.request(`/whatsapp_conversations/${id}/drafts`)
+  }
+
+  async sendWhatsappConversationReply(id, body) {
+    return this.request(`/whatsapp_conversations/${id}/send_reply`, {
+      method: 'POST',
+      body: JSON.stringify({ body }),
     })
   }
 

@@ -11,6 +11,7 @@ import { OnboardingWizard, useOnboarding } from '@/components/onboarding/Onboard
 import { CommandPalette } from '@/components/search/CommandPalette'
 import { useQuery } from '@tanstack/react-query'
 import { apiService } from '../../lib/api'
+import { SELLER_MODE } from '../../config/featureFlags'
 
 const DOC_CACHE_KEY = 'orbi_doc_status' // 'ok' | 'missing' | null
 
@@ -195,7 +196,7 @@ export function Layout({ children }) {
        horizontal de páginas filhas sem esconder o sidebar (que é fixed). */
     <div style={{ minHeight: '100vh', background: bg, '--sidebar-w': `${sidebarW}px` }}>
       <CommandPalette />
-      {showOnboarding && <OnboardingWizard onDone={dismissOnboarding} />}
+      {!SELLER_MODE && showOnboarding && <OnboardingWizard onDone={dismissOnboarding} />}
 
       {/* ── Overlay mobile — z-index 55 cobre o BottomNavigation (50) ── */}
       {isMobile && isMobileOpen && (

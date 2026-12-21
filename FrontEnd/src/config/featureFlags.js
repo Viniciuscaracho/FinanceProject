@@ -11,6 +11,22 @@ export const COACHING_ONLY =
   String(import.meta.env.VITE_COACHING_ONLY ?? '').toLowerCase() === 'true'
 
 /**
+ * SELLER_MODE — experiência principal de vendas. Ativa por padrão; defina
+ * VITE_SELLER_MODE=false para voltar à navegação profissional legada.
+ */
+export const SELLER_MODE =
+  String(import.meta.env.VITE_SELLER_MODE ?? 'true').toLowerCase() === 'true'
+
+/**
+ * Prévia local sem autenticação: disponível apenas no Vite dev em loopback.
+ * Builds de produção sempre usam autenticação real.
+ */
+export const DEV_AUTH_BYPASS =
+  import.meta.env.DEV &&
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
+
+/**
  * Rotas protegidas liberadas no modo coaching. Qualquer path fora desta lista
  * é filtrado das rotas e redirecionado para /coaching.
  *   - /coaching        → dashboard de análise (entregue ao coach)

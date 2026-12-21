@@ -9,11 +9,12 @@ import {
   Link2, Apple, Clock, FileEdit, ClipboardList,
   Percent, Upload, FileText, Crown, Settings, Plus,
   ClipboardCheck, Utensils, ArrowUpRight, ArrowDownLeft,
-  Loader2,
+  Loader2, MessageSquare, MessageCircle, Package,
 } from 'lucide-react'
 import { T } from '@/lib/tokens'
 import { apiService } from '@/lib/api'
 import { useCommandPalette } from '@/contexts/CommandPaletteContext'
+import { COACHING_ONLY, PERSONAL_MODE, SELLER_MODE } from '@/config/featureFlags'
 
 // ── Utilitários ──────────────────────────────────────────────────────────────
 
@@ -56,6 +57,18 @@ const ACTIONS = [
   { icon: Plus, label: 'Nova Transação',   desc: 'Lançar receita ou despesa', path: '/transactions', kw: 'criar add financeiro' },
   { icon: Plus, label: 'Novo Agendamento', desc: 'Criar agendamento',         path: '/appointments', kw: 'criar add booking' },
 ]
+
+const SELLER_PAGES = [
+  { icon: Home, label: 'Visão geral', desc: 'Painel de vendas', path: '/', kw: 'inicio home resumo' },
+  { icon: MessageSquare, label: 'Conversas', desc: 'Atendimento privado', path: '/whatsapp-conversations', kw: 'whatsapp mensagens' },
+  { icon: MessageCircle, label: 'Grupos de venda', desc: 'Grupos do WhatsApp', path: '/whatsapp-groups', kw: 'whatsapp mensagens' },
+  { icon: Package, label: 'Catálogo', desc: 'Produtos cadastrados', path: '/products', kw: 'produtos estoque' },
+  { icon: CreditCard, label: 'Transações', desc: 'Fluxo financeiro', path: '/transactions', kw: 'financeiro pagamentos' },
+  { icon: Settings, label: 'Configurações', desc: 'Preferências e WhatsApp', path: '/settings', kw: 'settings' },
+  { icon: Crown, label: 'Assinatura', desc: 'Plano e faturamento', path: '/subscription', kw: 'plano' },
+]
+
+const sellerSearch = SELLER_MODE && !COACHING_ONLY && !PERSONAL_MODE
 
 // ── Subcomponente de item ────────────────────────────────────────────────────
 
@@ -125,6 +138,7 @@ export function CommandPalette() {
     if (!isOpen) { setQuery(''); setActiveIdx(0); return }
 
     requestAnimationFrame(() => inputRef.current?.focus())
+    if (sellerSearch) return
     setLoading(true)
 
     Promise.all([
@@ -149,7 +163,7 @@ export function CommandPalette() {
   // ── Planos alimentares: carga lazy para pacientes encontrados ────────────
   useEffect(() => {
     clearTimeout(planTimer.current)
-    if (!isOpen || query.length < 2) return
+    if (sellerSearch || !isOpen || query.length < 2) return
 
     planTimer.current = setTimeout(() => {
       const matched = contacts
@@ -183,18 +197,18 @@ export function CommandPalette() {
     const raw = []
 
     // ── Ações rápidas ──────────────────────────────────────────────────────
-    const actions = ACTIONS.filter(a => fuzzy(`${a.label} ${a.desc} ${a.kw}`, q))
+    const actions = (sellerSearch ? [] : ACTIONS).filter(a => fuzzy(`${a.label} ${a.desc} ${a.kw}`, q))
     if (actions.length) {
       raw.push({ label: 'Ações Rápidas', items: actions.map(a => ({ ...a, type: 'action' })) })
     }
 
     // ── Páginas ────────────────────────────────────────────────────────────
-    const pages = PAGES.filter(p => fuzzy(`${p.label} ${p.desc} ${p.kw}`, q))
+    const pages = (sellerSearch ? SELLER_PAGES : PAGES).filter(p => fuzzy(`${p.label} ${p.desc} ${p.kw}`, q))
     if (pages.length) {
       raw.push({ label: 'Páginas', items: pages.map(p => ({ ...p, type: 'page' })) })
     }
 
-    if (q.length >= 1) {
+    if (!sellerSearch && q.length >= 1) {
 
       // ── Prontuários ──────────────────────────────────────────────────────
       const matchedContacts = contacts.filter(c =>
@@ -387,7 +401,7 @@ export function CommandPalette() {
               value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Atletas, prontuários, planos, transações, agendamentos..."
+              placeholder={sellerSearch ? 'Conversas, grupos, catálogo, transações...' : 'Atletas, prontuários, planos, transações, agendamentos...'}
               style={{
                 flex: 1, border: 'none', outline: 'none', background: 'transparent',
                 fontSize: 15, color: T.text,

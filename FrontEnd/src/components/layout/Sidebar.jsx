@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { useLocation, useNavigate, Link } from 'react-router-dom'
+import { useLocation, Link } from 'react-router-dom'
 import {
   Home, Users, User, BookMarked,
   X, ChevronLeft, ChevronRight, ChevronDown,
-  Calendar, Apple, Clock, Link2, Crown, Shield, FileEdit, Globe, ClipboardList, UtensilsCrossed, Brain, MessageCircle, Network,
+  Calendar, Apple, Clock, Link2, Crown, Shield, FileEdit, Globe, ClipboardList, UtensilsCrossed, Brain, MessageCircle, MessageSquare, Network, Package, CreditCard,
 } from 'lucide-react'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useAuth } from '../../contexts/AuthContext'
-import { COACHING_ONLY, PERSONAL_MODE } from '../../config/featureFlags'
+import { COACHING_ONLY, PERSONAL_MODE, SELLER_MODE } from '../../config/featureFlags'
 
 const BRAND = '#4C60AA'
 
@@ -20,6 +20,9 @@ const FULL_NAV = [
       { icon: Brain,      label: 'Coaching',     path: '/coaching' },
       { icon: Users,      label: 'Atletas',      path: '/contacts' },
       { icon: Calendar,   label: 'Agendamentos', path: '/appointments' },
+      { icon: MessageCircle, label: 'Grupos WhatsApp', path: '/whatsapp-groups' },
+      { icon: MessageSquare, label: 'Conversas privadas', path: '/whatsapp-conversations' },
+      { icon: Package,       label: 'Produtos',        path: '/products' },
       { icon: Globe,      label: 'Vitrine',      path: '/vitrine' },
     ],
   },
@@ -94,11 +97,46 @@ const PERSONAL_NAV = [
   },
 ]
 
-const NAV = PERSONAL_MODE ? PERSONAL_NAV : COACHING_ONLY ? COACHING_NAV : FULL_NAV
+const SELLER_NAV = [
+  {
+    label: null,
+    items: [
+      { icon: Home,          label: 'Visão geral',     path: '/' },
+      { icon: MessageSquare, label: 'Conversas',       path: '/whatsapp-conversations' },
+      { icon: MessageCircle, label: 'Grupos de venda', path: '/whatsapp-groups' },
+      { icon: Package,       label: 'Catálogo',        path: '/products' },
+    ],
+  },
+  {
+    label: 'Operação',
+    collapsible: true,
+    storageKey: 'orbi_sales_ops_nav',
+    items: [
+      { icon: CreditCard, label: 'Transações', path: '/transactions' },
+    ],
+  },
+  {
+    label: 'Sistema',
+    collapsible: true,
+    storageKey: 'orbi_sales_system_nav',
+    items: [
+      { icon: Link2,  label: 'Configurações', path: '/settings' },
+      { icon: Crown,  label: 'Assinatura',    path: '/subscription' },
+      { icon: Shield, label: 'Admin',         path: '/admin', adminOnly: true },
+    ],
+  },
+]
+
+const NAV = PERSONAL_MODE
+  ? PERSONAL_NAV
+  : COACHING_ONLY
+    ? COACHING_NAV
+    : SELLER_MODE
+      ? SELLER_NAV
+      : FULL_NAV
 
 export function Sidebar({ isCollapsed, setIsCollapsed, isMobile, setIsMobileOpen }) {
   const location = useLocation()
-  const navigate  = useNavigate()
   const { isDarkMode } = useTheme()
   const { user }  = useAuth()
   const isAdmin   = user?.admin === true
@@ -109,8 +147,8 @@ export function Sidebar({ isCollapsed, setIsCollapsed, isMobile, setIsMobileOpen
     const result = {}
     NAV.forEach(s => {
       if (s.collapsible && s.storageKey) {
-        try { result[s.storageKey] = JSON.parse(localStorage.getItem(s.storageKey) ?? 'true') }
-        catch { result[s.storageKey] = true }
+        try { result[s.storageKey] = JSON.parse(localStorage.getItem(s.storageKey) ?? String(s.defaultOpen ?? true)) }
+        catch { result[s.storageKey] = s.defaultOpen ?? true }
       }
     })
     return result
@@ -132,17 +170,12 @@ export function Sidebar({ isCollapsed, setIsCollapsed, isMobile, setIsMobileOpen
   const bg        = isDarkMode ? '#161616' : '#FFFFFF'
   const border    = isDarkMode ? '#242424' : '#E3E2DF'
   const headerBg  = isDarkMode ? '#1A1A1A' : '#F9F8F5'
-  const iconDim   = isDarkMode ? '#4A4A4A' : '#AEAEAD'
-  const textDim   = isDarkMode ? '#5A5A5A' : '#8A8A88'
-  const labelClr  = isDarkMode ? '#333333' : '#C8C7C4'
+  const iconDim   = isDarkMode ? '#A7ADC0' : '#697184'
+  const textDim   = isDarkMode ? '#D0D5E2' : '#4B5563'
+  const labelClr  = isDarkMode ? '#9AA3B5' : '#6B7280'
   const hoverBg   = isDarkMode ? '#1F1F1F' : '#F5F5F2'
 
   const collapsed = isCollapsed && !isMobile
-
-  const handleNav = (path) => {
-    navigate(path)
-    if (isMobile) setIsMobileOpen(false)
-  }
 
   const isActive = (path) => location.pathname === path
 
@@ -199,11 +232,13 @@ export function Sidebar({ isCollapsed, setIsCollapsed, isMobile, setIsMobileOpen
             <img src="/orbi-logo.png" width={28} height={28} alt="Orbi" style={{ flexShrink: 0 }} />
             <div style={{ minWidth: 0 }}>
               <p style={{ fontSize: 13, fontWeight: 700, color: isDarkMode ? '#fff' : '#111', margin: 0, letterSpacing: '-0.02em' }}>Orbi</p>
-              <p style={{ fontSize: 10, color: iconDim, margin: 0 }}>Gestão Profissional</p>
+              <p style={{ fontSize: 10, color: iconDim, margin: 0 }}>
+                {SELLER_MODE ? 'Operação de vendas' : 'Gestão Profissional'}
+              </p>
             </div>
           </div>
         )}
-        <button onClick={toggleSidebar} style={{
+        <button onClick={toggleSidebar} aria-label={isMobile ? 'Fechar menu' : collapsed ? 'Expandir menu' : 'Recolher menu'} style={{
           padding: 6, border: 'none', borderRadius: 6, cursor: 'pointer',
           background: 'transparent', color: iconDim,
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, minHeight: 0, minWidth: 0,
@@ -233,6 +268,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed, isMobile, setIsMobileOpen
                 isCollapsibleSection ? (
                   <button
                     onClick={() => toggleSection(section.storageKey)}
+                    aria-expanded={showItems}
                     style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                       width: '100%', padding: '8px 10px 4px',

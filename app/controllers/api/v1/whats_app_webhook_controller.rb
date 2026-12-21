@@ -114,7 +114,11 @@ module Api
         messages.each do |msg|
           from    = msg.dig(:key, :remoteJid) || msg[:remoteJid]
           next if from.blank?
-          next if from.include?('@g.us') # ignora grupos
+
+          if from.include?('@g.us')
+            handle_incoming_group_message(account, msg, from)
+            next
+          end
 
           phone = from.split('@').first
 
@@ -123,6 +127,15 @@ module Api
           unless resolved_account
             msg_type = msg.dig(:message, :audioMessage) ? 'audio' : 'text'
             log_unregistered_number(phone, msg_type, source: 'evolution')
+            next
+          end
+
+          # Conta com o atendente de IA no privado ligado (WhatsappConfig#
+          # sales_assistant_enabled): toda mensagem privada (texto ou áudio,
+          # de qualquer remetente) vira histórico de conversa pro copiloto de
+          # vendas — não passa pelo fluxo antigo de agendamento/coaching.
+          if sales_assistant_active?(resolved_account)
+            handle_incoming_private_sales_message(resolved_account, msg, phone)
             next
           end
 
@@ -160,6 +173,47 @@ module Api
             )
           end
         end
+      end
+
+      # Mensagens de grupo (jid termina em @g.us). Só processadas dentro do
+      # fluxo de instância dedicada por conta — exige "account" já resolvido
+      # pela instância da Evolution (account_from_instance). O inbox
+      # compartilhado da plataforma não suporta grupos: não há como mapear um
+      # group jid a uma conta sem a instância já identificá-la.
+      #
+      # A ingestão em si (dedupe, opt-in por grupo, transcrição de áudio,
+      # resolução de contato) fica no job — o webhook só repassa.
+      def handle_incoming_group_message(account, msg, group_jid)
+        return if account.blank?
+
+        msg_hash = msg.respond_to?(:to_unsafe_h) ? msg.to_unsafe_h : msg.to_h
+
+        ::WhatsApp::ProcessGroupMessageJob.perform_later(
+          account_id:   account.id,
+          group_jid:    group_jid,
+          message_key:  msg_hash['key']     || {},
+          message_body: msg_hash['message'] || {},
+          push_name:    msg_hash['pushName']
+        )
+      end
+
+      def sales_assistant_active?(account)
+        account&.whatsapp_config&.sales_assistant_enabled?
+      end
+
+      # Mensagem privada 1:1 de uma conta com o atendente de IA ligado — a
+      # ingestão em si (dedupe, resolução de contato/conversa, transcrição de
+      # áudio) fica no job — o webhook só repassa.
+      def handle_incoming_private_sales_message(account, msg, phone)
+        msg_hash = msg.respond_to?(:to_unsafe_h) ? msg.to_unsafe_h : msg.to_h
+
+        ::WhatsApp::ProcessPrivateMessageJob.perform_later(
+          account_id:   account.id,
+          message_key:  msg_hash['key']     || {},
+          message_body: msg_hash['message'] || {},
+          from:         phone,
+          push_name:    msg_hash['pushName']
+        )
       end
 
       def extract_phone_from_connection_data(data)

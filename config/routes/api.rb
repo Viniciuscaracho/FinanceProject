@@ -186,6 +186,37 @@ namespace :api, defaults: { format: 'json' } do
 
     # WhatsApp Messages (leitura para monitoramento e testes)
     resources :whatsapp_messages, only: %i[index]
+
+    # WhatsApp Groups (leitura de grupos + resumo por IA pra vendedora se situar)
+    resources :whatsapp_groups, only: %i[index update] do
+      collection do
+        post :sync_names
+      end
+      member do
+        get  :messages
+        get  :summaries
+        post :summarize
+        post :send_reply
+      end
+    end
+
+    # Confirmação de venda a partir de um comprovante detectado numa mensagem
+    resources :whatsapp_group_messages, only: [] do
+      member do
+        post :confirm_sale
+      end
+    end
+
+    # WhatsApp Conversas privadas (atendente de IA no privado — rascunha a
+    # resposta pra vendedora revisar e aprovar antes de enviar)
+    resources :whatsapp_conversations, only: %i[index] do
+      member do
+        get  :messages
+        get  :drafts
+        post :generate_draft
+        post :send_reply
+      end
+    end
     
     # Professionals routes
     resources :professionals, only: %i[index show create update destroy] do
@@ -200,6 +231,13 @@ namespace :api, defaults: { format: 'json' } do
     
     # Services routes
     resources :services, only: %i[index show create update destroy]
+
+    # Products (catálogo de produtos/tópicos p/ venda — imagem + texto automático)
+    resources :products, only: %i[index show create update destroy] do
+      member do
+        patch :upload_image
+      end
+    end
     
     # Dashboard routes
     get 'dashboard', to: 'dashboard#index'

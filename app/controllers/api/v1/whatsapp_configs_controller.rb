@@ -136,7 +136,8 @@ module Api
           :enabled,
           :evolution_api_url,
           :evolution_api_key,
-          :evolution_instance_name
+          :evolution_instance_name,
+          :sales_assistant_enabled
         )
       end
 
@@ -150,6 +151,7 @@ module Api
           has_api_key:             config.evolution_api_key.present?,
           connected_phone:         config.connected_phone,
           instance_status:         config.instance_status,
+          sales_assistant_enabled: config.sales_assistant_enabled,
           created_at:              config.created_at&.iso8601,
           updated_at:              config.updated_at&.iso8601
         }

@@ -25,6 +25,9 @@ module Api
         api/v1/whats_app_webhook
         api/v1/whatsapp_config
         api/v1/whatsapp_messages
+        api/v1/whatsapp_groups
+        api/v1/whatsapp_group_messages
+        api/v1/products
         api/v1/contacts
         api/v1/users
         api/v1/account_settings

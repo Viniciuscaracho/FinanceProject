@@ -15,6 +15,7 @@
 #  evolution_api_url       :string
 #  evolution_instance_name :string           default("default")
 #  instance_status         :string           default("close")
+#  sales_assistant_enabled :boolean          default(FALSE), not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  account_id              :bigint           not null

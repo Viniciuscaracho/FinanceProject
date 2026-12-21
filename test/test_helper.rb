@@ -305,6 +305,23 @@ module ActiveSupport
       )
     end
 
+    def create_product(account, **kwargs)
+      account.products.create!(
+        name: kwargs.fetch(:name, Faker::Commerce.product_name),
+        description: kwargs.fetch(:description, Faker::Lorem.paragraph),
+        auto_reply_text: kwargs.fetch(:auto_reply_text, Faker::Lorem.sentence),
+        keywords: kwargs.fetch(:keywords, []),
+        stock_quantity: kwargs.fetch(:stock_quantity, 0),
+        cost_price_cents: kwargs.fetch(:cost_price_cents, 0),
+        selling_price_cents: kwargs.fetch(:selling_price_cents, 0),
+        currency: kwargs.fetch(:currency, 'BRL'),
+        unit: kwargs.fetch(:unit, 'un'),
+        enabled: kwargs.fetch(:enabled, 't'),
+        data: kwargs.fetch(:data, {}),
+        metadata: kwargs.fetch(:metadata, {})
+      )
+    end
+
     def create_invoice(account, recipient, bank_account, **kwargs)
       account.invoices.create!(
         provider: account.company,

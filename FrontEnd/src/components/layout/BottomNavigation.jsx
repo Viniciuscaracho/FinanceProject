@@ -20,20 +20,27 @@ import {
   Globe,
   Brain,
   MessageCircle,
+  MessageSquare,
+  Package,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { useTheme } from '../../contexts/ThemeContext'
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { COACHING_ONLY } from '@/config/featureFlags'
+import { COACHING_ONLY, SELLER_MODE } from '@/config/featureFlags'
 
 const bottomNavItems = [
   { icon: Home,     label: 'Início',   path: '/' },
   { icon: Calendar, label: 'Agenda',   path: '/appointments' },
   { icon: Brain,    label: 'Coaching', path: '/coaching' },
+]
+
+const sellerBottomNavItems = [
+  { icon: Home,          label: 'Início',    path: '/' },
+  { icon: MessageSquare, label: 'Conversas', path: '/whatsapp-conversations' },
+  { icon: MessageCircle, label: 'Grupos',    path: '/whatsapp-groups' },
 ]
 
 const coachingNavItems = [
@@ -86,18 +93,38 @@ const quickActions = [
   { icon: Brain,        label: 'Ir para Coaching', path: '/coaching' },
 ]
 
-const coachingQuickActions = []
-
-const coachingMoreGroups = [
+const sellerMoreMenuGroups = [
   {
-    title: 'Configurar',
+    title: 'Vendas',
     items: [
-      { icon: MessageCircle, label: 'WhatsApp', path: '/settings' },
+      { icon: Package, label: 'Catálogo', path: '/products' },
+    ],
+  },
+  {
+    title: 'Financeiro',
+    items: [
+      { icon: CreditCard, label: 'Transações', path: '/transactions' },
+    ],
+  },
+  {
+    title: 'Sistema',
+    items: [
+      { icon: Settings, label: 'Configurações', path: '/settings' },
+      { icon: Crown, label: 'Assinatura', path: '/subscription' },
     ],
   },
 ]
 
-const moreMenuPaths = moreMenuGroups.flatMap(g => g.items.map(i => i.path))
+const activeBottomNavItems = SELLER_MODE ? sellerBottomNavItems : bottomNavItems
+const activeMoreMenuGroups = SELLER_MODE ? sellerMoreMenuGroups : moreMenuGroups
+const activeQuickActions = SELLER_MODE
+  ? [
+      { icon: MessageSquare, label: 'Abrir conversas', path: '/whatsapp-conversations' },
+      { icon: MessageCircle, label: 'Abrir grupos', path: '/whatsapp-groups' },
+      { icon: Package, label: 'Abrir catálogo', path: '/products' },
+    ]
+  : quickActions
+const moreMenuPaths = activeMoreMenuGroups.flatMap(g => g.items.map(i => i.path))
 
 export function BottomNavigation() {
   const location = useLocation()
@@ -113,7 +140,7 @@ export function BottomNavigation() {
   const navBg    = isDarkMode ? '#161616' : '#ffffff'
   const navBord  = isDarkMode ? '#242424' : '#E3E2DF'
   const active   = '#4C60AA'
-  const inactive = isDarkMode ? '#4A4A4A' : '#AEAEAD'
+  const inactive = isDarkMode ? '#A7ADC0' : '#697184'
 
   const NavButton = ({ item }) => {
     const Icon = item.icon
@@ -174,7 +201,7 @@ export function BottomNavigation() {
         >
           <div style={{ width: 36, height: 4, borderRadius: 2, background: navBord, margin: '0 auto 20px' }} />
           <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: inactive, marginBottom: 12 }}>
-            Criar novo
+            {SELLER_MODE ? 'Atalhos' : 'Criar novo'}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {actions.map((a) => {
@@ -238,13 +265,13 @@ export function BottomNavigation() {
       >
         <div style={{ display: 'flex', alignItems: 'center', height: 60, paddingLeft: 4, paddingRight: 4 }}>
 
-          {bottomNavItems.slice(0, 2).map((item) => (
+          {activeBottomNavItems.slice(0, 2).map((item) => (
             <NavButton key={item.path} item={item} />
           ))}
 
-          <CenterPlus actions={quickActions} />
+          <CenterPlus actions={activeQuickActions} />
 
-          {bottomNavItems.slice(2).map((item) => (
+          {activeBottomNavItems.slice(2).map((item) => (
             <NavButton key={item.path} item={item} />
           ))}
 
@@ -283,7 +310,7 @@ export function BottomNavigation() {
             >
               <div style={{ width: 36, height: 4, borderRadius: 2, background: navBord, margin: '12px auto 20px' }} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: '0 4px 24px' }}>
-                {moreMenuGroups.map((group) => (
+                {activeMoreMenuGroups.map((group) => (
                   <div key={group.title}>
                     <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: inactive, marginBottom: 4, paddingLeft: 12 }}>
                       {group.title}

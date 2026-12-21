@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Alert, AlertDescription } from './ui/alert';
 import { Loader2 } from 'lucide-react';
-import { COACHING_ONLY } from '../config/featureFlags';
+import { COACHING_ONLY, SELLER_MODE } from '../config/featureFlags';
 
 const IS_LOCAL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
@@ -120,7 +120,11 @@ export function Login() {
           fontSize: '24px', fontWeight: 700, color: '#111827',
           margin: '0 0 8px', textAlign: 'center', lineHeight: 1.2,
         }}>
-          {COACHING_ONLY ? 'Crie sua conta grátis' : 'Bem-vindo ao Orbi'}
+          {COACHING_ONLY
+            ? 'Crie sua conta grátis'
+            : SELLER_MODE
+              ? 'Bem-vinda à área de vendas'
+              : 'Bem-vindo ao Orbi'}
         </h1>
         <p style={{
           fontSize: '14px', color: '#6B7280',
@@ -128,7 +132,9 @@ export function Login() {
         }}>
           {COACHING_ONLY
             ? '14 dias grátis · sem cartão de crédito'
-            : 'Gerencie seu negócio em um só lugar'}
+            : SELLER_MODE
+              ? 'Conversas, grupos e catálogo em um só lugar'
+              : 'Gerencie seu negócio em um só lugar'}
         </p>
 
         {displayError && (
