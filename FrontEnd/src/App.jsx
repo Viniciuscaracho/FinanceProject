@@ -13,24 +13,23 @@ import { ModalProvider } from './components/ui/enhanced-modal'
 import { CommandPaletteProvider } from './contexts/CommandPaletteContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import { PageSkeleton } from './components/Skeleton'
-import { LandingPage, Dashboard, PublicAppointmentBooking, AppointmentManage, PublicDiscover, PublicProfessionalProfile, PublicAnamneseForm, PublicPatientDocument, protectedRoutes } from './config/routes'
-import { COACHING_ONLY, PERSONAL_MODE } from './config/featureFlags'
+import { LandingPage, Dashboard, protectedRoutes } from './config/routes'
 import { TermsAcceptanceModal } from './components/TermsAcceptanceModal'
 import { Analytics } from './components/Analytics'
 
-const LandingPageNutri       = lazy(() => import('./pages/LandingPageNutri').then(m => ({ default: m.LandingPageNutri })))
-const LandingPageCoaching    = lazy(() => import('./pages/LandingPageCoaching').then(m => ({ default: m.LandingPageCoaching })))
-const GoogleAuthCallback     = lazy(() => import('./pages/GoogleAuthCallback').then(m => ({ default: m.GoogleAuthCallback })))
-const PrivacyPolicy          = lazy(() => import('./pages/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })))
-const TermsOfUse             = lazy(() => import('./pages/TermsOfUse').then(m => ({ default: m.TermsOfUse })))
-const PublicMealPlan         = lazy(() => import('./pages/PublicMealPlan'))
-const NutritionistDirectory  = lazy(() => import('./pages/NutritionistDirectory'))
-const NutritionistProfile    = lazy(() => import('./pages/NutritionistProfile'))
-const NutritionistNearMe     = lazy(() => import('./pages/NutritionistNearMe'))
-const PublicReviewForm       = lazy(() => import('./pages/PublicReviewForm'))
-const OgImageTemplate        = lazy(() => import('./pages/OgImageTemplate'))
+const GoogleAuthCallback = lazy(() => import('./pages/GoogleAuthCallback').then(m => ({ default: m.GoogleAuthCallback })))
+const PrivacyPolicy      = lazy(() => import('./pages/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })))
+const TermsOfUse         = lazy(() => import('./pages/TermsOfUse').then(m => ({ default: m.TermsOfUse })))
 
-const isNutriDomain = window.location.hostname.includes('orbinutri')
+// [LEGACY] const LandingPageNutri       = lazy(() => import('./pages/legacy/LandingPageNutri').then(m => ({ default: m.LandingPageNutri })))
+// [LEGACY] const LandingPageCoaching    = lazy(() => import('./pages/legacy/LandingPageCoaching').then(m => ({ default: m.LandingPageCoaching })))
+// [LEGACY] const PublicMealPlan         = lazy(() => import('./pages/legacy/PublicMealPlan'))
+// [LEGACY] const NutritionistDirectory  = lazy(() => import('./pages/legacy/NutritionistDirectory'))
+// [LEGACY] const NutritionistProfile    = lazy(() => import('./pages/legacy/NutritionistProfile'))
+// [LEGACY] const NutritionistNearMe     = lazy(() => import('./pages/legacy/NutritionistNearMe'))
+// [LEGACY] const PublicReviewForm       = lazy(() => import('./pages/legacy/PublicReviewForm'))
+// [LEGACY] const OgImageTemplate        = lazy(() => import('./pages/legacy/OgImageTemplate'))
+
 import './App.css'
 
 function ProtectedRoute({ children }) {
@@ -63,29 +62,7 @@ function ProtectedRoute({ children }) {
 function Root() {
   const { isAuthenticated, loading } = useAuth()
   if (loading) return <PageSkeleton />
-  if (!isAuthenticated) {
-    if (COACHING_ONLY) return <Suspense fallback={<PageSkeleton />}><LandingPageCoaching /></Suspense>
-    return <LandingPage />
-  }
-  if (PERSONAL_MODE) return <Navigate to="/me" replace />
-  if (COACHING_ONLY) return <Navigate to="/coaching" replace />
-  return (
-    <Layout>
-      <Suspense fallback={<PageSkeleton />}>
-        <Dashboard />
-      </Suspense>
-    </Layout>
-  )
-}
-
-function NutriRoot() {
-  const { isAuthenticated, loading } = useAuth()
-  if (loading) return <PageSkeleton />
-  if (!isAuthenticated) {
-    if (COACHING_ONLY) return <Suspense fallback={<PageSkeleton />}><LandingPageCoaching /></Suspense>
-    return <LandingPage />
-  }
-  if (COACHING_ONLY) return <Navigate to="/coaching" replace />
+  if (!isAuthenticated) return <LandingPage />
   return (
     <Layout>
       <Suspense fallback={<PageSkeleton />}>
@@ -102,69 +79,11 @@ function AppContent() {
     <Router>
       <Analytics />
       <Routes>
-        {isNutriDomain && <Route path="/" element={<NutriRoot />} />}
-        {isNutriDomain && <Route path="/landing" element={<Navigate to="/" replace />} />}
-        {isNutriDomain && <Route path="/landing-nutri" element={<Navigate to="/" replace />} />}
-        {!isNutriDomain && <Route path="/" element={<Root />} />}
-        {!isNutriDomain && <Route path="/landing" element={<Navigate to="/" replace />} />}
-        {!isNutriDomain && (
-          <Route path="/landing-nutri" element={
-            <Suspense fallback={<PageSkeleton />}><LandingPageNutri /></Suspense>
-          } />
-        )}
-        <Route path="/landing-coaching" element={
-          <Suspense fallback={<PageSkeleton />}><LandingPageCoaching /></Suspense>
-        } />
+        <Route path="/" element={<Root />} />
+        <Route path="/landing" element={<Navigate to="/" replace />} />
         <Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <Login />} />
         <Route path="/auth/google" element={
           <Suspense fallback={<PageSkeleton />}><GoogleAuthCallback /></Suspense>
-        } />
-        <Route path="/descobrir" element={
-          <Suspense fallback={<PageSkeleton />}><PublicDiscover /></Suspense>
-        } />
-        <Route path="/descobrir/:id" element={
-          <Suspense fallback={<PageSkeleton />}><PublicProfessionalProfile /></Suspense>
-        } />
-
-        {/* SEO directory — /nutricionistas/* */}
-        <Route path="/nutricionistas/perto-de-mim" element={
-          <Suspense fallback={<PageSkeleton />}><NutritionistNearMe /></Suspense>
-        } />
-        <Route path="/nutricionistas" element={
-          <Suspense fallback={<PageSkeleton />}><NutritionistDirectory /></Suspense>
-        } />
-        <Route path="/nutricionistas/especialidade/:spec" element={
-          <Suspense fallback={<PageSkeleton />}><NutritionistDirectory /></Suspense>
-        } />
-        <Route path="/nutricionistas/:cidade" element={
-          <Suspense fallback={<PageSkeleton />}><NutritionistDirectory /></Suspense>
-        } />
-        <Route path="/nutricionistas/:cidade/:segment" element={
-          <Suspense fallback={<PageSkeleton />}><NutritionistDirectory /></Suspense>
-        } />
-        <Route path="/nutricionista/:slug" element={
-          <Suspense fallback={<PageSkeleton />}><NutritionistProfile /></Suspense>
-        } />
-        <Route path="/avaliar/:id" element={
-          <Suspense fallback={<PageSkeleton />}><PublicReviewForm /></Suspense>
-        } />
-        <Route path="/og/nutricionista/:slug" element={
-          <Suspense fallback={null}><OgImageTemplate /></Suspense>
-        } />
-        <Route path="/agendar/:token" element={
-          <Suspense fallback={<PageSkeleton />}><PublicAppointmentBooking /></Suspense>
-        } />
-        <Route path="/agendar/gerenciar/:manage_token" element={
-          <Suspense fallback={<PageSkeleton />}><AppointmentManage /></Suspense>
-        } />
-        <Route path="/anamnese/responder/:token" element={
-          <Suspense fallback={<PageSkeleton />}><PublicAnamneseForm /></Suspense>
-        } />
-        <Route path="/d/:token" element={
-          <Suspense fallback={<PageSkeleton />}><PublicPatientDocument /></Suspense>
-        } />
-        <Route path="/plano/:token" element={
-          <Suspense fallback={<PageSkeleton />}><PublicMealPlan /></Suspense>
         } />
         <Route path="/politica-de-privacidade" element={
           <Suspense fallback={<PageSkeleton />}><PrivacyPolicy /></Suspense>
@@ -172,6 +91,8 @@ function AppContent() {
         <Route path="/termos-de-uso" element={
           <Suspense fallback={<PageSkeleton />}><TermsOfUse /></Suspense>
         } />
+
+        {/* [LEGACY] /descobrir, /nutricionistas/*, /agendar/*, /anamnese/*, /d/:token, /plano/:token, /avaliar/:id, /og/* */}
 
         {protectedRoutes.map(({ path, element: Page }) => (
           <Route
@@ -188,9 +109,6 @@ function AppContent() {
             }
           />
         ))}
-
-        {/* Modo enxuto de coaching: rotas fora do escopo redirecionam ao Coaching */}
-        {COACHING_ONLY && <Route path="*" element={<Navigate to="/coaching" replace />} />}
       </Routes>
       {needsTermsAcceptance && <TermsAcceptanceModal />}
     </Router>
