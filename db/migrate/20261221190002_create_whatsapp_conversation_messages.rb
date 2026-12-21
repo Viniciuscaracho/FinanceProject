@@ -4,7 +4,8 @@ class CreateWhatsappConversationMessages < ActiveRecord::Migration[7.0]
   def change
     create_table :whatsapp_conversation_messages do |t|
       t.references :account,              null: false, foreign_key: true
-      t.references :whatsapp_conversation, null: false, foreign_key: true
+      t.references :whatsapp_conversation, null: false, foreign_key: true,
+                                           index: { name: 'idx_wa_conv_messages_on_conversation_id' }
 
       t.boolean  :from_me,      null: false, default: false
       t.string   :message_type, null: false, default: 'text'

@@ -15,6 +15,6 @@ class CreateWhatsappGroupSummaries < ActiveRecord::Migration[7.0]
       t.timestamps
     end
 
-    add_index :whatsapp_group_summaries, [:whatsapp_group_id, :created_at]
+    add_index :whatsapp_group_summaries, [:whatsapp_group_id, :created_at], name: 'idx_wg_summaries_on_group_and_created_at'
   end
 end

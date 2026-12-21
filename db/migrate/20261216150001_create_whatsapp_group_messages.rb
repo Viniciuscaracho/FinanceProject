@@ -21,7 +21,7 @@ class CreateWhatsappGroupMessages < ActiveRecord::Migration[7.0]
     end
 
     add_index :whatsapp_group_messages, [:account_id, :wamid], unique: true
-    add_index :whatsapp_group_messages, [:whatsapp_group_id, :created_at]
+    add_index :whatsapp_group_messages, [:whatsapp_group_id, :created_at], name: 'idx_wg_messages_on_group_and_created_at'
     add_index :whatsapp_group_messages, :contact_id
     add_foreign_key :whatsapp_group_messages, :people, column: :contact_id
   end

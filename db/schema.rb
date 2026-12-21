@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_09_18_100002) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "fuzzystrmatch"
   enable_extension "pg_trgm"
@@ -938,12 +938,16 @@ ActiveRecord::Schema[7.0].define(version: 2026_09_18_100002) do
     t.bigint "cost_price_cents", default: 0, null: false
     t.integer "modality", default: 0, null: false
     t.string "meeting_url"
+    t.integer "stock_quantity"
+    t.string "keywords", default: [], null: false, array: true
+    t.text "auto_reply_text"
     t.index ["account_id", "discarded_at"], name: "index_offers_on_account_id_and_discarded_at"
     t.index ["account_id", "enabled"], name: "index_offers_on_account_id_and_enabled"
     t.index ["account_id", "internal_code"], name: "index_offers_on_account_id_and_internal_code"
     t.index ["account_id", "type"], name: "index_offers_on_account_id_and_type"
     t.index ["account_id"], name: "index_offers_on_account_id"
     t.index ["discarded_at", "type", "account_id"], name: "index_offers_on_discarded_at_and_type_and_account_id"
+    t.index ["keywords"], name: "index_offers_on_keywords", using: :gin
   end
 
   create_table "patient_documents", force: :cascade do |t|
@@ -1581,7 +1585,113 @@ ActiveRecord::Schema[7.0].define(version: 2026_09_18_100002) do
     t.json "automations", default: {"appointment_confirmation"=>true, "appointment_reminder_24h"=>true, "appointment_reminder_1h"=>true, "payment_link"=>true, "payment_confirmed"=>true, "meal_plan_updated"=>false, "form_pending"=>false, "return_reminder"=>false}
     t.string "connected_phone"
     t.string "instance_status", default: "close"
+    t.boolean "sales_assistant_enabled", default: false, null: false
     t.index ["account_id"], name: "index_whatsapp_configs_on_account_id", unique: true
+  end
+
+  create_table "whatsapp_conversation_drafts", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "whatsapp_conversation_id", null: false
+    t.text "draft_text", null: false
+    t.integer "messages_count", default: 0, null: false
+    t.datetime "period_start"
+    t.datetime "period_end", null: false
+    t.bigint "mentioned_product_ids", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_whatsapp_conversation_drafts_on_account_id"
+    t.index ["whatsapp_conversation_id", "created_at"], name: "idx_wa_conv_drafts_on_conversation_and_created_at"
+    t.index ["whatsapp_conversation_id"], name: "index_whatsapp_conversation_drafts_on_whatsapp_conversation_id"
+  end
+
+  create_table "whatsapp_conversation_messages", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "whatsapp_conversation_id", null: false
+    t.boolean "from_me", default: false, null: false
+    t.string "message_type", default: "text", null: false
+    t.text "body"
+    t.string "wamid"
+    t.datetime "received_at", null: false
+    t.jsonb "raw", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "product_id"
+    t.index ["account_id", "wamid"], name: "index_whatsapp_conversation_messages_on_account_id_and_wamid", unique: true
+    t.index ["account_id"], name: "index_whatsapp_conversation_messages_on_account_id"
+    t.index ["product_id"], name: "index_whatsapp_conversation_messages_on_product_id"
+    t.index ["whatsapp_conversation_id", "created_at"], name: "idx_wa_conv_messages_on_conversation_and_created_at"
+    t.index ["whatsapp_conversation_id"], name: "idx_wa_conv_messages_on_conversation_id"
+  end
+
+  create_table "whatsapp_conversations", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id"
+    t.string "phone", null: false
+    t.string "push_name"
+    t.datetime "last_message_at"
+    t.datetime "last_draft_generated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "phone"], name: "index_whatsapp_conversations_on_account_id_and_phone", unique: true
+    t.index ["account_id"], name: "index_whatsapp_conversations_on_account_id"
+    t.index ["contact_id"], name: "index_whatsapp_conversations_on_contact_id"
+  end
+
+  create_table "whatsapp_group_messages", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "whatsapp_group_id", null: false
+    t.bigint "contact_id"
+    t.string "sender_jid", null: false
+    t.string "sender_phone"
+    t.string "sender_push_name"
+    t.boolean "from_me", default: false, null: false
+    t.string "message_type", default: "text", null: false
+    t.text "body"
+    t.string "wamid"
+    t.datetime "received_at", null: false
+    t.jsonb "raw", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "product_id"
+    t.boolean "is_potential_receipt", default: false, null: false
+    t.bigint "detected_amount_cents"
+    t.datetime "sale_confirmed_at"
+    t.index ["account_id", "is_potential_receipt", "sale_confirmed_at"], name: "idx_wa_group_messages_pending_receipts"
+    t.index ["account_id", "wamid"], name: "index_whatsapp_group_messages_on_account_id_and_wamid", unique: true
+    t.index ["account_id"], name: "index_whatsapp_group_messages_on_account_id"
+    t.index ["contact_id"], name: "index_whatsapp_group_messages_on_contact_id"
+    t.index ["product_id"], name: "index_whatsapp_group_messages_on_product_id"
+    t.index ["whatsapp_group_id", "created_at"], name: "idx_wg_messages_on_group_and_created_at"
+    t.index ["whatsapp_group_id"], name: "index_whatsapp_group_messages_on_whatsapp_group_id"
+  end
+
+  create_table "whatsapp_group_summaries", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "whatsapp_group_id", null: false
+    t.text "summary_text", null: false
+    t.jsonb "highlights", default: [], null: false
+    t.integer "messages_count", default: 0, null: false
+    t.datetime "period_start"
+    t.datetime "period_end", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "mentioned_product_ids", default: [], null: false, array: true
+    t.index ["account_id"], name: "index_whatsapp_group_summaries_on_account_id"
+    t.index ["whatsapp_group_id", "created_at"], name: "idx_wg_summaries_on_group_and_created_at"
+    t.index ["whatsapp_group_id"], name: "index_whatsapp_group_summaries_on_whatsapp_group_id"
+  end
+
+  create_table "whatsapp_groups", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "group_jid", null: false
+    t.string "name"
+    t.boolean "monitored", default: false, null: false
+    t.datetime "last_message_at"
+    t.datetime "last_summarized_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "group_jid"], name: "index_whatsapp_groups_on_account_id_and_group_jid", unique: true
+    t.index ["account_id"], name: "index_whatsapp_groups_on_account_id"
   end
 
   create_table "whatsapp_messages", force: :cascade do |t|
@@ -1770,6 +1880,20 @@ ActiveRecord::Schema[7.0].define(version: 2026_09_18_100002) do
   add_foreign_key "users", "accounts"
   add_foreign_key "webhooks", "accounts"
   add_foreign_key "whatsapp_configs", "accounts"
+  add_foreign_key "whatsapp_conversation_drafts", "accounts"
+  add_foreign_key "whatsapp_conversation_drafts", "whatsapp_conversations"
+  add_foreign_key "whatsapp_conversation_messages", "accounts"
+  add_foreign_key "whatsapp_conversation_messages", "offers", column: "product_id"
+  add_foreign_key "whatsapp_conversation_messages", "whatsapp_conversations"
+  add_foreign_key "whatsapp_conversations", "accounts"
+  add_foreign_key "whatsapp_conversations", "people", column: "contact_id"
+  add_foreign_key "whatsapp_group_messages", "accounts"
+  add_foreign_key "whatsapp_group_messages", "offers", column: "product_id"
+  add_foreign_key "whatsapp_group_messages", "people", column: "contact_id"
+  add_foreign_key "whatsapp_group_messages", "whatsapp_groups"
+  add_foreign_key "whatsapp_group_summaries", "accounts"
+  add_foreign_key "whatsapp_group_summaries", "whatsapp_groups"
+  add_foreign_key "whatsapp_groups", "accounts"
   add_foreign_key "whatsapp_messages", "accounts"
   add_foreign_key "whatsapp_messages", "people", column: "contact_id"
   add_foreign_key "zero_paper_items", "imports"
