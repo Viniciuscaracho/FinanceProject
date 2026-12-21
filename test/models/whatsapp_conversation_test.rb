@@ -1,5 +1,30 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: whatsapp_conversations
+#
+#  id                      :bigint           not null, primary key
+#  last_draft_generated_at :datetime
+#  last_message_at         :datetime
+#  phone                   :string           not null
+#  push_name               :string
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  account_id              :bigint           not null
+#  contact_id              :bigint
+#
+# Indexes
+#
+#  index_whatsapp_conversations_on_account_id            (account_id)
+#  index_whatsapp_conversations_on_account_id_and_phone  (account_id,phone) UNIQUE
+#  index_whatsapp_conversations_on_contact_id            (contact_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (account_id => accounts.id)
+#  fk_rails_...  (contact_id => people.id)
+#
 require 'test_helper'
 
 class WhatsappConversationTest < ActiveSupport::TestCase

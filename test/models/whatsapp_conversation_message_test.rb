@@ -1,5 +1,36 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: whatsapp_conversation_messages
+#
+#  id                       :bigint           not null, primary key
+#  body                     :text
+#  from_me                  :boolean          default(FALSE), not null
+#  message_type             :string           default("text"), not null
+#  raw                      :jsonb            not null
+#  received_at              :datetime         not null
+#  wamid                    :string
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  account_id               :bigint           not null
+#  product_id               :bigint
+#  whatsapp_conversation_id :bigint           not null
+#
+# Indexes
+#
+#  idx_wa_conv_messages_on_conversation_and_created_at           (whatsapp_conversation_id,created_at)
+#  idx_wa_conv_messages_on_conversation_id                       (whatsapp_conversation_id)
+#  index_whatsapp_conversation_messages_on_account_id            (account_id)
+#  index_whatsapp_conversation_messages_on_account_id_and_wamid  (account_id,wamid) UNIQUE
+#  index_whatsapp_conversation_messages_on_product_id            (product_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (account_id => accounts.id)
+#  fk_rails_...  (product_id => offers.id)
+#  fk_rails_...  (whatsapp_conversation_id => whatsapp_conversations.id)
+#
 require 'test_helper'
 
 class WhatsappConversationMessageTest < ActiveSupport::TestCase

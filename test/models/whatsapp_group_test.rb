@@ -1,5 +1,28 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: whatsapp_groups
+#
+#  id                 :bigint           not null, primary key
+#  group_jid          :string           not null
+#  last_message_at    :datetime
+#  last_summarized_at :datetime
+#  monitored          :boolean          default(FALSE), not null
+#  name               :string
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  account_id         :bigint           not null
+#
+# Indexes
+#
+#  index_whatsapp_groups_on_account_id                (account_id)
+#  index_whatsapp_groups_on_account_id_and_group_jid  (account_id,group_jid) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (account_id => accounts.id)
+#
 require 'test_helper'
 
 class WhatsappGroupTest < ActiveSupport::TestCase

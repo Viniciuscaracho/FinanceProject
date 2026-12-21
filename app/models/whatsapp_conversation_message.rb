@@ -19,9 +19,11 @@
 #
 # Indexes
 #
-#  index_whatsapp_conversation_messages_on_account_id_and_wamid (account_id,wamid) UNIQUE
 #  idx_wa_conv_messages_on_conversation_and_created_at           (whatsapp_conversation_id,created_at)
-#  index_whatsapp_conversation_messages_on_product_id             (product_id)
+#  idx_wa_conv_messages_on_conversation_id                       (whatsapp_conversation_id)
+#  index_whatsapp_conversation_messages_on_account_id            (account_id)
+#  index_whatsapp_conversation_messages_on_account_id_and_wamid  (account_id,wamid) UNIQUE
+#  index_whatsapp_conversation_messages_on_product_id            (product_id)
 #
 # Foreign Keys
 #
@@ -29,9 +31,6 @@
 #  fk_rails_...  (product_id => offers.id)
 #  fk_rails_...  (whatsapp_conversation_id => whatsapp_conversations.id)
 #
-# Uma mensagem lida (ou enviada) de uma conversa privada com uma cliente.
-# Camada de leitura/histórico: quem decide enviar algo pro cliente é sempre a
-# vendedora, aprovando o rascunho gerado por WhatsApp::ConversationDraftService.
 class WhatsappConversationMessage < ApplicationRecord
   acts_as_tenant :account
 

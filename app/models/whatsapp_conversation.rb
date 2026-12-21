@@ -17,19 +17,14 @@
 # Indexes
 #
 #  index_whatsapp_conversations_on_account_id            (account_id)
-#  index_whatsapp_conversations_on_account_id_and_phone   (account_id,phone) UNIQUE
-#  index_whatsapp_conversations_on_contact_id             (contact_id)
+#  index_whatsapp_conversations_on_account_id_and_phone  (account_id,phone) UNIQUE
+#  index_whatsapp_conversations_on_contact_id            (contact_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (account_id => accounts.id)
 #  fk_rails_...  (contact_id => people.id)
 #
-# Uma conversa privada (1:1) entre uma cliente e o número de vendas da conta.
-# Só é alimentada quando WhatsappConfig#sales_assistant_enabled está ligado —
-# ver WhatsApp::ProcessPrivateMessageJob. A IA nunca envia nada sozinha: ela
-# só rascunha a próxima resposta (WhatsappConversationDraft) para a vendedora
-# revisar e aprovar antes de enviar.
 class WhatsappConversation < ApplicationRecord
   acts_as_tenant :account
 

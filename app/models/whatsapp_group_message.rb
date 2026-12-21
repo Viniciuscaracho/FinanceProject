@@ -4,37 +4,43 @@
 #
 # Table name: whatsapp_group_messages
 #
-#  id                :bigint           not null, primary key
-#  body              :text
-#  from_me           :boolean          default(FALSE), not null
-#  message_type      :string           default("text"), not null
-#  raw               :jsonb            not null
-#  received_at       :datetime         not null
-#  sender_jid        :string           not null
-#  sender_phone      :string
-#  sender_push_name  :string
-#  wamid             :string
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  account_id        :bigint           not null
-#  contact_id        :bigint
-#  whatsapp_group_id :bigint           not null
+#  id                    :bigint           not null, primary key
+#  body                  :text
+#  detected_amount_cents :bigint
+#  from_me               :boolean          default(FALSE), not null
+#  is_potential_receipt  :boolean          default(FALSE), not null
+#  message_type          :string           default("text"), not null
+#  raw                   :jsonb            not null
+#  received_at           :datetime         not null
+#  sale_confirmed_at     :datetime
+#  sender_jid            :string           not null
+#  sender_phone          :string
+#  sender_push_name      :string
+#  wamid                 :string
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  account_id            :bigint           not null
+#  contact_id            :bigint
+#  product_id            :bigint
+#  whatsapp_group_id     :bigint           not null
 #
 # Indexes
 #
-#  index_whatsapp_group_messages_on_account_id_and_wamid      (account_id,wamid) UNIQUE
-#  index_whatsapp_group_messages_on_contact_id                (contact_id)
-#  index_whatsapp_group_messages_on_whatsapp_group_id_and_created_at (whatsapp_group_id,created_at)
+#  idx_wa_group_messages_pending_receipts                 (account_id,is_potential_receipt,sale_confirmed_at)
+#  idx_wg_messages_on_group_and_created_at                (whatsapp_group_id,created_at)
+#  index_whatsapp_group_messages_on_account_id            (account_id)
+#  index_whatsapp_group_messages_on_account_id_and_wamid  (account_id,wamid) UNIQUE
+#  index_whatsapp_group_messages_on_contact_id            (contact_id)
+#  index_whatsapp_group_messages_on_product_id            (product_id)
+#  index_whatsapp_group_messages_on_whatsapp_group_id     (whatsapp_group_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (account_id => accounts.id)
 #  fk_rails_...  (contact_id => people.id)
+#  fk_rails_...  (product_id => offers.id)
 #  fk_rails_...  (whatsapp_group_id => whatsapp_groups.id)
 #
-# Uma mensagem lida de um grupo monitorado. Camada só de leitura: nada aqui
-# dispara envio — isso alimenta o WhatsApp::GroupSummaryService, que gera o
-# resumo sob demanda para a vendedora.
 class WhatsappGroupMessage < ApplicationRecord
   acts_as_tenant :account
 

@@ -16,17 +16,13 @@
 #
 # Indexes
 #
-#  index_whatsapp_groups_on_account_id               (account_id)
-#  index_whatsapp_groups_on_account_id_and_group_jid (account_id,group_jid) UNIQUE
+#  index_whatsapp_groups_on_account_id                (account_id)
+#  index_whatsapp_groups_on_account_id_and_group_jid  (account_id,group_jid) UNIQUE
 #
 # Foreign Keys
 #
 #  fk_rails_...  (account_id => accounts.id)
 #
-# Registro de um grupo do WhatsApp visto pela instância conectada da conta.
-# Opt-in por grupo: todo grupo novo entra com monitored: false (só "visto"),
-# e só passa a ter mensagens lidas/gravadas depois que a vendedora confirma
-# no painel que aquele é um dos grupos de venda dela.
 class WhatsappGroup < ApplicationRecord
   acts_as_tenant :account
 
