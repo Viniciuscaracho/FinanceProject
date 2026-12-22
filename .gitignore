@@ -97,3 +97,8 @@ tests/test-results/
 /FrontEnd/.vite
 /FrontEnd/dist
 /site-newone/node_modules
+
+# Cópias locais e dependências (não versionar)
+/alteracoes-git/
+/FinanceProject/
+node_modules/
