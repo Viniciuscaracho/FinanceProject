@@ -92,7 +92,7 @@ export function Creatives() {
                 <ImagePlus size={14} /> {image ? 'Trocar imagem' : 'Escolher imagem'}
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={pickImage} />
               </label>
-              <span className="text-xs text-muted-foreground">JPG, PNG ou WebP, até 5 MB</span>
+              <span className="text-xs text-muted-foreground">JPG, PNG ou WebP, de até 5 MB</span>
             </div>
             <div>
               <Label htmlFor="title">Nome</Label>
