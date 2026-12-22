@@ -142,16 +142,14 @@ module Api
         assert_response :unauthorized
       end
 
-      test 'a new store suggests a slug and lists why products are hidden' do
+      test 'a new store suggests a slug' do
         @store.destroy!
-        product('Mounjaro', price: 100)
 
         get '/api/v1/storefront', headers: @headers
 
         assert_response :success
         assert_not response.parsed_body['persisted']
         assert_match(/\A[a-z0-9-]{3,40}\z/, response.parsed_body['slug'])
-        assert_equal [{ 'name' => 'Mounjaro', 'reason' => 'restricted' }], response.parsed_body['hidden']
       end
 
       test 'a store cannot open without pix key or advertise restricted medicines' do
@@ -161,6 +159,26 @@ module Api
         put '/api/v1/storefront', params: { storefront: { description: 'Tirzepatida pronta entrega' } },
                                   headers: @headers, as: :json
         assert_response :unprocessable_entity
+      end
+
+      test 'card by payment link is optional, limited to 12x and recorded as credit card' do
+        put '/api/v1/storefront', params: { storefront: { card_installments: 13 } }, headers: @headers, as: :json
+        assert_response :unprocessable_entity
+
+        put '/api/v1/storefront', params: { storefront: { card_installments: '12' } }, headers: @headers, as: :json
+        assert_response :success
+
+        get '/api/v1/public/stores/loja-da-ana'
+        assert_equal 12, response.parsed_body['card_installments']
+
+        order = create_order
+        post "/api/v1/store_orders/#{order.id}/confirm", params: { payment_method: 'credit_card' },
+                                                         headers: @headers, as: :json
+        assert_response :success
+        assert_equal :credit_card, order.reload.financial_transaction.payment_method
+
+        put '/api/v1/storefront', params: { storefront: { card_installments: '' } }, headers: @headers, as: :json
+        assert_nil @store.reload.card_installments
       end
 
       private

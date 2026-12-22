@@ -113,6 +113,7 @@ export function QuickReplies() {
               <Label htmlFor="auto">Enviar automaticamente</Label>
               <p className="text-sm text-muted-foreground">
                 A IA identifica o assunto pelo título e pelas palavras, e a cliente recebe sua resposta sem alteração.
+                No começo da conversa, se nenhuma resposta servir, a IA cumprimenta, pergunta a dúvida e envia o link da sua loja.
                 Funciona com o atendente de IA no privado ligado, dentro do horário de envio.
               </p>
             </div>

@@ -954,6 +954,24 @@ class ApiService {
   }
 
   // Respostas prontas
+  async getScheduledMessages() {
+    return this.request('/scheduled_messages')
+  }
+
+  async saveScheduledMessage(id, data) {
+    return this.request(id ? `/scheduled_messages/${id}` : '/scheduled_messages', {
+      method: id ? 'PATCH' : 'POST',
+      // FormData (com imagem) vai sem Content-Type pro navegador definir o boundary.
+      ...(data instanceof FormData
+        ? { body: data, headers: localStorage.getItem('auth_token') ? { Authorization: `Bearer ${localStorage.getItem('auth_token')}` } : {} }
+        : { body: JSON.stringify(data) }),
+    })
+  }
+
+  async deleteScheduledMessage(id) {
+    return this.request(`/scheduled_messages/${id}`, { method: 'DELETE' })
+  }
+
   async getQuickReplies() {
     return this.request('/quick_replies')
   }
@@ -969,6 +987,23 @@ class ApiService {
 
   async deleteQuickReply(id) {
     return this.request(`/quick_replies/${id}`, { method: 'DELETE' })
+  }
+
+  // Criativos (FormData por causa da imagem, como nas respostas prontas)
+  async getCreatives() {
+    return this.request('/creatives')
+  }
+
+  async saveCreative(id, data) {
+    const token = localStorage.getItem('auth_token')
+    return this.request(id ? `/creatives/${id}` : '/creatives', {
+      method: id ? 'PATCH' : 'POST', body: data,
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+  }
+
+  async deleteCreative(id) {
+    return this.request(`/creatives/${id}`, { method: 'DELETE' })
   }
 
   async getConversationQuickReplies(conversationId) {
@@ -1015,8 +1050,11 @@ class ApiService {
     return this.request('/store_orders')
   }
 
-  async confirmStoreOrder(id) {
-    return this.request(`/store_orders/${id}/confirm`, { method: 'POST' })
+  async confirmStoreOrder(id, paymentMethod) {
+    return this.request(`/store_orders/${id}/confirm`, {
+      method: 'POST',
+      body: JSON.stringify({ payment_method: paymentMethod }),
+    })
   }
 
   async cancelStoreOrder(id) {

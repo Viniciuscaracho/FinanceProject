@@ -5,6 +5,7 @@ import { Header } from './Header'
 import { BottomNavigation } from './BottomNavigation'
 import { SupportBanner } from './SupportBanner'
 import { useTheme } from '../../contexts/ThemeContext'
+import { useAuth } from '../../contexts/AuthContext'
 import { useIsMobile, useBreakpoint } from '@/hooks/use-mobile'
 import { ArrowUp, AlertTriangle, FlaskConical, X } from 'lucide-react'
 import { OnboardingWizard, useOnboarding } from '@/components/onboarding/OnboardingWizard'
@@ -42,6 +43,10 @@ function DocumentWarningBanner({ isMobile }) {
   const navigate  = useNavigate()
   const location  = useLocation()
   const document1 = useCompanyDocument()
+  const { user }  = useAuth()
+
+  // só quem administra a conta consegue abrir /company-settings para corrigir
+  if (!user?.account_admin && !user?.account_owner) return null
 
   // 'cached-ok' ou valor truthy → empresa tem documento → sem banner, sem espaço
   if (document1 === 'cached-ok' || document1) return null

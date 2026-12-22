@@ -73,8 +73,6 @@ describe('sales navigation', () => {
     vi.doMock('@/config/featureFlags', () => ({
       SELLER_MODE: false,
       PERSONAL_MODE: false,
-      COACHING_ONLY: false,
-      COACHING_ONLY_ROUTES: [],
     }))
     try {
       const routes = await import('@/config/routes')

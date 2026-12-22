@@ -4,6 +4,8 @@ module Api
   module V1
     # Cadastro das respostas prontas. Recebe multipart, por causa da imagem.
     class QuickRepliesController < ApplicationController
+      include ImageUpload
+
       before_action :set_quick_reply, only: %i[update destroy]
 
       # GET /api/v1/quick_replies
@@ -40,34 +42,11 @@ module Api
         return render json: { error: error }, status: :unprocessable_entity if error
 
         reply.assign_attributes(quick_reply_params)
-        remove = ActiveModel::Type::Boolean.new.cast(params[:remove_image])
-
-        saved = QuickReply.transaction do
-          reply.image.detach if remove && file.blank? && reply.image.attached?
-          if file.present?
-            file.tempfile.rewind
-            reply.image.attach(io: file.tempfile, filename: file.original_filename,
-                               content_type: @image_type, identify: false)
-          end
-          reply.save or raise ActiveRecord::Rollback
-          true
-        end
-
-        unless saved
+        unless save_with_image(reply, file)
           return render json: { error: reply.errors.full_messages.to_sentence }, status: :unprocessable_entity
         end
 
-        reply.image.attachment&.update_column(:account_id, reply.account_id)
         render json: quick_reply_json(reply.reload), status: status
-      end
-
-      # O tipo é lido do conteúdo, não do que o navegador declarou.
-      def image_error(file)
-        return 'Imagem inválida' unless file.respond_to?(:tempfile)
-        return 'A imagem passa de 5 MB' if file.size > QuickReply::MAX_IMAGE_SIZE
-
-        @image_type = Marcel::MimeType.for(file.tempfile)
-        'Envie uma imagem JPG, PNG ou WebP' unless QuickReply::IMAGE_TYPES.include?(@image_type)
       end
 
       def quick_reply_params

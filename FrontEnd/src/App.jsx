@@ -14,7 +14,7 @@ import { CommandPaletteProvider } from './contexts/CommandPaletteContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import { PageSkeleton } from './components/Skeleton'
 import { LandingPage, SellerLandingPage, SellerDashboard, PublicStore, PublicStoreOrder, protectedRoutes } from './config/routes'
-import { COACHING_ONLY, SELLER_MODE } from './config/featureFlags'
+import { SELLER_MODE } from './config/featureFlags'
 import { TermsAcceptanceModal } from './components/TermsAcceptanceModal'
 import { Analytics } from './components/Analytics'
 
@@ -125,7 +125,6 @@ function AppContent() {
           />
         ))}
 
-        {COACHING_ONLY && <Route path="*" element={<Navigate to="/coaching" replace />} />}
       </Routes>
       {needsTermsAcceptance && <TermsAcceptanceModal />}
     </Router>

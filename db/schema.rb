@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_22_150000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_22_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "fuzzystrmatch"
   enable_extension "pg_trgm"
@@ -535,6 +535,16 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_150000) do
     t.bigint "contact_id"
     t.index ["contact_id"], name: "index_contracts_on_contact_id"
     t.index ["contract_template_id"], name: "index_contracts_on_contract_template_id"
+  end
+
+  create_table "creatives", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "title", null: false
+    t.text "description", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_creatives_on_account_id"
   end
 
   create_table "document_template_seeds", force: :cascade do |t|
@@ -1190,6 +1200,24 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_150000) do
     t.index ["created_at"], name: "index_reviews_on_created_at"
   end
 
+  create_table "scheduled_messages", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "title", null: false
+    t.text "body", null: false
+    t.bigint "conversation_ids", default: [], null: false, array: true
+    t.string "frequency", default: "once", null: false
+    t.datetime "next_run_at", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "last_run_at"
+    t.integer "last_sent_count", default: 0, null: false
+    t.integer "last_failed_count", default: 0, null: false
+    t.string "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_scheduled_messages_on_account_id"
+    t.index ["active", "next_run_at"], name: "index_scheduled_messages_on_active_and_next_run_at"
+  end
+
   create_table "secondary_cnaes", force: :cascade do |t|
     t.bigint "person_id", null: false
     t.bigint "cnae_id", null: false
@@ -1347,6 +1375,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_150000) do
     t.boolean "active", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "card_installments"
     t.index ["account_id"], name: "index_storefronts_on_account_id", unique: true
     t.index ["slug"], name: "index_storefronts_on_slug", unique: true
   end
@@ -1868,6 +1897,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_150000) do
   add_foreign_key "company_nfse_configs", "people", column: "company_id"
   add_foreign_key "contracts", "document_templates", column: "contract_template_id"
   add_foreign_key "contracts", "people", column: "contact_id"
+  add_foreign_key "creatives", "accounts"
   add_foreign_key "document_templates", "accounts"
   add_foreign_key "domains", "accounts"
   add_foreign_key "domains", "users", column: "created_by_id"
@@ -1914,6 +1944,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_150000) do
   add_foreign_key "relationship_stores", "integration_stores"
   add_foreign_key "relationship_stores", "users", column: "synced_by_id"
   add_foreign_key "reviews", "accounts"
+  add_foreign_key "scheduled_messages", "accounts"
   add_foreign_key "secondary_cnaes", "enums", column: "cnae_id"
   add_foreign_key "secondary_cnaes", "people"
   add_foreign_key "segments", "segments", column: "parent_id"

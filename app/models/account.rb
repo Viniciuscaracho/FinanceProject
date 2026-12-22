@@ -177,6 +177,7 @@ class Account < ApplicationRecord
     whatsapp_numbers.official_private.exists?
   end
   has_many :quick_replies,      dependent: :destroy
+  has_many :creatives,          dependent: :destroy
   has_one  :storefront,         dependent: :destroy
   has_many :store_orders,       dependent: :destroy
   has_many :reviews,            dependent: :destroy

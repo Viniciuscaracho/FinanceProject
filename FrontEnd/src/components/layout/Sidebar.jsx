@@ -3,11 +3,11 @@ import { useLocation, Link } from 'react-router-dom'
 import { Reply, Store,
   Home, Users, User, BookMarked,
   X, ChevronLeft, ChevronRight, ChevronDown,
-  Calendar, Apple, Clock, Link2, Crown, Shield, FileEdit, Globe, ClipboardList, UtensilsCrossed, Brain, MessageCircle, MessageSquare, Network, Package, CreditCard,
+  Calendar, Apple, Clock, Link2, Crown, Shield, FileEdit, Globe, ClipboardList, UtensilsCrossed, Brain, MessageCircle, MessageSquare, Network, Package, CreditCard, Images,
 } from 'lucide-react'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useAuth } from '../../contexts/AuthContext'
-import { COACHING_ONLY, PERSONAL_MODE, SELLER_MODE } from '../../config/featureFlags'
+import { PERSONAL_MODE, SELLER_MODE } from '../../config/featureFlags'
 
 const BRAND = '#4C60AA'
 
@@ -56,29 +56,6 @@ const FULL_NAV = [
   },
 ]
 
-/* Menu enxuto do modo coaching — só o fluxo essencial:
-   análise (Coaching), atletas e a conexão do WhatsApp (recebimento de áudio/mensagem). */
-const COACHING_NAV = [
-  {
-    label: null,
-    items: [
-      { icon: Brain, label: 'Coaching', path: '/coaching' },
-    ],
-  },
-  {
-    label: 'Configurar',
-    items: [
-      { icon: MessageCircle, label: 'WhatsApp', path: '/settings' },
-    ],
-  },
-  {
-    label: null,
-    items: [
-      { icon: Shield, label: 'Admin', path: '/admin', adminOnly: true },
-    ],
-  },
-]
-
 /* Menu modo pessoal — só o perfil próprio, inglês e admin. */
 const PERSONAL_NAV = [
   {
@@ -107,6 +84,8 @@ const SELLER_NAV = [
       { icon: Package,       label: 'Catálogo',        path: '/products' },
       { icon: Store,         label: 'Minha loja',      path: '/store' },
       { icon: Reply,         label: 'Respostas prontas', path: '/quick-replies' },
+      { icon: Images,        label: 'Criativos',       path: '/creatives' },
+      { icon: Clock,         label: 'Mensagens programadas', path: '/scheduled-messages' },
     ],
   },
   {
@@ -114,7 +93,6 @@ const SELLER_NAV = [
     collapsible: true,
     storageKey: 'orbi_sales_system_nav',
     items: [
-      { icon: Link2,  label: 'Configurações', path: '/settings' },
       { icon: Crown,  label: 'Assinatura',    path: '/subscription' },
       { icon: Shield, label: 'Admin',         path: '/admin', adminOnly: true },
     ],
@@ -123,11 +101,9 @@ const SELLER_NAV = [
 
 const NAV = PERSONAL_MODE
   ? PERSONAL_NAV
-  : COACHING_ONLY
-    ? COACHING_NAV
-    : SELLER_MODE
-      ? SELLER_NAV
-      : FULL_NAV
+  : SELLER_MODE
+    ? SELLER_NAV
+    : FULL_NAV
 
 export function Sidebar({ isCollapsed, setIsCollapsed, isMobile, setIsMobileOpen }) {
   const location = useLocation()
@@ -235,7 +211,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed, isMobile, setIsMobileOpen
         <button onClick={toggleSidebar} aria-label={isMobile ? 'Fechar menu' : collapsed ? 'Expandir menu' : 'Recolher menu'} style={{
           padding: 6, border: 'none', borderRadius: 6, cursor: 'pointer',
           background: 'transparent', color: iconDim,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, minHeight: 0, minWidth: 0,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, minHeight: isMobile ? 44 : 0, minWidth: isMobile ? 44 : 0,
         }}>
           {isMobile ? <X size={15} /> : collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>

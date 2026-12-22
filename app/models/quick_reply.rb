@@ -21,8 +21,6 @@
 #
 #  fk_rails_...  (account_id => accounts.id)
 #
-# Resposta padrão da vendedora para um tipo de dúvida: texto, imagem ou os
-# dois. As palavras-chave dizem quando sugerir na conversa.
 class QuickReply < ApplicationRecord
   MAX_PER_ACCOUNT = 50
   MAX_IMAGE_SIZE = 5.megabytes
@@ -43,7 +41,6 @@ class QuickReply < ApplicationRecord
   validates :body, length: { maximum: 1000 }
   validates :keywords, length: { maximum: 20 }
   validate :has_content
-  validate :without_restricted_products
   validate :account_limit, on: :create
 
   # Respostas cujas palavras aparecem no texto, a que mais casou primeiro.
@@ -93,7 +90,6 @@ class QuickReply < ApplicationRecord
   def has_content
     errors.add(:base, 'Escreva um texto ou envie uma imagem') if body.blank? && !image.attached?
   end
-
 
   def account_limit
     return unless account && QuickReply.where(account_id: account_id).count >= MAX_PER_ACCOUNT

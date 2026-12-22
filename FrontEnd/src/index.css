@@ -111,7 +111,7 @@ body {
 }
 
 /* Touch-friendly buttons and interactive elements */
-button,
+button:not(:where([role="switch"], [role="checkbox"], [role="radio"])),
 a,
 [role="button"],
 [onclick] {

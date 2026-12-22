@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 import { Navigate } from 'react-router-dom'
-import { COACHING_ONLY, COACHING_ONLY_ROUTES, PERSONAL_MODE, SELLER_MODE } from './featureFlags'
+import { PERSONAL_MODE, SELLER_MODE } from './featureFlags'
 
 // LandingPage — eager (primeira tela para usuários não autenticados)
 export { LandingPage } from '../pages/LandingPage'
@@ -23,6 +23,8 @@ export const StoreAdmin         = lazy(() => import('../pages/StoreAdmin').then(
 export const PublicStore        = lazy(() => import('../pages/PublicStore').then(m => ({ default: m.PublicStore })))
 export const PublicStoreOrder   = lazy(() => import('../pages/PublicStoreOrder').then(m => ({ default: m.PublicStoreOrder })))
 export const QuickReplies       = lazy(() => import('../pages/QuickReplies').then(m => ({ default: m.QuickReplies })))
+export const Creatives          = lazy(() => import('../pages/Creatives').then(m => ({ default: m.Creatives })))
+export const ScheduledMessages  = lazy(() => import('../pages/ScheduledMessages').then(m => ({ default: m.ScheduledMessages })))
 export const Products           = lazy(() => import('../pages/Products').then(m => ({ default: m.Products })))
 export const WhatsappGroups     = lazy(() => import('../pages/WhatsappGroups').then(m => ({ default: m.WhatsappGroups })))
 export const WhatsappConversations = lazy(() => import('../pages/WhatsappConversations').then(m => ({ default: m.WhatsappConversations })))
@@ -64,6 +66,8 @@ const baseProtectedRoutes = [
   { path: '/products',            element: Products },
   { path: '/store',               element: StoreAdmin },
   { path: '/quick-replies',       element: QuickReplies },
+  { path: '/scheduled-messages',  element: ScheduledMessages },
+  { path: '/creatives',           element: Creatives },
   { path: '/whatsapp-groups',     element: WhatsappGroups },
   { path: '/whatsapp-conversations', element: WhatsappConversations },
   { path: '/reports',             element: FinancialReports },
@@ -111,6 +115,4 @@ function SellerRedirect() {
   return <Navigate to="/" replace />
 }
 
-export const protectedRoutes = COACHING_ONLY
-  ? baseProtectedRoutes.filter(r => r.path !== '/' && COACHING_ONLY_ROUTES.includes(r.path))
-  : baseProtectedRoutes
+export const protectedRoutes = baseProtectedRoutes

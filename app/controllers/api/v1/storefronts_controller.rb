@@ -16,7 +16,7 @@ module Api
       def update
         storefront = current_storefront
         storefront.assign_attributes(params.require(:storefront).permit(
-          :slug, :title, :description, :whatsapp_phone, :pix_key, :active
+          :slug, :title, :description, :whatsapp_phone, :pix_key, :active, :card_installments
         ))
 
         if storefront.save
@@ -45,7 +45,6 @@ module Api
 
       def storefront_json(storefront)
         listed = storefront.products
-        all = Current.account.products.kept.where(enabled: 't').limit(500).to_a
 
         {
           persisted:      storefront.persisted?,
@@ -55,7 +54,8 @@ module Api
           whatsapp_phone: storefront.whatsapp_phone,
           pix_key:        storefront.pix_key,
           active:         storefront.active,
-          listed_count:   listed.size,
+          card_installments: storefront.card_installments,
+          listed_count:   listed.size
         }
       end
     end

@@ -10,6 +10,7 @@ import { Reply, Store,
   Crown,
   Apple,
   Clock,
+  Images,
   Link2,
   Percent,
   StickyNote,
@@ -29,7 +30,7 @@ import {
   SheetContent,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { COACHING_ONLY, SELLER_MODE } from '@/config/featureFlags'
+import { SELLER_MODE } from '@/config/featureFlags'
 
 const bottomNavItems = [
   { icon: Home,     label: 'Início',   path: '/' },
@@ -43,9 +44,6 @@ const sellerBottomNavItems = [
   { icon: MessageCircle, label: 'Grupos',    path: '/whatsapp-groups' },
 ]
 
-const coachingNavItems = [
-  { icon: Brain, label: 'Coaching', path: '/coaching' },
-]
 
 const moreMenuGroups = [
   {
@@ -93,6 +91,8 @@ const sellerMoreMenuGroups = [
       { icon: Package, label: 'Catálogo', path: '/products' },
       { icon: Store, label: 'Minha loja', path: '/store' },
       { icon: Reply, label: 'Respostas prontas', path: '/quick-replies' },
+      { icon: Images, label: 'Criativos', path: '/creatives' },
+      { icon: Clock, label: 'Mensagens programadas', path: '/scheduled-messages' },
     ],
   },
   {
@@ -104,7 +104,6 @@ const sellerMoreMenuGroups = [
   {
     title: 'Sistema',
     items: [
-      { icon: Settings, label: 'Configurações', path: '/settings' },
       { icon: Crown, label: 'Assinatura', path: '/subscription' },
     ],
   },
@@ -230,24 +229,6 @@ export function BottomNavigation() {
       </Sheet>
     </div>
   )
-
-  if (COACHING_ONLY) {
-    return (
-      <>
-        <nav style={{
-          position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 50,
-          background: navBg, borderTop: `1.5px solid ${navBord}`,
-          paddingBottom: 'env(safe-area-inset-bottom)',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', height: 60, paddingLeft: 4, paddingRight: 4 }}>
-            <NavButton item={coachingNavItems[0]} />
-            <NavButton item={{ icon: MessageCircle, label: 'WhatsApp', path: '/settings' }} />
-          </div>
-        </nav>
-        <div style={{ height: `calc(60px + env(safe-area-inset-bottom))` }} />
-      </>
-    )
-  }
 
   return (
     <>

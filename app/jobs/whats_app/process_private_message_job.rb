@@ -14,9 +14,9 @@ module WhatsApp
   #      áudio, baixa + transcreve (Whisper)
   #   4. Persiste WhatsappConversationMessage
   #
-  # O único envio daqui é a resposta pronta automática, se a vendedora ligar
-  # (WhatsApp::AutoQuickReply). Texto escrito pela IA nunca é enviado sozinho:
-  # o rascunho (ConversationDraftService) depende da aprovação dela.
+  # Se a vendedora ligar o envio automático (WhatsApp::AutoQuickReply), saem a
+  # resposta pronta ou a saudação inicial. O rascunho escrito pela IA
+  # (ConversationDraftService) continua dependendo da aprovação dela.
   class ProcessPrivateMessageJob < ApplicationJob
     queue_as :default
 

@@ -16,7 +16,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useBankAccount } from '../../contexts/BankAccountContext'
 import { cn } from '@/lib/utils'
 import { T } from '@/lib/tokens'
-import { COACHING_ONLY, PERSONAL_MODE, SELLER_MODE } from '@/config/featureFlags'
+import { PERSONAL_MODE, SELLER_MODE } from '@/config/featureFlags'
 
 const BRAND  = '#4C60AA'
 
@@ -120,14 +120,14 @@ export function Header({ onMobileMenuClick, isMobile = false }) {
             <Button
               variant="ghost" size="sm"
               onClick={onMobileMenuClick}
-              className="h-9 w-9 p-0 flex-shrink-0 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+              className="h-11 w-11 !min-w-11 p-0 flex-shrink-0 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
               aria-label="Abrir menu"
             >
               <Menu className="h-5 w-5 text-gray-600 dark:text-gray-300" />
             </Button>
           )}
 
-          {!COACHING_ONLY && !SELLER_MODE && (!loadingAccounts && bankAccounts.length > 0 ? (
+          {!SELLER_MODE && (!loadingAccounts && bankAccounts.length > 0 ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <div><CaixaWidget hasAccounts /></div>
@@ -216,7 +216,7 @@ export function Header({ onMobileMenuClick, isMobile = false }) {
             <Button
               variant="ghost" size="sm"
               onClick={openSearch}
-              className="h-9 w-9 p-0 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+              className="h-11 w-11 !min-w-11 p-0 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
               title="Pesquisar (Ctrl K)"
               aria-label="Pesquisar"
             >
@@ -246,7 +246,7 @@ export function Header({ onMobileMenuClick, isMobile = false }) {
             >
               <Search size={14} style={{ color: T.muted, flexShrink: 0 }} />
               <span style={{ fontSize: 13, color: T.muted, flex: 1, textAlign: 'left', fontFamily: "'Space Grotesk', system-ui, sans-serif" }}>
-                {SELLER_MODE && !COACHING_ONLY && !PERSONAL_MODE ? 'Pesquisar páginas... (Ctrl K)' : 'Pesquisar tudo... (Ctrl K)'}
+                {SELLER_MODE && !PERSONAL_MODE ? 'Pesquisar páginas... (Ctrl K)' : 'Pesquisar tudo... (Ctrl K)'}
               </span>
               <kbd style={{
                 fontSize: 11, color: T.muted, background: T.white,
@@ -262,7 +262,7 @@ export function Header({ onMobileMenuClick, isMobile = false }) {
           <Button
             variant="ghost" size="sm"
             onClick={toggleTheme}
-            className="h-9 w-9 p-0 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex-shrink-0"
+            className="h-11 w-11 !min-w-11 p-0 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex-shrink-0"
             title={isDarkMode ? 'Alternar para modo claro' : 'Alternar para modo escuro'}
           >
             {isDarkMode

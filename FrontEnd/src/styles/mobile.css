@@ -19,7 +19,8 @@
   }
 
   /* Inputs e selects otimizados para mobile */
-  input,
+  /* checkbox/radio ficam de fora: appearance:none os deixava invisíveis */
+  input:not(:where([type="checkbox"], [type="radio"], [type="range"])),
   select,
   textarea {
     font-size: 16px !important; /* Previne zoom automático no iOS */
@@ -29,11 +30,14 @@
   }
 
   /* Labels e textos legíveis */
-  label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    margin-bottom: 0.25rem;
-    display: block;
+  /* em @layer base para as classes do Tailwind (flex, gap…) prevalecerem */
+  @layer base {
+    label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+      display: block;
+    }
   }
 
   /* Modais e dialogs otimizados para mobile */

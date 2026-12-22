@@ -4,7 +4,7 @@ module Store
   # A vendedora conferiu o pagamento: baixa o estoque e lança a receita.
   class ConfirmOrder
     # @return [String, nil] mensagem de erro
-    def self.call(order:)
+    def self.call(order:, card: false)
       account = order.account
 
       order.with_lock do
@@ -31,7 +31,7 @@ module Store
           paid:             true,
           paid_at:          Time.current,
           payment_type:     :on_cash,
-          payment_method:   :pix,
+          payment_method:   card ? :credit_card : :pix,
           kind:             :simple
         )
         order.update!(status: 'confirmed', confirmed_at: Time.current, contact: contact, financial_transaction: entry)

@@ -75,7 +75,8 @@ module Api
             slug:           @storefront.slug,
             title:          @storefront.title,
             description:    @storefront.description,
-            whatsapp_phone: @storefront.whatsapp_phone
+            whatsapp_phone: @storefront.whatsapp_phone,
+            card_installments: @storefront.card_installments
           }
         end
 

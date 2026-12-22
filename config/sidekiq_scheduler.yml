@@ -34,3 +34,8 @@ coaching_credits_renewal:
     cron: '0 6 * * * America/Sao_Paulo'
     class: Coaching::RenewCreditsJob
     enabled: true
+
+whatsapp_scheduled_messages:
+    cron: '* * * * * America/Sao_Paulo'
+    class: WhatsApp::ScheduledMessagesJob
+    enabled: true

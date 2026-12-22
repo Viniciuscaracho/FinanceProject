@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Copy, Loader2, MessageCircle, Upload } from 'lucide-react'
+import { Check, ChevronLeft, Copy, Loader2, MessageCircle, Upload, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { apiService } from '@/lib/api'
-import { brl, waLink } from '@/lib/money'
+import { brl, cardTerms, waLink } from '@/lib/money'
 
 /* Pedido da loja por link: chave Pix, envio do comprovante e situação. A
  * cliente pode voltar a este endereço quando quiser. */
@@ -15,6 +15,10 @@ const STATUS = {
   cancelled: 'Pedido cancelado',
 }
 
+// Etapas do acompanhamento: quantas já foram concluídas em cada situação.
+const STEPS = ['Pedido feito', 'Comprovante enviado', 'Pagamento confirmado']
+const DONE = { awaiting_receipt: 1, receipt_sent: 2, confirmed: 3 }
+
 export function PublicStoreOrder() {
   const { slug, token } = useParams()
   const [order, setOrder] = useState(null)
@@ -24,6 +28,14 @@ export function PublicStoreOrder() {
   useEffect(() => {
     apiService.getPublicOrder(slug, token).then(setOrder).catch((e) => setError(e.message))
   }, [slug, token])
+
+  // Enquanto o pedido está em aberto, a confirmação da loja aparece sozinha.
+  const waiting = order?.status === 'awaiting_receipt' || order?.status === 'receipt_sent'
+  useEffect(() => {
+    if (!waiting) return undefined
+    const timer = setInterval(() => apiService.getPublicOrder(slug, token).then(setOrder).catch(() => {}), 20000)
+    return () => clearInterval(timer)
+  }, [waiting, slug, token])
 
   if (error) return <p className="p-10 text-center text-slate-600">{error}</p>
   if (!order) return <div className="flex justify-center p-16"><Loader2 className="animate-spin text-slate-500" /></div>
@@ -47,20 +59,72 @@ export function PublicStoreOrder() {
     }
   }
 
-  const open = order.status === 'awaiting_receipt' || order.status === 'receipt_sent'
+  const done = DONE[order.status] || 0
+  const card = 'rounded-2xl border border-slate-200 bg-white p-4'
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <main className="mx-auto max-w-md space-y-4 p-4 pb-12">
-        <header className="pt-4">
-          <p className="text-sm text-slate-500">{order.store.title} · pedido {order.code}</p>
-          <h1 className="text-xl font-bold">{STATUS[order.status]}</h1>
+      <nav className="bg-gradient-to-br from-[#1E2440] to-[#4C60AA] px-4 pb-14 pt-3 text-white">
+        <Link to={`/loja/${slug}`} className="!mx-auto flex !max-w-md items-center gap-1 text-sm font-semibold">
+          <ChevronLeft size={18} /> {order.store.title}
+        </Link>
+      </nav>
+
+      <main className="!mx-auto -mt-10 !max-w-md space-y-3 px-4 pb-12">
+        <header className={`${card} shadow-sm`}>
+          <p className="text-sm text-slate-500">Pedido {order.code}</p>
+          <h1 className="!text-xl font-bold">{STATUS[order.status]}</h1>
+          {order.status === 'cancelled' ? (
+            <p className="mt-3 flex items-center gap-2 text-sm text-red-600"><X size={16} /> Fale com a loja se precisar de ajuda.</p>
+          ) : (
+            <ol className="mt-4 space-y-3">
+              {STEPS.map((step, index) => (
+                <li key={step} className="flex items-center gap-3 text-sm" aria-current={index === done ? 'step' : undefined}>
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+                    index < done ? 'border-emerald-600 bg-emerald-600 text-white' : index === done ? 'border-[#4C60AA]' : 'border-slate-200'
+                  }`}>
+                    {index < done && <Check size={14} />}
+                  </span>
+                  <span className={index <= done ? 'font-semibold' : 'text-slate-400'}>{step}</span>
+                </li>
+              ))}
+            </ol>
+          )}
         </header>
 
-        <section className="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
+        {waiting && (
+          <section className={`${card} space-y-3`}>
+            <h2 className="!text-base font-bold">1. Pague {brl(order.total_cents)} com Pix</h2>
+            <p className="select-all break-all rounded-xl bg-slate-100 p-3 font-mono text-sm">{order.pix_key}</p>
+            <button type="button" onClick={copyPix} className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#4C60AA] py-3 font-bold text-[#4C60AA]">
+              <Copy size={16} /> Copiar chave Pix
+            </button>
+            <h2 className="!text-base pt-2 font-bold">2. Envie o comprovante</h2>
+            <label className="!flex !w-full !flex-row cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#4C60AA] py-3 font-bold text-white">
+              {sending ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
+              {order.status === 'receipt_sent' ? 'Trocar comprovante' : 'Escolher foto ou PDF'}
+              <input type="file" accept="image/*,application/pdf" className="hidden" disabled={sending} onChange={sendReceipt} />
+            </label>
+          </section>
+        )}
+
+        {order.status === 'awaiting_receipt' && order.store.card_installments && (
+          <section className={`${card} space-y-3`}>
+            <h2 className="!text-base font-bold">Prefere pagar no cartão?</h2>
+            <p className="text-sm text-slate-600">{cardTerms(order.store.card_installments)}</p>
+            <a className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#4C60AA] py-3 font-bold text-[#4C60AA]"
+               target="_blank" rel="noreferrer"
+               href={waLink(order.store.whatsapp_phone, `Oi! Quero pagar o pedido ${order.code} (${brl(order.total_cents)}) no cartão. Pode me enviar o link de pagamento?`)}>
+              <MessageCircle size={16} /> Pedir link de pagamento
+            </a>
+          </section>
+        )}
+
+        <section className={`${card} space-y-2`}>
+          <h2 className="!text-base font-bold">Resumo</h2>
           {order.items.map((i) => (
             <div key={i.product_id} className="flex justify-between gap-3 text-sm">
-              <span>{i.quantity}x {i.name}</span><span>{brl(i.quantity * i.unit_price_cents)}</span>
+              <span>{i.quantity}x {i.name}</span><span className="shrink-0">{brl(i.quantity * i.unit_price_cents)}</span>
             </div>
           ))}
           <div className="flex justify-between border-t border-slate-200 pt-2 text-lg font-bold">
@@ -68,32 +132,10 @@ export function PublicStoreOrder() {
           </div>
         </section>
 
-        {open && (
-          <>
-            <section className="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
-              <h2 className="!text-base font-bold">1. Pague com Pix {brl(order.total_cents)}</h2>
-              <p className="select-all break-all rounded-lg bg-slate-100 p-3 font-mono text-sm">{order.pix_key}</p>
-              <button type="button" onClick={copyPix} className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 py-2.5 font-semibold">
-                <Copy size={16} /> Copiar chave Pix
-              </button>
-            </section>
-
-            <section className="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
-              <h2 className="!text-base font-bold">2. Envie o comprovante</h2>
-              <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-emerald-700 py-3 font-bold text-white">
-                {sending ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
-                {order.status === 'receipt_sent' ? 'Trocar comprovante' : 'Escolher foto ou PDF'}
-                <input type="file" accept="image/*,application/pdf" className="hidden" disabled={sending} onChange={sendReceipt} />
-              </label>
-            </section>
-          </>
-        )}
-
-        <a className="flex items-center justify-center gap-2 font-semibold text-emerald-700" target="_blank" rel="noreferrer"
+        <a className={`${card} flex items-center justify-center gap-2 font-semibold text-emerald-700`} target="_blank" rel="noreferrer"
            href={waLink(order.store.whatsapp_phone, `Oi! Sobre o meu pedido ${order.code} na loja ${order.store.title}.`)}>
           <MessageCircle size={16} /> Falar no WhatsApp
         </a>
-        <Link to={`/loja/${slug}`} className="block text-center text-sm text-slate-500 underline">Voltar à loja</Link>
       </main>
     </div>
   )

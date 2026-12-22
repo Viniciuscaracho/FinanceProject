@@ -16,7 +16,7 @@ module Api
 
       # POST /api/v1/store_orders/:id/confirm
       def confirm
-        error = ::Store::ConfirmOrder.call(order: @order)
+        error = ::Store::ConfirmOrder.call(order: @order, card: params[:payment_method] == 'credit_card')
         return render json: { error: error }, status: :unprocessable_entity if error
 
         render json: order_json(@order)

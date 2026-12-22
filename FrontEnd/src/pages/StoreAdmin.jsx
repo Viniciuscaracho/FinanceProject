@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Copy, ExternalLink, Loader2, MessageCircle, RefreshCw } from 'lucide-react'
+import { Check, Copy, ExternalLink, Inbox, Loader2, MessageCircle, RefreshCw, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -20,7 +21,7 @@ const STATUS = {
   cancelled: { label: 'Cancelado', color: T.red },
 }
 
-const FIELDS = ['title', 'slug', 'description', 'whatsapp_phone', 'pix_key', 'active']
+const FIELDS = ['title', 'slug', 'description', 'whatsapp_phone', 'pix_key', 'card_installments', 'active']
 const toForm = (store) => Object.fromEntries(FIELDS.map((f) => [f, store[f] ?? (f === 'active' ? false : '')]))
 
 export function StoreAdmin() {
@@ -45,8 +46,6 @@ export function StoreAdmin() {
 
   const link = `${window.location.origin}/loja/${store.slug}`
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
-  const restricted = store.hidden.filter((p) => p.reason === 'restricted')
-  const unpriced = store.hidden.filter((p) => p.reason === 'no_price')
 
   const save = async (e) => {
     e.preventDefault()
@@ -63,11 +62,11 @@ export function StoreAdmin() {
     }
   }
 
-  const act = async (order, action, question) => {
+  const act = async (order, action, question, ...args) => {
     if (!window.confirm(question)) return
     setBusyId(order.id)
     try {
-      await apiService[action](order.id)
+      await apiService[action](order.id, ...args)
       await loadOrders()
     } catch (err) {
       toast.error(err.message)
@@ -80,32 +79,78 @@ export function StoreAdmin() {
     .then(() => toast.success('Link copiado'))
     .catch(() => toast.error('Não deu para copiar o link'))
 
-  return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">Minha loja</h1>
-        <p className="text-muted-foreground">Um link para a cliente escolher, pagar e enviar o comprovante.</p>
-      </div>
+  const open = store.persisted && store.active
+  const toReview = orders.filter((o) => o.status === 'receipt_sent').length
+  const missing = [
+    { label: 'WhatsApp para dúvidas', done: Boolean(form.whatsapp_phone.trim()) },
+    { label: 'Chave Pix', done: Boolean(form.pix_key.trim()) },
+    { label: 'Ligar “Loja aberta” e salvar', done: false },
+  ]
 
-      {store.persisted && store.active && (
-        <Card>
-          <CardContent className="flex flex-wrap items-center gap-2 pt-6">
-            <code className="min-w-0 flex-1 break-all text-sm">{link}</code>
-            <Button variant="outline" size="sm" onClick={copyLink}><Copy size={14} /> Copiar</Button>
-            <Button variant="outline" size="sm" asChild><a href={link} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Abrir</a></Button>
-          </CardContent>
-        </Card>
-      )}
+  return (
+    <div>
+    <div className="mx-auto !max-w-2xl space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="!text-2xl font-bold">Minha loja</h1>
+        <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-semibold">
+          <span className="h-2 w-2 rounded-full" style={{ background: open ? T.green : T.amber }} />
+          {open ? 'Aberta' : 'Fechada'}
+        </span>
+      </header>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Pedidos</CardTitle>
-          <Button variant="ghost" size="sm" onClick={loadOrders} aria-label="Atualizar pedidos"><RefreshCw size={14} /></Button>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {orders.length === 0 && <p className="text-sm text-muted-foreground">Nenhum pedido ainda.</p>}
+        <CardContent className="space-y-3 pt-6">
+          {open ? (
+            <>
+              <p className="text-sm text-muted-foreground">Link para enviar aos clientes · {store.listed_count} produto(s) na vitrine</p>
+              <code className="block break-all rounded-lg bg-muted px-3 py-2.5 text-sm">{link}</code>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={copyLink}><Copy size={14} /> Copiar link</Button>
+                <Button variant="outline" size="sm" asChild>
+                  <a href={`https://wa.me/?text=${encodeURIComponent(`Oi! Este é o nosso catálogo: ${link}`)}`} target="_blank" rel="noreferrer">
+                    <Share2 size={14} /> Enviar no WhatsApp
+                  </a>
+                </Button>
+                <Button variant="ghost" size="sm" asChild><a href={link} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Ver loja</a></Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold">Falta pouco para abrir sua loja</p>
+              <ul className="space-y-1.5 text-sm">
+                {missing.map((step) => (
+                  <li key={step.label} className="flex items-center gap-2">
+                    <span className="flex h-4 w-4 items-center justify-center rounded-full border"
+                          style={step.done ? { background: T.green, borderColor: T.green, color: '#fff' } : undefined}>
+                      {step.done && <Check size={11} />}
+                    </span>
+                    <span className={step.done ? 'text-muted-foreground line-through' : ''}>{step.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Tabs defaultValue={open ? 'orders' : 'settings'} className="space-y-3">
+        <TabsList className="grid !h-auto w-full grid-cols-2">
+          <TabsTrigger value="orders">Pedidos{toReview > 0 ? ` (${toReview} para conferir)` : ''}</TabsTrigger>
+          <TabsTrigger value="settings">Configurações</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="orders" className="space-y-3">
+          <div className="flex justify-end">
+            <Button variant="ghost" size="sm" onClick={loadOrders}><RefreshCw size={14} /> Atualizar</Button>
+          </div>
+          {orders.length === 0 && (
+            <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-10 text-center text-muted-foreground">
+              <Inbox size={28} />
+              <p className="text-sm">Os pedidos dos clientes aparecem aqui.</p>
+            </div>
+          )}
           {orders.map((o) => (
-            <div key={o.id} className="space-y-2 rounded-lg border p-3">
+            <div key={o.id} className="space-y-2 rounded-xl border bg-card p-4">
               <div className="flex flex-wrap justify-between gap-2">
                 <strong>{o.code} · {o.customer_name}</strong>
                 <span style={{ color: STATUS[o.status].color, fontWeight: 700, fontSize: 13 }}>{STATUS[o.status].label}</span>
@@ -130,8 +175,16 @@ export function StoreAdmin() {
                             onClick={() => act(o, 'confirmStoreOrder', o.receipt_url
                               ? `O Pix de ${brl(o.total_cents)} caiu na sua conta? Confirmar baixa o estoque e lança a receita.`
                               : `Este pedido não tem comprovante. Confirmar mesmo assim o pagamento de ${brl(o.total_cents)}?`)}>
-                      Confirmar pagamento
+                      {store.card_installments ? 'Confirmar Pix' : 'Confirmar pagamento'}
                     </Button>
+                    {store.card_installments && (
+                      <Button size="sm" variant="outline" disabled={busyId === o.id}
+                              onClick={() => act(o, 'confirmStoreOrder',
+                                `O pagamento no cartão de ${brl(o.total_cents)} foi aprovado? Confirmar baixa o estoque e lança a receita.`,
+                                'credit_card')}>
+                        Confirmar cartão
+                      </Button>
+                    )}
                     <Button size="sm" variant="ghost" disabled={busyId === o.id}
                             onClick={() => act(o, 'cancelStoreOrder', `Cancelar o pedido ${o.code}?`)}>
                       Cancelar
@@ -141,40 +194,64 @@ export function StoreAdmin() {
               </div>
             </div>
           ))}
-          <p className="text-xs text-muted-foreground">Um comprovante pode ser falso. Confira no banco se o Pix caiu antes de confirmar.</p>
-        </CardContent>
-      </Card>
+          {orders.length > 0 && <p className="text-xs text-muted-foreground">Um comprovante pode ser falso. Confira no banco se o Pix caiu antes de confirmar.</p>}
+        </TabsContent>
 
-      <Card>
-        <CardHeader><CardTitle>Configuração</CardTitle></CardHeader>
-        <CardContent>
-          <form onSubmit={save} className="space-y-3">
-            <div><Label htmlFor="title">Nome da loja</Label><Input id="title" required maxLength={80} value={form.title} onChange={set('title')} /></div>
-            <div><Label htmlFor="slug">Endereço do link (/loja/…)</Label><Input id="slug" required value={form.slug} onChange={set('slug')} /></div>
-            <div>
-              <Label htmlFor="description">Apresentação e dúvidas frequentes</Label>
-              <Textarea id="description" rows={4} maxLength={1000} value={form.description} onChange={set('description')}
-                        placeholder="Entrega, troca, horário de atendimento…" />
-            </div>
-            <div><Label htmlFor="whatsapp_phone">WhatsApp para dúvidas (com DDD)</Label><Input id="whatsapp_phone" type="tel" value={form.whatsapp_phone} onChange={set('whatsapp_phone')} /></div>
-            <div><Label htmlFor="pix_key">Chave Pix que recebe</Label><Input id="pix_key" value={form.pix_key} onChange={set('pix_key')} /></div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="active">Loja aberta</Label>
-              <Switch id="active" checked={form.active} onCheckedChange={(active) => setForm({ ...form, active })} />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {store.listed_count} produto(s) do catálogo aparecem na loja. Preço, foto, estoque e descrição vêm do Catálogo.
-            </p>
-            {unpriced.length > 0 && <p className="text-sm" style={{ color: T.amber }}>Sem preço, por isso ocultos: {unpriced.map((p) => p.name).join(', ')}.</p>}
-            {restricted.length > 0 && (
-              <p className="text-sm" style={{ color: T.red }}>
-                Medicamentos de prescrição não podem ser vendidos pela loja: {restricted.map((p) => p.name).join(', ')}.
-              </p>
-            )}
-            <Button type="submit" disabled={saving}>{saving ? 'Salvando…' : 'Salvar'}</Button>
-          </form>
-        </CardContent>
-      </Card>
+        {/* forceMount: trocar de aba não descarta o que está sendo digitado */}
+        <TabsContent value="settings" forceMount className="data-[state=inactive]:hidden">
+          <Card>
+            <CardContent className="pt-6">
+              <form onSubmit={save} className="space-y-6">
+                <fieldset className="space-y-4">
+                  <legend className="mb-3 font-semibold">Sua loja</legend>
+                  <div className="space-y-1.5"><Label htmlFor="title">Nome</Label><Input id="title" required maxLength={80} value={form.title} onChange={set('title')} /></div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="slug">Endereço do link</Label>
+                    <div className="flex items-center gap-2">
+                      <span className="shrink-0 text-sm text-muted-foreground">/loja/</span>
+                      <Input id="slug" required value={form.slug} onChange={set('slug')} />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="description">Apresentação</Label>
+                    <Textarea id="description" rows={3} maxLength={1000} value={form.description} onChange={set('description')}
+                              placeholder="Entrega, troca, horário de atendimento…" />
+                  </div>
+                </fieldset>
+
+                <fieldset className="border-t pt-5">
+                  <legend className="sr-only">Contato e pagamento</legend>
+                  <p aria-hidden="true" className="mb-3 font-semibold">Contato e pagamento</p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5"><Label htmlFor="whatsapp_phone">WhatsApp (com DDD)</Label><Input id="whatsapp_phone" type="tel" placeholder="11 99999-9999" value={form.whatsapp_phone} onChange={set('whatsapp_phone')} /></div>
+                    <div className="space-y-1.5"><Label htmlFor="pix_key">Chave Pix que recebe</Label><Input id="pix_key" placeholder="CPF, e-mail, telefone ou aleatória" value={form.pix_key} onChange={set('pix_key')} /></div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label htmlFor="card_installments">Cartão de crédito via link de pagamento</Label>
+                      <select id="card_installments" className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                              value={form.card_installments} onChange={set('card_installments')}>
+                        <option value="">Não aceito cartão</option>
+                        {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                          <option key={n} value={n}>{n === 1 ? 'Somente à vista' : `Em até ${n} vezes`}</option>
+                        ))}
+                      </select>
+                      <p className="text-xs text-muted-foreground">A taxa fica por conta do cliente. Você envia o link de pagamento pelo WhatsApp.</p>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
+                  <div className="flex items-center gap-3">
+                    <Switch id="active" className="!min-h-0 !min-w-0" checked={form.active} onCheckedChange={(active) => setForm({ ...form, active })} />
+                    <Label htmlFor="active">Loja aberta</Label>
+                  </div>
+                  <Button type="submit" disabled={saving} className="w-full sm:w-auto">{saving ? 'Salvando…' : 'Salvar'}</Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
     </div>
   )
 }

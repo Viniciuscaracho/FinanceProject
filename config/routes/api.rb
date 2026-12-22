@@ -48,6 +48,9 @@ namespace :api, defaults: { format: 'json' } do
 
     # Respostas prontas por tipo de dúvida
     resources :quick_replies, only: %i[index create update destroy]
+    resources :scheduled_messages, only: %i[index create update destroy]
+    # Imagens que a IA anexa às mensagens automáticas
+    resources :creatives, only: %i[index create update destroy]
 
     # Loja por link (painel da vendedora)
     resource :storefront, only: %i[show update]

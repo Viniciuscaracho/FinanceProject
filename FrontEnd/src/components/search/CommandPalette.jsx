@@ -9,12 +9,12 @@ import {
   Link2, Apple, Clock, FileEdit, ClipboardList,
   Percent, Upload, FileText, Crown, Settings, Plus,
   ClipboardCheck, Utensils, ArrowUpRight, ArrowDownLeft,
-  Loader2, MessageSquare, MessageCircle, Package,
+  Loader2, MessageSquare, MessageCircle, Package, Images,
 } from 'lucide-react'
 import { T } from '@/lib/tokens'
 import { apiService } from '@/lib/api'
 import { useCommandPalette } from '@/contexts/CommandPaletteContext'
-import { COACHING_ONLY, PERSONAL_MODE, SELLER_MODE } from '@/config/featureFlags'
+import { PERSONAL_MODE, SELLER_MODE } from '@/config/featureFlags'
 
 // ── Utilitários ──────────────────────────────────────────────────────────────
 
@@ -63,12 +63,12 @@ const SELLER_PAGES = [
   { icon: MessageSquare, label: 'Conversas', desc: 'Atendimento privado', path: '/whatsapp-conversations', kw: 'whatsapp mensagens' },
   { icon: MessageCircle, label: 'Grupos de venda', desc: 'Grupos do WhatsApp', path: '/whatsapp-groups', kw: 'whatsapp mensagens' },
   { icon: Package, label: 'Catálogo', desc: 'Produtos cadastrados', path: '/products', kw: 'produtos estoque' },
+  { icon: Images, label: 'Criativos', desc: 'Imagens que a IA envia', path: '/creatives', kw: 'imagens fotos divulgacao' },
   { icon: CreditCard, label: 'Transações', desc: 'Fluxo financeiro', path: '/transactions', kw: 'financeiro pagamentos' },
-  { icon: Settings, label: 'Configurações', desc: 'Preferências e WhatsApp', path: '/settings', kw: 'settings' },
   { icon: Crown, label: 'Assinatura', desc: 'Plano e faturamento', path: '/subscription', kw: 'plano' },
 ]
 
-const sellerSearch = SELLER_MODE && !COACHING_ONLY && !PERSONAL_MODE
+const sellerSearch = SELLER_MODE && !PERSONAL_MODE
 
 // ── Subcomponente de item ────────────────────────────────────────────────────
 
