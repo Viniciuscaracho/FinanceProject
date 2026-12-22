@@ -6,14 +6,22 @@ module WhatsApp
       return unless contact&.cell_phone_number.present?
 
       config = account.whatsapp_config
-      account_bot = config&.enabled?
+
+      # Conta que nunca configurou o WhatsApp não dispara mensagens automáticas.
+      return unless config
+
+      # Bot próprio configurado e desligado = a conta não quer envios. Uma config
+      # sem credenciais (criada só ao abrir a tela) continua usando a plataforma.
+      return if !config.enabled? && config.evolution_api_url.present?
+
+      account_bot = config.enabled?
       platform_bot = WhatsApp::EvolutionApiClient.platform_configured?
 
       # Nenhum canal disponível
       return unless account_bot || platform_bot
 
       # Se a conta tem config explícita, respeita suas automações
-      return if account_bot && !config.automation_enabled?(event)
+      return if !config.automation_enabled?(event)
 
       return unless StateValidator.valid?(event, resource)
 
@@ -22,13 +30,11 @@ module WhatsApp
 
       body       = TemplateRenderer.render(event, resource, contact)
       send_at    = Scheduler.next_slot(account, contact)
-      channel    = config.configured? ? 'bot' : 'bot'
-
       message = WhatsappMessage.create!(
         account:         account,
         contact:         contact,
         event_type:      event.to_s,
-        channel:         channel,
+        channel:         'bot',
         status:          'pending',
         idempotency_key: key,
         body:            body,

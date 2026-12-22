@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLocation, Link } from 'react-router-dom'
-import {
+import { Reply, Store,
   Home, Users, User, BookMarked,
   X, ChevronLeft, ChevronRight, ChevronDown,
   Calendar, Apple, Clock, Link2, Crown, Shield, FileEdit, Globe, ClipboardList, UtensilsCrossed, Brain, MessageCircle, MessageSquare, Network, Package, CreditCard,
@@ -105,14 +105,8 @@ const SELLER_NAV = [
       { icon: MessageSquare, label: 'Conversas',       path: '/whatsapp-conversations' },
       { icon: MessageCircle, label: 'Grupos de venda', path: '/whatsapp-groups' },
       { icon: Package,       label: 'Catálogo',        path: '/products' },
-    ],
-  },
-  {
-    label: 'Operação',
-    collapsible: true,
-    storageKey: 'orbi_sales_ops_nav',
-    items: [
-      { icon: CreditCard, label: 'Transações', path: '/transactions' },
+      { icon: Store,         label: 'Minha loja',      path: '/store' },
+      { icon: Reply,         label: 'Respostas prontas', path: '/quick-replies' },
     ],
   },
   {

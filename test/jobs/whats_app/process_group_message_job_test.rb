@@ -4,6 +4,8 @@ require 'test_helper'
 
 module WhatsApp
   class ProcessGroupMessageJobTest < ActiveSupport::TestCase
+    include ActiveJob::TestHelper
+
     GROUP_JID = '1203630@g.us'
 
     setup do
@@ -20,6 +22,13 @@ module WhatsApp
       group = WhatsappGroup.last
       assert_equal GROUP_JID, group.group_jid
       assert_equal false, group.monitored
+    end
+
+    test 'asks for the group name only when the group is first discovered' do
+      assert_enqueued_jobs(1, only: WhatsApp::FetchGroupNameJob) do
+        perform_job(key: base_key)
+        perform_job(key: base_key.merge('id' => 'outra'))
+      end
     end
 
     test 'text message is stored once the group is monitored' do
@@ -39,16 +48,16 @@ module WhatsApp
 
     test 'tags the message with the matching catalog product' do
       monitor_group!
-      product = create_product(@account, name: 'Retatrutida', keywords: %w[retatrutida reta])
+      product = create_product(@account, name: 'Colageno', keywords: %w[colageno cola])
 
-      perform_job(key: base_key, message: { 'conversation' => 'Vocês tem Retatrutida?' })
+      perform_job(key: base_key, message: { 'conversation' => 'Vocês tem Colageno?' })
 
       assert_equal product, WhatsappGroupMessage.last.product
     end
 
     test 'leaves product blank when nothing in the catalog matches' do
       monitor_group!
-      create_product(@account, name: 'Retatrutida', keywords: %w[retatrutida reta])
+      create_product(@account, name: 'Colageno', keywords: %w[colageno cola])
 
       perform_job(key: base_key, message: { 'conversation' => 'Qual o horário de vocês?' })
 

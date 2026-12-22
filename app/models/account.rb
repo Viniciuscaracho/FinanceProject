@@ -170,6 +170,15 @@ class Account < ApplicationRecord
   has_many :whatsapp_groups,    dependent: :destroy
   has_many :whatsapp_group_messages, through: :whatsapp_groups
   has_many :whatsapp_conversations, dependent: :destroy
+  has_many :whatsapp_numbers,   dependent: :destroy
+
+  # Conta que atende o privado por número oficial da Meta.
+  def official_private_number?
+    whatsapp_numbers.official_private.exists?
+  end
+  has_many :quick_replies,      dependent: :destroy
+  has_one  :storefront,         dependent: :destroy
+  has_many :store_orders,       dependent: :destroy
   has_many :reviews,            dependent: :destroy
 
   # integrations

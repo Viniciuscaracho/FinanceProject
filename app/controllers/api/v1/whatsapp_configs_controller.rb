@@ -137,7 +137,8 @@ module Api
           :evolution_api_url,
           :evolution_api_key,
           :evolution_instance_name,
-          :sales_assistant_enabled
+          :sales_assistant_enabled,
+          :auto_quick_reply
         )
       end
 
@@ -152,6 +153,7 @@ module Api
           connected_phone:         config.connected_phone,
           instance_status:         config.instance_status,
           sales_assistant_enabled: config.sales_assistant_enabled,
+          auto_quick_reply:        config.auto_quick_reply,
           created_at:              config.created_at&.iso8601,
           updated_at:              config.updated_at&.iso8601
         }

@@ -39,23 +39,23 @@ module WhatsApp
     end
 
     test 'keeps the draft_reply suggested by the AI for each highlight' do
-      create_message(body: 'Tem Retatrutida?')
+      create_message(body: 'Tem Colageno?')
 
       ai_response = {
         summary_text: 'ok',
-        highlights: [{ sender: 'Maria', text: 'Perguntou sobre Retatrutida', needs_reply: true,
-                        draft_reply: 'Temos Retatrutida disponível! Me chama no privado 💉' }]
+        highlights: [{ sender: 'Maria', text: 'Perguntou sobre Colageno', needs_reply: true,
+                        draft_reply: 'Temos Colageno disponível! Me chama no privado 💉' }]
       }.to_json
       Coaching::AnthropicClient.any_instance.stubs(:chat).returns(ai_response)
 
       summary = WhatsApp::GroupSummaryService.new(@group).call
 
-      assert_equal 'Temos Retatrutida disponível! Me chama no privado 💉', summary.highlights.first['draft_reply']
+      assert_equal 'Temos Colageno disponível! Me chama no privado 💉', summary.highlights.first['draft_reply']
     end
 
     test 'sends the product catalog as context so the AI can draft using the real auto_reply_text' do
-      create_product(@account, name: 'Retatrutida', auto_reply_text: 'Retatrutida disponível, fala comigo!')
-      create_message(body: 'Tem Retatrutida?')
+      create_product(@account, name: 'Colageno', auto_reply_text: 'Colageno disponível, fala comigo!')
+      create_message(body: 'Tem Colageno?')
 
       captured_prompt = nil
       Coaching::AnthropicClient.any_instance.stubs(:chat).with do |args|
@@ -65,7 +65,7 @@ module WhatsApp
 
       WhatsApp::GroupSummaryService.new(@group).call
 
-      assert_includes captured_prompt, 'Retatrutida disponível, fala comigo!'
+      assert_includes captured_prompt, 'Colageno disponível, fala comigo!'
     end
 
     test 'falls back gracefully when the AI response is not valid JSON' do
@@ -90,19 +90,19 @@ module WhatsApp
     end
 
     test 'collects the distinct products tagged on the summarized messages' do
-      retatrutida = create_product(@account, name: 'Retatrutida')
-      tirzepatida = create_product(@account, name: 'Tirzepatida')
+      colageno = create_product(@account, name: 'Colageno')
+      serum = create_product(@account, name: 'Serum')
 
-      create_message(body: 'Tem Retatrutida?', product: retatrutida)
-      create_message(body: 'E Tirzepatida, tem?', product: tirzepatida)
-      create_message(body: 'De novo sobre Retatrutida', product: retatrutida)
+      create_message(body: 'Tem Colageno?', product: colageno)
+      create_message(body: 'E Serum, tem?', product: serum)
+      create_message(body: 'De novo sobre Colageno', product: colageno)
       create_message(body: 'Mensagem sem produto')
 
       Coaching::AnthropicClient.any_instance.stubs(:chat).returns({ summary_text: 'ok', highlights: [] }.to_json)
 
       summary = WhatsApp::GroupSummaryService.new(@group).call
 
-      assert_equal [retatrutida.id, tirzepatida.id].sort, summary.mentioned_product_ids.sort
+      assert_equal [colageno.id, serum.id].sort, summary.mentioned_product_ids.sort
     end
 
     test 'mentioned_product_ids is empty when no message matched a product' do

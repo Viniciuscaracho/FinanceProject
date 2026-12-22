@@ -11,7 +11,7 @@ module WhatsApp
       parser = MessageParser.new(message: message, account: account)
       parsed_data = parser.parse
       
-      Rails.logger.info "WhatsApp Message Parsed: #{parsed_data.inspect}"
+      Rails.logger.info "WhatsApp Message Parsed (account_id=#{account.id})"
       
       # Processar baseado no intent
       case parsed_data[:intent]

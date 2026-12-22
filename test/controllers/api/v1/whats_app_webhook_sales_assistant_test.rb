@@ -15,6 +15,8 @@ module Api
       SENDER_PHONE = '5511977776666@s.whatsapp.net'
 
       setup do
+        @previous_key = ENV['PLATFORM_WA_API_KEY']
+        ENV['PLATFORM_WA_API_KEY'] = 'test-evolution-key'
         _, @account = register_user
       end
 
@@ -23,7 +25,7 @@ module Api
 
         assert_enqueued_jobs 1, only: WhatsApp::ProcessPrivateMessageJob do
           post_evolution_message(key: { remoteJid: SENDER_PHONE, fromMe: false, id: 'MSG1' },
-                                  message: { conversation: 'Tem Retatrutida?' })
+                                  message: { conversation: 'Tem Colageno?' })
         end
 
         assert_response :success
@@ -58,7 +60,18 @@ module Api
                                   message: { conversation: 'Chegou vestido novo!' })
         end
 
-        assert_no_enqueued_jobs only: Coaching::ProcessWhatsappMessageJob
+        assert_no_enqueued_jobs only: ::Coaching::ProcessWhatsappMessageJob
+        assert_response :success
+      end
+
+      test 'private message on Evolution is ignored when the account has an official number' do
+        @account.create_whatsapp_config!(sales_assistant_enabled: true, evolution_instance_name: "orbi_#{@account.id}")
+        WhatsappNumber.create!(account: @account, purpose: 'private', provider: 'cloud', external_id: '111')
+
+        assert_no_enqueued_jobs do
+          post_evolution_message(key: { remoteJid: SENDER_PHONE, fromMe: false, id: 'MSG9' },
+                                  message: { conversation: 'oi' })
+        end
         assert_response :success
       end
 
@@ -70,9 +83,11 @@ module Api
                                   message: { audioMessage: { url: 'fake' } })
         end
 
-        assert_no_enqueued_jobs only: Coaching::ProcessWhatsappAudioJob
+        assert_no_enqueued_jobs only: ::Coaching::ProcessWhatsappAudioJob
         assert_response :success
       end
+
+      teardown { ENV['PLATFORM_WA_API_KEY'] = @previous_key }
 
       private
 
@@ -81,7 +96,7 @@ module Api
           event:    'MESSAGES_UPSERT',
           instance: "orbi_#{@account.id}",
           data:     { key: key, message: message, pushName: pushName }.compact
-        }.to_json, headers: { 'CONTENT_TYPE' => 'application/json' }
+        }.to_json, headers: { 'CONTENT_TYPE' => 'application/json', 'apikey' => 'test-evolution-key' }
       end
     end
   end

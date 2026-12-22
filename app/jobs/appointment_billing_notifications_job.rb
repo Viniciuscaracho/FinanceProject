@@ -25,7 +25,7 @@ class AppointmentBillingNotificationsJob < ApplicationJob
     scope = Appointment
       .confirmed
       .where(billing_notification_sent: false, payment_status: Appointment::PAYMENT_STATUS[:pending])
-      .where('updated_at >= ?', 2.hours.ago)
+      .where('appointments.updated_at >= ?', 2.hours.ago)
       .joins(:appointment_link)
       .where("appointment_links.settings->'automations'->>'billing_notification' = 'true'")
 

@@ -382,7 +382,7 @@ export function WhatsappGroups() {
                               <strong style={{ color: T.text }}>{h.sender}:</strong> {h.text}
                               {h.needs_reply && <Badge variant="destructive" className="ml-2">precisa responder</Badge>}
                             </div>
-                            {h.needs_reply && !isDemo && (
+                            {h.needs_reply && !isDemo && !selectedGroup.shared && (
                               <div className="mt-1.5 space-y-1">
                                 <Textarea
                                   value={drafts[i] ?? ''}
@@ -398,6 +398,15 @@ export function WhatsappGroups() {
                                 >
                                   {sendingIdx === i ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />}
                                   Aprovar e enviar pro grupo
+                                </Button>
+                              </div>
+                            )}
+                            {h.needs_reply && selectedGroup.shared && drafts[i] && (
+                              <div className="mt-1.5 space-y-1">
+                                <Textarea value={drafts[i]} onChange={(e) => setDraft(i, e.target.value)} rows={2} className="text-xs bg-white" />
+                                <Button size="sm" variant="outline" onClick={() => copyText(drafts[i], `draft-${i}`)}>
+                                  {copiedId === `draft-${i}` ? <Check size={12} /> : <Copy size={12} />}
+                                  Copiar resposta
                                 </Button>
                               </div>
                             )}

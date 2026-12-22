@@ -35,8 +35,8 @@ module WhatsApp
     end
 
     test 'sends the product catalog as context so the AI can draft using the real auto_reply_text' do
-      create_product(@account, name: 'Retatrutida', auto_reply_text: 'Retatrutida disponível, fala comigo!')
-      create_message(body: 'Tem Retatrutida?')
+      create_product(@account, name: 'Colageno', auto_reply_text: 'Colageno disponível, fala comigo!')
+      create_message(body: 'Tem Colageno?')
 
       captured_prompt = nil
       captured_system = nil
@@ -48,8 +48,27 @@ module WhatsApp
 
       WhatsApp::ConversationDraftService.new(@conversation).call
 
-      assert_includes captured_prompt, 'Retatrutida disponível, fala comigo!'
-      assert_includes captured_system, 'Nunca forneça diagnóstico, indicação, dose, modo de uso'
+      assert_includes captured_prompt, 'Colageno disponível, fala comigo!'
+      assert_includes captured_system, 'Sem sermão'
+    end
+
+    test 'replaces sent quick replies with their title, including echoes, pastes and edited ones' do
+      QuickReply.create!(account: @account, title: 'Frete', body: "Frete fixo de R$ 15\npara toda a cidade")
+      create_message(body: 'quanto é o frete?')
+      create_message(body: "Frete fixo de R$ 15\npara toda a cidade", from_me: true)
+      create_message(body: 'Oi! Frete fixo de R$ 15 para toda a cidade, ok?', from_me: true)
+      create_message(body: 'texto que depois foi editado', from_me: true, raw: { 'quick_reply_title' => 'Prazo' })
+      sent = nil
+      Coaching::AnthropicClient.any_instance.stubs(:chat).with { |args| sent = args[:messages].first[:content] }
+                               .returns({ draft_text: 'ok' }.to_json)
+
+      WhatsApp::ConversationDraftService.new(@conversation).call
+
+      assert_not_includes sent, 'Frete fixo'
+      assert_not_includes sent, 'foi editado'
+      assert_equal 2, sent.scan('[resposta pronta enviada: Frete]').size
+      assert_includes sent, '[resposta pronta enviada: Prazo]'
+      assert_includes sent, 'quanto é o frete?'
     end
 
     test 'falls back gracefully when the AI response is not valid JSON' do
@@ -73,19 +92,19 @@ module WhatsApp
     end
 
     test 'collects the distinct products tagged on the drafted messages' do
-      retatrutida = create_product(@account, name: 'Retatrutida')
-      tirzepatida = create_product(@account, name: 'Tirzepatida')
+      colageno = create_product(@account, name: 'Colageno')
+      serum = create_product(@account, name: 'Serum')
 
-      create_message(body: 'Tem Retatrutida?', product: retatrutida)
-      create_message(body: 'E Tirzepatida, tem?', product: tirzepatida)
-      create_message(body: 'De novo sobre Retatrutida', product: retatrutida)
+      create_message(body: 'Tem Colageno?', product: colageno)
+      create_message(body: 'E Serum, tem?', product: serum)
+      create_message(body: 'De novo sobre Colageno', product: colageno)
       create_message(body: 'Mensagem sem produto')
 
       Coaching::AnthropicClient.any_instance.stubs(:chat).returns({ draft_text: 'ok' }.to_json)
 
       draft = WhatsApp::ConversationDraftService.new(@conversation).call
 
-      assert_equal [retatrutida.id, tirzepatida.id].sort, draft.mentioned_product_ids.sort
+      assert_equal [colageno.id, serum.id].sort, draft.mentioned_product_ids.sort
     end
 
     test 'mentioned_product_ids is empty when no message matched a product' do

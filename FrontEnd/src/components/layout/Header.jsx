@@ -127,7 +127,7 @@ export function Header({ onMobileMenuClick, isMobile = false }) {
             </Button>
           )}
 
-          {!COACHING_ONLY && (!loadingAccounts && bankAccounts.length > 0 ? (
+          {!COACHING_ONLY && !SELLER_MODE && (!loadingAccounts && bankAccounts.length > 0 ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <div><CaixaWidget hasAccounts /></div>

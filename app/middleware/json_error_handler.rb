@@ -20,13 +20,10 @@ class JsonErrorHandler
         Rails.logger.error e.backtrace.join("\n")
         
         # Retornar JSON de erro
-        error_response = {
-          success: false,
-          error: "Erro interno do servidor: #{e.message}",
-          message: e.message
-        }
-        
-        if Rails.env.development?
+        error_response = { success: false, error: "Erro interno do servidor" }
+
+        if ENV['API_ERROR_DETAILS'] == 'true'
+          error_response[:message] = e.message
           error_response[:details] = e.backtrace.first(10)
         end
         

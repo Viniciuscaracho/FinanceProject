@@ -6,10 +6,13 @@
 #
 #  id                       :bigint           not null, primary key
 #  body                     :text
+#  detected_amount_cents    :integer
 #  from_me                  :boolean          default(FALSE), not null
+#  is_potential_receipt     :boolean          default(FALSE), not null
 #  message_type             :string           default("text"), not null
 #  raw                      :jsonb            not null
 #  received_at              :datetime         not null
+#  sale_confirmed_at        :datetime
 #  wamid                    :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null

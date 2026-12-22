@@ -58,18 +58,18 @@ class Api::V1::WhatsappGroupsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'summarize includes the mentioned catalog products with their current image and text' do
-    product = create_product(@account, name: 'Retatrutida', auto_reply_text: 'Temos Retatrutida disponível!')
+    product = create_product(@account, name: 'Colageno', auto_reply_text: 'Temos Colageno disponível!')
     WhatsappGroupMessage.create!(account: @account, whatsapp_group: @group, sender_jid: 'a@s.whatsapp.net',
-                                  message_type: 'text', body: 'Tem Retatrutida?', product: product, received_at: Time.current)
-    Coaching::AnthropicClient.any_instance.stubs(:chat).returns({ summary_text: 'Perguntaram sobre Retatrutida', highlights: [] }.to_json)
+                                  message_type: 'text', body: 'Tem Colageno?', product: product, received_at: Time.current)
+    Coaching::AnthropicClient.any_instance.stubs(:chat).returns({ summary_text: 'Perguntaram sobre Colageno', highlights: [] }.to_json)
 
     post summarize_api_v1_whatsapp_group_url(@group, format: :json), headers: @headers
 
     assert_response :success
     mentioned = response.parsed_body['mentioned_products']
     assert_equal 1, mentioned.size
-    assert_equal 'Retatrutida', mentioned.first['name']
-    assert_equal 'Temos Retatrutida disponível!', mentioned.first['auto_reply_text']
+    assert_equal 'Colageno', mentioned.first['name']
+    assert_equal 'Temos Colageno disponível!', mentioned.first['auto_reply_text']
   end
 
   test 'does not allow summarizing or updating a group from another account' do
@@ -85,13 +85,13 @@ class Api::V1::WhatsappGroupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_difference('WhatsappGroupMessage.count', 1) do
       post send_reply_api_v1_whatsapp_group_url(@group, format: :json),
-           params: { body: 'Temos Retatrutida disponível!' }, headers: @headers
+           params: { body: 'Temos Colageno disponível!' }, headers: @headers
     end
 
     assert_response :success
     msg = WhatsappGroupMessage.last
     assert msg.from_me
-    assert_equal 'Temos Retatrutida disponível!', msg.body
+    assert_equal 'Temos Colageno disponível!', msg.body
   end
 
   test 'send_reply rejects a blank body without calling the Evolution API' do
@@ -120,6 +120,28 @@ class Api::V1::WhatsappGroupsControllerTest < ActionDispatch::IntegrationTest
     travel_to Time.zone.local(2026, 1, 1, 23, 0, 0) do
       post send_reply_api_v1_whatsapp_group_url(@group, format: :json), params: { body: 'oi' }, headers: @headers
     end
+
+    assert_response :unprocessable_entity
+  end
+
+  test 'sync_names fills only unnamed groups' do
+    unnamed = WhatsappGroup.create!(account: @account, group_jid: '999@g.us')
+    WhatsApp::EvolutionApiClient.expects(:fetch_group_name)
+                                .once.with { |args| args[:group_jid] == '999@g.us' }.returns('Nome Novo')
+
+    post sync_names_api_v1_whatsapp_groups_url(format: :json), headers: @headers
+
+    assert_response :success
+    assert_equal 'Nome Novo', unnamed.reload.name
+    assert_equal 'Promoção Verão', @group.reload.name
+  end
+
+  test 'sync_names reports an error when no name can be fetched' do
+    WhatsappGroup.create!(account: @account, group_jid: '999@g.us')
+
+    WhatsApp::EvolutionApiClient.stubs(:fetch_group_name).returns(nil)
+
+    post sync_names_api_v1_whatsapp_groups_url(format: :json), headers: @headers
 
     assert_response :unprocessable_entity
   end

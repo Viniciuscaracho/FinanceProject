@@ -8,7 +8,7 @@ class Api::V1::WhatsappGroupMessagesControllerTest < ActionDispatch::Integration
     @headers  = { 'Authorization' => "Bearer #{generate_auth_token(@user)}" }
     @group    = WhatsappGroup.create!(account: @account, group_jid: '1203630@g.us', name: 'Promoção Verão')
     @contact  = create_contact(@account, name: 'Maria Cliente', cell_phone: '5511999990000')
-    @product  = create_product(@account, name: 'Retatrutida', stock_quantity: 10, selling_price_cents: 89000)
+    @product  = create_product(@account, name: 'Colageno', stock_quantity: 10, selling_price_cents: 89000)
     @message  = WhatsappGroupMessage.create!(
       account: @account, whatsapp_group: @group, contact: @contact, sender_jid: 'a@s.whatsapp.net',
       message_type: 'image', is_potential_receipt: true, detected_amount_cents: 89000, received_at: Time.current

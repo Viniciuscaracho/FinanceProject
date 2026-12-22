@@ -25,18 +25,37 @@ module WhatsApp
       account = Account.find_by(id: account_id)
       return unless account
 
+      # "account" é quem recebeu o webhook. Se o grupo foi liberado pra uma
+      # cliente, daqui em diante tudo (catálogo, contatos, créditos) é dela.
+      source = account
+      shared = ActsAsTenant.without_tenant do
+        WhatsappGroup.visible.find_by(shared_by_account_id: source.id, group_jid: group_jid)
+      end
+      account    = shared.account if shared
+      account_id = account.id
+
       wamid = message_key['id'].presence
       return if wamid && WhatsappGroupMessage.exists?(account_id: account_id, wamid: wamid)
 
-      group = find_or_create_group(account, group_jid)
+      group = shared || find_or_create_group(account, group_jid)
+      ::WhatsApp::FetchGroupNameJob.perform_later(group.id) if group.previously_new_record?
       return unless group.monitored?
 
       participant  = message_key['participant'].presence || group_jid
       from_me      = ActiveModel::Type::Boolean.new.cast(message_key['fromMe'])
       sender_phone = participant.split('@').first
+      @media_account = source
+
+      # Em grupo liberado, o "fromMe" é o número do admin: pra cliente não é
+      # "Você" nem um contato dela.
+      admin_message = group.shared? && from_me
+      if admin_message
+        from_me   = false
+        push_name = 'Orbi'
+      end
 
       type, body = classify_message(account, message_key, message_body)
-      contact    = from_me ? nil : resolve_or_create_contact(account, sender_phone, push_name)
+      contact    = from_me || admin_message ? nil : resolve_or_create_contact(account, sender_phone, push_name)
       product    = ::WhatsApp::ProductMatcher.call(account, body)
       receipt    = type == 'image' ? detect_receipt(account, message_key, message_body) : nil
 
@@ -107,7 +126,7 @@ module WhatsApp
       end
 
       media = WhatsApp::EvolutionApiClient.download_media(
-        account:      account,
+        account:      @media_account,
         message_key:  message_key,
         message_body: message_body
       )
@@ -135,7 +154,7 @@ module WhatsApp
       end
 
       media = WhatsApp::EvolutionApiClient.download_media(
-        account:      account,
+        account:      @media_account,
         message_key:  message_key,
         message_body: message_body
       )

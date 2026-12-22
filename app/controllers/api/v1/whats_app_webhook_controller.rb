@@ -67,9 +67,12 @@ module Api
         event    = params[:event].to_s
         instance = params[:instance].to_s
 
-        # Número de inbox da plataforma: conta resolvida por mensagem a partir do telefone do remetente
+        # Número de inbox da plataforma: mensagens privadas resolvem conta pelo telefone do remetente;
+        # mensagens de grupo são atribuídas à conta dona da instância intermediária.
         if instance == 'orbi_platform'
-          handle_incoming_message(nil, params[:data] || {}) if messages_upsert_event?(event)
+          platform_account = Account.joins(:whatsapp_config)
+                                    .find_by(whatsapp_configs: { evolution_instance_name: 'orbi_platform' })
+          handle_incoming_message(platform_account, params[:data] || {}) if messages_upsert_event?(event)
           return
         end
 
@@ -130,6 +133,10 @@ module Api
             next
           end
 
+          # Conta com número oficial (Cloud API): o privado é só dele. O número
+          # da Evolution fica para grupos, e o privado dele não é lido.
+          next if resolved_account.official_private_number?
+
           # Conta com o atendente de IA no privado ligado (WhatsappConfig#
           # sales_assistant_enabled): toda mensagem privada (texto ou áudio,
           # de qualquer remetente) vira histórico de conversa pro copiloto de
@@ -145,6 +152,8 @@ module Api
           #   - from_me: true  → treinador gravou no próprio número conectado (fluxo legado)
           #   - from_me: false → treinador enviou para o número de inbox dedicado Orbi
           if msg.dig(:message, :audioMessage).present?
+            next unless coaching_notes_enabled?
+
             msg_hash  = msg.respond_to?(:to_unsafe_h) ? msg.to_unsafe_h : msg.to_h
             ::Coaching::ProcessWhatsappAudioJob.perform_later(
               account_id:   resolved_account.id,
@@ -160,6 +169,8 @@ module Api
 
           # Texto do próprio treinador = nota sobre atleta (formato "Nome: texto")
           if from_me
+            next unless coaching_notes_enabled?
+
             ::Coaching::ProcessWhatsappMessageJob.perform_later(
               account_id:      resolved_account.id,
               message:         body,
@@ -266,18 +277,26 @@ module Api
           Array(entry[:changes]).each do |change|
             value = change[:value] || {}
             next if Array(value[:messages]).blank? # statuses/outras notificações
-            Array(value[:messages]).each { |msg| process_cloud_message(msg) }
+            push_name = Array(value[:contacts]).first&.dig(:profile, :name)
+            Array(value[:messages]).each { |msg| process_cloud_message(msg, value.dig(:metadata, :phone_number_id), push_name) }
           end
         end
       rescue StandardError => e
         Rails.logger.error "❌ WhatsApp Cloud webhook error: #{e.message}"
       end
 
-      def process_cloud_message(msg)
+      def process_cloud_message(msg, phone_number_id, push_name)
         wamid = msg[:id].to_s
         return unless first_delivery?(wamid) # dedupe reentregas/duplicatas da Meta
 
         from    = msg[:from].to_s # E.164 só dígitos, ex.: "5511999999999"
+        # Número vinculado a uma conta de vendas: todo remetente é cliente.
+        number = cloud_sales_number(phone_number_id)
+        return enqueue_cloud_sales_message(number, msg, from, push_name) if number
+
+        # Notas de treinador são legado, desligadas por padrão.
+        return unless coaching_notes_enabled?
+
         account = account_from_sender_phone(from)
         unless account
           log_unregistered_number(from, msg[:type], source: 'cloud')
@@ -303,6 +322,43 @@ module Api
         else
           Rails.logger.info("ℹ️ WhatsApp Cloud: tipo '#{msg[:type]}' ignorado")
         end
+      end
+
+      # Número que recebeu a mensagem (rake whatsapp:set_number), se a conta dele
+      # está com o atendente ligado.
+      def cloud_sales_number(phone_number_id)
+        return if phone_number_id.blank?
+
+        number = WhatsappNumber.official_private.find_by(external_id: phone_number_id.to_s)
+        number if number && sales_assistant_active?(number.account)
+      end
+
+      def coaching_notes_enabled?
+        ENV['WHATSAPP_COACHING_NOTES'] == 'true'
+      end
+
+      # Traduz o formato da Cloud API para o que o ProcessPrivateMessageJob já lê.
+      def enqueue_cloud_sales_message(number, msg, from, push_name)
+        body =
+          case msg[:type]
+          when 'text'        then { 'conversation' => msg.dig(:text, :body).to_s }
+          when 'interactive' then { 'conversation' => (msg.dig(:interactive, :button_reply, :title) || msg.dig(:interactive, :list_reply, :title)).to_s }
+          when 'button'      then { 'conversation' => msg.dig(:button, :text).to_s }
+          when 'audio', 'voice' then { 'audioMessage' => { 'cloudMediaId' => msg.dig(:audio, :id).to_s } }
+          when 'image'       then { 'imageMessage' => { 'caption' => msg.dig(:image, :caption).to_s, 'cloudMediaId' => msg.dig(:image, :id).to_s } }
+          when 'video'       then { 'videoMessage' => { 'caption' => msg.dig(:video, :caption).to_s } }
+          when 'document'    then { 'documentMessage' => { 'fileName' => msg.dig(:document, :filename).to_s } }
+          else return
+          end
+
+        ::WhatsApp::ProcessPrivateMessageJob.perform_later(
+          account_id:   number.account_id,
+          whatsapp_number_id: number.id,
+          message_key:  { 'id' => msg[:id].to_s, 'fromMe' => false, 'channel' => 'cloud' },
+          message_body: body,
+          from:         from,
+          push_name:    push_name
+        )
       end
 
       # Plataforma unidirecional: toda mensagem recebida no número da Orbi é uma
@@ -339,14 +395,8 @@ module Api
       end
 
       def valid_webhook?
-        # Evolution API: aceita se vier da nossa URL de Evolution ou com apikey conhecida
-        if evolution_api_request?
-          received_key = request.headers['apikey'].to_s
-          platform_key = ENV['PLATFORM_WA_API_KEY'].to_s
-          # Aceita se apikey bater com a da plataforma, ou se vier sem apikey (instâncias custom)
-          return true if received_key.blank? || platform_key.blank?
-          return ActiveSupport::SecurityUtils.secure_compare(received_key, platform_key)
-        end
+        # Evolution API: exige apikey (ver valid_evolution_key?)
+        return valid_evolution_key? if evolution_api_request?
 
         # Meta/WhatsApp Cloud API: X-Hub-Signature-256: sha256=<hmac>
         if (hub_sig = request.headers['X-Hub-Signature-256']).present?
@@ -370,6 +420,22 @@ module Api
         false
       rescue StandardError
         false
+      end
+
+      # Aceita a chave da plataforma, ou a chave própria da conta à qual a
+      # instância do payload pertence (nunca a de outra conta).
+      def valid_evolution_key?
+        received = request.headers['apikey'].to_s
+        return false if received.blank?
+        return true if key_matches?(received, ENV['PLATFORM_WA_API_KEY'])
+        return false if params[:instance].to_s == 'orbi_platform'
+
+        account = account_from_instance(params[:instance].to_s)
+        key_matches?(received, account&.whatsapp_config&.evolution_api_key)
+      end
+
+      def key_matches?(received, expected)
+        expected.present? && ActiveSupport::SecurityUtils.secure_compare(received, expected.to_s)
       end
 
       def extract_message_data

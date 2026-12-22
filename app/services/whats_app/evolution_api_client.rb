@@ -65,6 +65,27 @@ module WhatsApp
         )
       end
 
+      # Imagem com legenda, pela instância da própria conta.
+      def send_image(account:, phone:, bytes:, mime_type:, caption: nil)
+        params = effective_params(account)
+        return error_response('Evolution API não configurada') unless params
+
+        response = HTTParty.post(
+          "#{params[:base_url]}/message/sendMedia/#{params[:instance]}",
+          headers: { 'Content-Type' => 'application/json', 'apikey' => params[:api_key] },
+          body: {
+            number: normalize_phone(phone), mediatype: 'image', mimetype: mime_type,
+            caption: caption.to_s, fileName: "imagem.#{mime_type.split('/').last}",
+            media: Base64.strict_encode64(bytes)
+          }.to_json,
+          timeout: 30
+        )
+        response.success? ? success_response(response.parsed_response) : error_response("Erro ao enviar a imagem (#{response.code})")
+      rescue StandardError => e
+        Rails.logger.error "[EvolutionApiClient] send_image #{e.class}: #{e.message}"
+        error_response('Erro ao enviar a imagem')
+      end
+
       # Verdadeiro se o bot central da plataforma estiver configurado via ENV.
       def platform_configured?
         ENV['PLATFORM_WA_API_URL'].present? &&
@@ -291,7 +312,7 @@ module WhatsApp
       # o evento de mensagem (MESSAGES_UPSERT) não traz o "subject" do grupo.
       #
       # @return [Hash] { success: true, response: [{ jid:, name:, participants: }] }
-      def fetch_groups(account:)
+      def fetch_groups(account:, timeout: 20)
         params = effective_params(account)
         return error_response('Evolution API não configurada') unless params
 
@@ -299,7 +320,7 @@ module WhatsApp
           "#{params[:base_url]}/group/fetchAllGroups/#{params[:instance]}",
           headers: { 'apikey' => params[:api_key] },
           query:   { getParticipants: false },
-          timeout: 20
+          timeout: timeout
         )
 
         return error_response("Erro ao buscar grupos: #{response.body}") unless response.success?
@@ -311,6 +332,28 @@ module WhatsApp
       rescue StandardError => e
         Rails.logger.error "❌ fetch_groups error: #{e.message}"
         error_response("Erro ao buscar grupos: #{e.message}")
+      end
+
+      # Nome ("subject") de um único grupo. Bem mais rápido que fetch_groups,
+      # que estoura o timeout em números com muitos grupos.
+      #
+      # @return [String, nil] nil se não der pra obter agora
+      def fetch_group_name(account:, group_jid:)
+        params = effective_params(account)
+        return nil unless params
+
+        response = HTTParty.get(
+          "#{params[:base_url]}/group/findGroupInfos/#{params[:instance]}",
+          headers: { 'apikey' => params[:api_key] },
+          query:   { groupJid: group_jid },
+          timeout: 10
+        )
+        return nil unless response.success?
+
+        response.parsed_response['subject'].presence
+      rescue StandardError => e
+        Rails.logger.warn "[WhatsApp::EvolutionApiClient.fetch_group_name] #{e.message}"
+        nil
       end
 
       private
@@ -393,13 +436,14 @@ module WhatsApp
       end
 
       # Payload de criação de instância com webhook configurado.
-      def instance_create_body(instance:, account_id:)
+      def instance_create_body(instance:, account_id:, api_key:)
         {
           instanceName: instance,
           integration:  'WHATSAPP-BAILEYS',
           webhook: {
             enabled:      true,
             url:          webhook_url_for(account_id),
+            headers:      { apikey: api_key },
             byEvents:     true,
             base64:       false,
             events:       %w[CONNECTION_UPDATE MESSAGES_UPSERT QRCODE_UPDATED]
@@ -418,7 +462,7 @@ module WhatsApp
         HTTParty.post(
           "#{base_url}/instance/create",
           headers: { 'Content-Type' => 'application/json', 'apikey' => api_key },
-          body: instance_create_body(instance: instance, account_id: account_id),
+          body: instance_create_body(instance: instance, account_id: account_id, api_key: api_key),
           timeout: 15
         )
       rescue StandardError => e
@@ -442,7 +486,7 @@ module WhatsApp
         HTTParty.post(
           "#{base_url}/instance/create",
           headers: { 'Content-Type' => 'application/json', 'apikey' => api_key },
-          body: instance_create_body(instance: instance, account_id: account_id),
+          body: instance_create_body(instance: instance, account_id: account_id, api_key: api_key),
           timeout: 15
         )
       rescue StandardError => e

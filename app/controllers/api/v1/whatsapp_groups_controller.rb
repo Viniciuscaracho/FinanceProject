@@ -7,11 +7,13 @@ module Api
     # lidas, gerar o resumo por IA e enviar a resposta aprovada pela
     # vendedora de volta pro grupo (copiloto — ela sempre revisa antes).
     class WhatsappGroupsController < ApplicationController
+      SYNC_NAMES_BATCH = 5
+
       before_action :set_whatsapp_group, only: %i[update messages summarize summaries send_reply]
 
       # GET /api/v1/whatsapp_groups
       def index
-        groups = Current.account.whatsapp_groups.order(last_message_at: :desc)
+        groups = Current.account.whatsapp_groups.visible.order(last_message_at: :desc)
         render json: groups.map { |g| group_json(g) }
       end
 
@@ -26,15 +28,16 @@ module Api
       end
 
       # POST /api/v1/whatsapp_groups/sync_names
-      # Busca na Evolution API os nomes (subject) dos grupos já vistos, pra
-      # não deixar a lista só com jids ilegíveis.
+      # Preenche o nome dos grupos que ainda aparecem só com o jid. Em lotes,
+      # pra requisição não estourar o tempo; grupos novos já ganham nome
+      # sozinhos (FetchGroupNameJob).
       def sync_names
-        result = WhatsApp::EvolutionApiClient.fetch_groups(account: Current.account)
-        return render json: { error: result[:error] }, status: :unprocessable_entity unless result[:success]
+        unnamed = Current.account.whatsapp_groups.visible.where(name: [nil, ''])
+                         .order(last_message_at: :desc).limit(SYNC_NAMES_BATCH).to_a
+        named = unnamed.count { |group| WhatsApp::FetchGroupNameJob.perform_now(group.id) }
 
-        names_by_jid = result[:response].each_with_object({}) { |g, h| h[g[:jid]] = g[:name] }
-        Current.account.whatsapp_groups.where(group_jid: names_by_jid.keys).find_each do |group|
-          group.update_columns(name: names_by_jid[group.group_jid]) if names_by_jid[group.group_jid].present?
+        if unnamed.any? && named.zero?
+          return render json: { error: 'Não foi possível buscar os nomes dos grupos' }, status: :unprocessable_entity
         end
 
         render json: { success: true }
@@ -67,6 +70,10 @@ module Api
       # Manda de volta PRO GRUPO (risco aceito) e grava o envio como uma
       # mensagem from_me, pra aparecer no histórico e em resumos futuros.
       def send_reply
+        if @whatsapp_group.shared?
+          return render json: { error: 'Responda pelo seu próprio WhatsApp' }, status: :forbidden
+        end
+
         body = params[:body].to_s.strip
         return render json: { error: 'Mensagem vazia' }, status: :unprocessable_entity if body.blank?
         unless within_allowed_hours?
@@ -85,7 +92,7 @@ module Api
       private
 
       def set_whatsapp_group
-        @whatsapp_group = Current.account.whatsapp_groups.find(params[:id])
+        @whatsapp_group = Current.account.whatsapp_groups.visible.find(params[:id])
       end
 
       # Respeita o mesmo horário configurado pra automações de WhatsApp da
@@ -127,6 +134,7 @@ module Api
           group_jid:          group.group_jid,
           name:               group.display_name,
           monitored:          group.monitored,
+          shared:             group.shared?,
           last_message_at:    group.last_message_at&.iso8601,
           last_summarized_at: group.last_summarized_at&.iso8601,
           unread_count:       group.unread_messages_count

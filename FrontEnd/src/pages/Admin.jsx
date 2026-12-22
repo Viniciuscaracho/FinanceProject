@@ -43,9 +43,11 @@ import {
   ChevronRight
 } from 'lucide-react'
 import { apiService } from '../lib/api'
+import { AdminWhatsappGroupsTab } from '../components/admin/AdminWhatsappGroupsTab'
+import { AdminWhatsappNumbersTab } from '../components/admin/AdminWhatsappNumbersTab'
 import { toast } from 'sonner'
 
-const TABS = ['overview', 'tokens', 'accounts', 'subscriptions', 'users', 'webhooks', 'announcements', 'referrals', 'meta_ads']
+const TABS = ['overview', 'tokens', 'accounts', 'subscriptions', 'users', 'webhooks', 'announcements', 'referrals', 'meta_ads', 'whatsapp_numbers', 'whatsapp_groups']
 
 const TAB_LABELS = {
   overview: 'Visão Geral',
@@ -56,7 +58,9 @@ const TAB_LABELS = {
   webhooks: 'Webhooks',
   announcements: 'Comunicados',
   referrals: 'Indicações',
-  meta_ads: 'Anúncios Meta'
+  meta_ads: 'Anúncios Meta',
+  whatsapp_numbers: 'Números WhatsApp',
+  whatsapp_groups: 'Grupos WhatsApp'
 }
 
 const STATUS_COLORS = {
@@ -1923,6 +1927,8 @@ export function Admin() {
       {activeTab === 'announcements' && <AnnouncementsTab />}
       {activeTab === 'referrals' && <ReferralCodesTab />}
       {activeTab === 'meta_ads' && <MetaAdsTab />}
+      {activeTab === 'whatsapp_numbers' && <AdminWhatsappNumbersTab />}
+      {activeTab === 'whatsapp_groups' && <AdminWhatsappGroupsTab />}
     </div>
   )
 }

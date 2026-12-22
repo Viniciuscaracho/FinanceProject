@@ -953,6 +953,76 @@ class ApiService {
     });
   }
 
+  // Respostas prontas
+  async getQuickReplies() {
+    return this.request('/quick_replies')
+  }
+
+  // FormData por causa da imagem; headers sem Content-Type pro navegador definir o boundary
+  async saveQuickReply(id, data) {
+    const token = localStorage.getItem('auth_token')
+    return this.request(id ? `/quick_replies/${id}` : '/quick_replies', {
+      method: id ? 'PATCH' : 'POST', body: data,
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+  }
+
+  async deleteQuickReply(id) {
+    return this.request(`/quick_replies/${id}`, { method: 'DELETE' })
+  }
+
+  async getConversationQuickReplies(conversationId) {
+    return this.request(`/whatsapp_conversations/${conversationId}/quick_replies`)
+  }
+
+  async sendConversationQuickReply(conversationId, quickReplyId) {
+    return this.request(`/whatsapp_conversations/${conversationId}/send_quick_reply`, {
+      method: 'POST', body: JSON.stringify({ quick_reply_id: quickReplyId }),
+    })
+  }
+
+  // Loja por link — lado da cliente (público)
+  async getPublicStore(slug) {
+    return this.request(`/public/stores/${encodeURIComponent(slug)}`)
+  }
+
+  async createPublicOrder(slug, data) {
+    return this.request(`/public/stores/${encodeURIComponent(slug)}/orders`, { method: 'POST', body: JSON.stringify(data) })
+  }
+
+  async getPublicOrder(slug, token) {
+    return this.request(`/public/stores/${encodeURIComponent(slug)}/orders/${encodeURIComponent(token)}`)
+  }
+
+  async sendPublicReceipt(slug, token, file) {
+    const body = new FormData()
+    body.append('receipt', file)
+    // headers vazio: o navegador define o boundary do multipart
+    return this.request(`/public/stores/${encodeURIComponent(slug)}/orders/${encodeURIComponent(token)}/receipt`,
+      { method: 'POST', body, headers: {} })
+  }
+
+  // Loja por link — lado da vendedora
+  async getStorefront() {
+    return this.request('/storefront')
+  }
+
+  async updateStorefront(data) {
+    return this.request('/storefront', { method: 'PUT', body: JSON.stringify({ storefront: data }) })
+  }
+
+  async getStoreOrders() {
+    return this.request('/store_orders')
+  }
+
+  async confirmStoreOrder(id) {
+    return this.request(`/store_orders/${id}/confirm`, { method: 'POST' })
+  }
+
+  async cancelStoreOrder(id) {
+    return this.request(`/store_orders/${id}/cancel`, { method: 'POST' })
+  }
+
   // Products (catálogo de produtos/tópicos — imagem + texto automático)
   async getProducts() {
     return this.request('/products')
@@ -1386,6 +1456,33 @@ class ApiService {
   // Observabilidade de consumo de tokens da IA (coaching)
   async getAdminTokenUsage(days = 30) {
     return await this.request(`/admin/token_usage?days=${days}`);
+  }
+
+  async getAdminWhatsappNumbers() {
+    return await this.request('/admin/whatsapp_numbers');
+  }
+
+  async createAdminWhatsappNumber(data) {
+    return await this.request('/admin/whatsapp_numbers', { method: 'POST', body: JSON.stringify(data) });
+  }
+
+  async updateAdminWhatsappNumber(id, data) {
+    return await this.request(`/admin/whatsapp_numbers/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
+  }
+
+  async deleteAdminWhatsappNumber(id) {
+    return await this.request(`/admin/whatsapp_numbers/${id}`, { method: 'DELETE' });
+  }
+
+  async getAdminWhatsappGroups() {
+    return await this.request('/admin/whatsapp_groups');
+  }
+
+  async assignAdminWhatsappGroup(groupJid, accountId, name) {
+    return await this.request('/admin/whatsapp_groups/assign', {
+      method: 'PUT',
+      body: JSON.stringify({ group_jid: groupJid, account_id: accountId, name }),
+    });
   }
 
   async getAdminAccounts(params = {}) {
@@ -1944,6 +2041,20 @@ class ApiService {
 
   async getWhatsappConversationDrafts(id) {
     return this.request(`/whatsapp_conversations/${id}/drafts`)
+  }
+
+  async sendWhatsappProductImage(id, productId) {
+    return this.request(`/whatsapp_conversations/${id}/send_product_image`, {
+      method: 'POST',
+      body: JSON.stringify({ product_id: productId }),
+    })
+  }
+
+  async confirmWhatsappConversationSale(id, messageId, productId, quantity) {
+    return this.request(`/whatsapp_conversations/${id}/messages/${messageId}/confirm_sale`, {
+      method: 'POST',
+      body: JSON.stringify({ product_id: productId, quantity }),
+    })
   }
 
   async sendWhatsappConversationReply(id, body) {

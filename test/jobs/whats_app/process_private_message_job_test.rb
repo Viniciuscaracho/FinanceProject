@@ -44,9 +44,9 @@ module WhatsApp
 
     test 'tags the message with the matching catalog product' do
       enable_sales_assistant!
-      product = create_product(@account, name: 'Retatrutida', keywords: %w[retatrutida reta])
+      product = create_product(@account, name: 'Colageno', keywords: %w[colageno cola])
 
-      perform_job(message: { 'conversation' => 'Vocês tem Retatrutida?' })
+      perform_job(message: { 'conversation' => 'Vocês tem Colageno?' })
 
       assert_equal product, WhatsappConversationMessage.last.product
     end

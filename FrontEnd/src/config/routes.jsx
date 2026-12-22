@@ -19,6 +19,10 @@ export const SellerDashboard    = lazy(() => import('../pages/SellerDashboard').
 export const Transactions       = lazy(() => import('../pages/Transactions').then(m => ({ default: m.Transactions })))
 export const Contacts           = lazy(() => import('../pages/Contacts').then(m => ({ default: m.Contacts })))
 export const FinancialReports   = lazy(() => import('../pages/FinancialReports').then(m => ({ default: m.FinancialReports })))
+export const StoreAdmin         = lazy(() => import('../pages/StoreAdmin').then(m => ({ default: m.StoreAdmin })))
+export const PublicStore        = lazy(() => import('../pages/PublicStore').then(m => ({ default: m.PublicStore })))
+export const PublicStoreOrder   = lazy(() => import('../pages/PublicStoreOrder').then(m => ({ default: m.PublicStoreOrder })))
+export const QuickReplies       = lazy(() => import('../pages/QuickReplies').then(m => ({ default: m.QuickReplies })))
 export const Products           = lazy(() => import('../pages/Products').then(m => ({ default: m.Products })))
 export const WhatsappGroups     = lazy(() => import('../pages/WhatsappGroups').then(m => ({ default: m.WhatsappGroups })))
 export const WhatsappConversations = lazy(() => import('../pages/WhatsappConversations').then(m => ({ default: m.WhatsappConversations })))
@@ -58,6 +62,8 @@ const baseProtectedRoutes = [
   { path: '/transactions',        element: Transactions },
   { path: '/contacts',            element: Contacts },
   { path: '/products',            element: Products },
+  { path: '/store',               element: StoreAdmin },
+  { path: '/quick-replies',       element: QuickReplies },
   { path: '/whatsapp-groups',     element: WhatsappGroups },
   { path: '/whatsapp-conversations', element: WhatsappConversations },
   { path: '/reports',             element: FinancialReports },

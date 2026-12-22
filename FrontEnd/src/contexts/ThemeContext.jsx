@@ -22,7 +22,8 @@ export const ThemeProvider = ({ children }) => {
   useEffect(() => {
     const root = document.documentElement;
     
-    if (isDarkMode) {
+    // A loja pública é sempre clara: a cliente não escolheu o tema do painel.
+    if (isDarkMode && !window.location.pathname.startsWith('/loja/')) {
       // Aplicar modo escuro - usar classe 'dark' do Tailwind
       root.classList.add('dark');
       root.classList.remove('light-mode');

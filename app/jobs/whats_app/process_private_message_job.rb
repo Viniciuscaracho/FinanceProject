@@ -14,16 +14,18 @@ module WhatsApp
   #      áudio, baixa + transcreve (Whisper)
   #   4. Persiste WhatsappConversationMessage
   #
-  # Nunca responde nem envia nada — essa é só a camada de leitura. A IA entra
-  # sob demanda, via WhatsApp::ConversationDraftService, pra rascunhar a
-  # próxima resposta. Quem aprova e envia é sempre a vendedora.
+  # O único envio daqui é a resposta pronta automática, se a vendedora ligar
+  # (WhatsApp::AutoQuickReply). Texto escrito pela IA nunca é enviado sozinho:
+  # o rascunho (ConversationDraftService) depende da aprovação dela.
   class ProcessPrivateMessageJob < ApplicationJob
     queue_as :default
 
-    def perform(account_id:, message_key:, message_body:, from:, push_name: nil)
+    def perform(account_id:, message_key:, message_body:, from:, push_name: nil, whatsapp_number_id: nil)
       account = Account.find_by(id: account_id)
       return unless account
       return unless account.whatsapp_config&.sales_assistant_enabled?
+
+      @number = whatsapp_number_id && account.whatsapp_numbers.find_by(id: whatsapp_number_id)
 
       wamid = message_key['id'].presence
       return if wamid && WhatsappConversationMessage.exists?(account_id: account_id, wamid: wamid)
@@ -39,8 +41,10 @@ module WhatsApp
       type, body = classify_message(account, message_key, message_body)
       product    = ::WhatsApp::ProductMatcher.call(account, body)
 
-      ActsAsTenant.with_tenant(account) do
-        WhatsappConversationMessage.create!(
+      receipt = detect_receipt(account, message_key, message_body) if type == 'image' && !from_me
+
+      message = ActsAsTenant.with_tenant(account) do
+        created = WhatsappConversationMessage.create!(
           account:               account,
           whatsapp_conversation: conversation,
           product:               product,
@@ -49,11 +53,16 @@ module WhatsApp
           body:                  body,
           wamid:                 wamid,
           received_at:           Time.current,
+          is_potential_receipt:  receipt&.dig(:is_receipt) || false,
+          detected_amount_cents: receipt&.dig(:amount_cents),
           raw:                   { key: message_key, message: message_body }
         )
+        attach_receipt(created, receipt[:media]) if receipt&.dig(:is_receipt)
+        created
       end
 
       conversation.update_columns(last_message_at: Time.current)
+      ::WhatsApp::AutoQuickReply.call(message)
     rescue ActiveRecord::RecordNotUnique
       nil # corrida: outro worker já gravou essa mensagem (mesmo wamid)
     rescue StandardError => e
@@ -64,7 +73,7 @@ module WhatsApp
 
     def find_or_create_conversation(account, phone, push_name)
       ActsAsTenant.with_tenant(account) do
-        conversation = WhatsappConversation.find_or_create_by!(account: account, phone: phone)
+        conversation = WhatsappConversation.find_or_create_by!(account: account, phone: phone, whatsapp_number: @number)
         conversation.update_columns(push_name: push_name) if push_name.present? && conversation.push_name.blank?
         conversation
       end
@@ -97,22 +106,55 @@ module WhatsApp
         return nil
       end
 
+      audio_file = download_audio(account, message_key, message_body)
+      return nil unless audio_file
+
+      transcript = ::Coaching::TranscribeAudioService.new(audio_file).call
+      credits.debit_audio!(description: 'Áudio privado transcrito') if transcript.present?
+      transcript
+    end
+
+    # Só sinaliza um possível comprovante; quem confirma a venda é a vendedora.
+    def detect_receipt(account, message_key, message_body)
+      return unless message_key['channel'] == 'cloud'
+
+      credits = ::Coaching::CreditsService.for(account)
+      return unless credits.enough?
+
+      media = WhatsApp::CloudApiClient.download_media(media_id: message_body.dig('imageMessage', 'cloudMediaId'), **cloud_credentials)
+      return unless media
+
+      result = ::WhatsApp::ReceiptDetectorService.call(
+        account: account, base64: Base64.strict_encode64(media[:bytes]), mimetype: media[:mime_type]
+      )
+      credits.debit_audio!(description: 'Imagem privada analisada (comprovante)') if result[:is_receipt]
+      result.merge(media: media)
+    rescue StandardError => e
+      Rails.logger.error "[WhatsApp::ProcessPrivateMessageJob] comprovante: #{e.class}: #{e.message}"
+      nil
+    end
+
+    def cloud_credentials
+      @number ? { access_token: @number.token } : {}
+    end
+
+    def attach_receipt(message, media)
+      message.media.attach(io: StringIO.new(media[:bytes]), filename: 'comprovante.jpg', content_type: media[:mime_type])
+      message.media.attachment&.update_column(:account_id, message.account_id)
+    end
+
+    def download_audio(account, message_key, message_body)
+      if message_key['channel'] == 'cloud'
+        media = WhatsApp::CloudApiClient.download_media(media_id: message_body.dig('audioMessage', 'cloudMediaId'), **cloud_credentials)
+        return media && AudioFileWrapper.new(media[:bytes], media[:mime_type], media[:filename])
+      end
+
       media = WhatsApp::EvolutionApiClient.download_media(
         account:      account,
         message_key:  message_key,
         message_body: message_body
       )
-      return nil unless media
-
-      audio_file = AudioFileWrapper.new(
-        Base64.decode64(media[:base64]),
-        media[:mimetype],
-        media[:filename]
-      )
-
-      transcript = ::Coaching::TranscribeAudioService.new(audio_file).call
-      credits.debit_audio!(description: 'Áudio privado transcrito') if transcript.present?
-      transcript
+      media && AudioFileWrapper.new(Base64.decode64(media[:base64]), media[:mimetype], media[:filename])
     end
 
     # Casamento por telefone: todo remetente novo no privado é, por padrão,

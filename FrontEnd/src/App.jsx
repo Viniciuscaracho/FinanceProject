@@ -13,13 +13,14 @@ import { ModalProvider } from './components/ui/enhanced-modal'
 import { CommandPaletteProvider } from './contexts/CommandPaletteContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import { PageSkeleton } from './components/Skeleton'
-import { LandingPage, SellerLandingPage, SellerDashboard, protectedRoutes } from './config/routes'
+import { LandingPage, SellerLandingPage, SellerDashboard, PublicStore, PublicStoreOrder, protectedRoutes } from './config/routes'
 import { COACHING_ONLY, SELLER_MODE } from './config/featureFlags'
 import { TermsAcceptanceModal } from './components/TermsAcceptanceModal'
 import { Analytics } from './components/Analytics'
 
 const GoogleAuthCallback = lazy(() => import('./pages/GoogleAuthCallback').then(m => ({ default: m.GoogleAuthCallback })))
 const PrivacyPolicy      = lazy(() => import('./pages/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })))
+const DataDeletion       = lazy(() => import('./pages/DataDeletion').then(m => ({ default: m.DataDeletion })))
 const TermsOfUse         = lazy(() => import('./pages/TermsOfUse').then(m => ({ default: m.TermsOfUse })))
 
 // [LEGACY] const LandingPageNutri       = lazy(() => import('./pages/legacy/LandingPageNutri').then(m => ({ default: m.LandingPageNutri })))
@@ -92,8 +93,18 @@ function AppContent() {
         <Route path="/politica-de-privacidade" element={
           <Suspense fallback={<PageSkeleton />}><PrivacyPolicy /></Suspense>
         } />
+        <Route path="/exclusao-de-dados" element={
+          <Suspense fallback={<PageSkeleton />}><DataDeletion /></Suspense>
+        } />
         <Route path="/termos-de-uso" element={
           <Suspense fallback={<PageSkeleton />}><TermsOfUse /></Suspense>
+        } />
+
+        <Route path="/loja/:slug" element={
+          <Suspense fallback={<PageSkeleton />}><PublicStore /></Suspense>
+        } />
+        <Route path="/loja/:slug/pedido/:token" element={
+          <Suspense fallback={<PageSkeleton />}><PublicStoreOrder /></Suspense>
         } />
 
         {/* [LEGACY] /descobrir, /nutricionistas/*, /agendar/*, /anamnese/*, /d/:token, /plano/:token, /avaliar/:id, /og/* */}

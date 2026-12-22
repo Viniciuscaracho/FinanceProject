@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import {
+import { Reply, Store,
   Home,
   CreditCard,
   Users,
@@ -72,13 +72,6 @@ const moreMenuGroups = [
     ],
   },
   {
-    title: 'Financeiro',
-    items: [
-      { icon: CreditCard, label: 'Transações', path: '/transactions' },
-      { icon: BarChart3,  label: 'Relatórios', path: '/reports' },
-    ],
-  },
-  {
     title: 'Sistema',
     items: [
       { icon: Settings, label: 'Configurações', path: '/settings' },
@@ -98,6 +91,8 @@ const sellerMoreMenuGroups = [
     title: 'Vendas',
     items: [
       { icon: Package, label: 'Catálogo', path: '/products' },
+      { icon: Store, label: 'Minha loja', path: '/store' },
+      { icon: Reply, label: 'Respostas prontas', path: '/quick-replies' },
     ],
   },
   {

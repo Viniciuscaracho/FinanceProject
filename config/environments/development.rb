@@ -103,6 +103,10 @@ Rails.application.configure do
   logger.formatter = config.log_formatter
   config.logger = logger
 
+  # Este ambiente atende o site no ar: nada de SQL com valores nem de
+  # argumentos de job no log, para não gravar conteúdo de mensagens.
+  config.log_level = :info
+
   # Raises error for missing translations.
   # config.i18n.raise_on_missing_translations = true
 

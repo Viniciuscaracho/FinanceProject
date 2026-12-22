@@ -3,13 +3,12 @@
 namespace :api, defaults: { format: 'json' } do
   namespace :v1 do
     # Public routes (sem autenticação)
-    get 'health', to: 'public#health_check'
-    get 'transactions_test', to: 'public#transactions_test'
+    get 'health', to: 'public/public#health_check'
+    get 'transactions_test', to: 'public/public#transactions_test'
     
     # Public appointment booking routes
     namespace :public do
       get 'health', to: 'public#health_check'
-      get 'schema_debug', to: 'public#schema_debug'
       get 'appointment_data/:token/services', to: 'appointment_data#services'
       get 'appointment_data/:token/professionals', to: 'appointment_data#professionals'
       get 'appointment_data/:token/available_slots', to: 'appointment_data#available_slots'
@@ -39,6 +38,26 @@ namespace :api, defaults: { format: 'json' } do
       get 'meal-plans/:token', to: 'meal_plans#show'
     end
     
+    # Loja por link (pública)
+    scope 'public/stores/:slug', module: 'public', as: 'public_store' do
+      get  '',                      to: 'stores#show'
+      post 'orders',                to: 'stores#create_order'
+      get  'orders/:token',         to: 'stores#order'
+      post 'orders/:token/receipt', to: 'stores#receipt'
+    end
+
+    # Respostas prontas por tipo de dúvida
+    resources :quick_replies, only: %i[index create update destroy]
+
+    # Loja por link (painel da vendedora)
+    resource :storefront, only: %i[show update]
+    resources :store_orders, only: %i[index] do
+      member do
+        post :confirm
+        post :cancel
+      end
+    end
+
     # Onboarding
     scope :onboarding do
       post   'seed_demo',  to: 'onboarding#seed_demo'
@@ -215,6 +234,10 @@ namespace :api, defaults: { format: 'json' } do
         get  :drafts
         post :generate_draft
         post :send_reply
+        post :send_product_image
+        get  :quick_replies
+        post :send_quick_reply
+        post 'messages/:message_id/confirm_sale', action: :confirm_sale
       end
     end
     
@@ -421,6 +444,12 @@ namespace :api, defaults: { format: 'json' } do
     get 'admin/token_usage', to: 'admin#token_usage'
     
     # Accounts management
+    get    'admin/whatsapp_numbers',     to: 'admin_whatsapp_numbers#index'
+    post   'admin/whatsapp_numbers',     to: 'admin_whatsapp_numbers#create'
+    patch  'admin/whatsapp_numbers/:id', to: 'admin_whatsapp_numbers#update'
+    delete 'admin/whatsapp_numbers/:id', to: 'admin_whatsapp_numbers#destroy'
+    get 'admin/whatsapp_groups',        to: 'admin_whatsapp_groups#index'
+    put 'admin/whatsapp_groups/assign', to: 'admin_whatsapp_groups#assign'
     get 'admin/accounts', to: 'admin#accounts'
     get 'admin/accounts/:id', to: 'admin#account_details'
     patch 'admin/accounts/:id', to: 'admin#update_account'

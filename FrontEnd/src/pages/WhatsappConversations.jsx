@@ -8,6 +8,8 @@ import { MessageSquare, Sparkles, Loader2, User, Mic, Image as ImageIcon, Histor
 import { toast } from 'sonner'
 import { apiService } from '@/lib/api'
 import { T } from '@/lib/tokens'
+import { ConversationSale } from '@/components/whatsapp/ConversationSale'
+import { QuickReplyPicker } from '@/components/whatsapp/QuickReplyPicker'
 
 /* Camada de leitura das conversas privadas com clientes, no número de vendas
  * da conta: lista quem já escreveu, mostra as mensagens já lidas e gera (sob
@@ -153,6 +155,10 @@ export function WhatsappConversations() {
       if (version === selectionVersion.current) {
         setDraft(null)
         setDraftText('')
+        // Recarrega a conversa para a mensagem enviada aparecer na tela.
+        apiService.getWhatsappConversationMessages(selectedId)
+          .then((data) => { if (version === selectionVersion.current) setMessages(data || []) })
+          .catch(() => {})
       }
     } catch (err) {
       if (version === selectionVersion.current) toast.error(err.message || 'Erro ao enviar a resposta')
@@ -174,6 +180,15 @@ export function WhatsappConversations() {
       if (version === selectionVersion.current) toast.error(err.message || 'Erro ao carregar o histórico de rascunhos')
     } finally {
       if (version === selectionVersion.current) setHistoryLoading(false)
+    }
+  }
+
+  const sendPhoto = async (product) => {
+    try {
+      await apiService.sendWhatsappProductImage(selectedId, product.id)
+      toast.success('Foto enviada pra cliente!')
+    } catch (err) {
+      toast.error(err.message || 'Erro ao enviar a foto')
     }
   }
 
@@ -300,6 +315,8 @@ export function WhatsappConversations() {
                   </div>
                 )}
 
+                {!isDemo && <QuickReplyPicker key={selectedId} conversationId={selectedId} messageCount={messages.length} />}
+
                 {draft && (
                   <div className="rounded-lg p-3" style={{ background: 'rgba(76,96,170,0.08)', border: `1px solid ${T.border}` }}>
                     <p className="text-sm font-medium mb-1" style={{ color: T.text }}>Rascunho de resposta</p>
@@ -350,6 +367,11 @@ export function WhatsappConversations() {
                                 <p className="text-xs font-semibold" style={{ color: T.text }}>{p.name}</p>
                                 {p.auto_reply_text && <p className="text-xs" style={{ color: T.muted }}>{p.auto_reply_text}</p>}
                               </div>
+                              {p.image_url && !isDemo && (
+                                <Button variant="ghost" size="icon" title="Enviar foto pra cliente" onClick={() => sendPhoto(p)}>
+                                  <Send size={14} />
+                                </Button>
+                              )}
                               {p.auto_reply_text && (
                                 <Button
                                   variant="ghost" size="icon"
@@ -389,6 +411,7 @@ export function WhatsappConversations() {
                                 </span>
                               </div>
                               <p style={{ color: T.muted }}>{m.body || '(sem texto)'}</p>
+                              {m.is_potential_receipt && <ConversationSale conversationId={selectedId} message={m} />}
                             </li>
                           )
                         })}

@@ -30,8 +30,8 @@ module Api
 
         render json: {
           success: false,
-          error: Rails.env.development? ? "Erro interno do servidor: #{exception.message}" : "Erro interno do servidor",
-          details: Rails.env.development? ? exception.backtrace.first(10) : nil
+          error: ENV['API_ERROR_DETAILS'] == 'true' ? "Erro interno do servidor: #{exception.message}" : "Erro interno do servidor",
+          details: ENV['API_ERROR_DETAILS'] == 'true' ? exception.backtrace.first(10) : nil
         }, status: :internal_server_error
       end
 
@@ -201,7 +201,7 @@ module Api
       end
 
       def dev_login
-        return render json: { success: false, error: 'Não disponível' }, status: :forbidden unless Rails.env.development?
+        return render json: { success: false, error: 'Não disponível' }, status: :forbidden unless Rails.env.development? && ENV['ALLOW_DEV_LOGIN'] == 'true'
 
         user = User.find_by(email: params[:email].to_s.strip.downcase)
         return render json: { success: false, error: 'Usuário não encontrado' }, status: :not_found unless user

@@ -13,26 +13,17 @@ module Api
       # POST /api/v1/whatsapp_group_messages/:id/confirm_sale
       # Body: { product_id:, quantity: }
       def confirm_sale
-        if @message.sale_confirmed?
-          return render json: { error: 'Essa mensagem já teve uma venda confirmada' }, status: :unprocessable_entity
-        end
-
-        product  = Current.account.products.find_by(id: params[:product_id])
-        quantity = params[:quantity].to_i
-        return render json: { error: 'Produto inválido' }, status: :unprocessable_entity unless product
-        return render json: { error: 'Quantidade inválida' }, status: :unprocessable_entity unless quantity.positive?
-
-        entry = nil
-        ActiveRecord::Base.transaction do
-          decrement_stock!(product, quantity)
-          entry = create_financial_entry(product, quantity)
-          @message.update!(sale_confirmed_at: Time.current)
-        end
+        result = WhatsApp::SaleConfirmation.call(
+          account: Current.account, message: @message,
+          product_id: params[:product_id], quantity: params[:quantity],
+          origin: "no grupo \"#{@message.whatsapp_group.display_name}\""
+        )
+        return render json: { error: result.error }, status: :unprocessable_entity if result.error
 
         render json: {
-          success:         true,
-          stock_quantity:  product.reload.stock_quantity,
-          transaction_id:  entry&.id
+          success:        true,
+          stock_quantity: result.product.stock_quantity,
+          transaction_id: result.transaction&.id
         }
       end
 
@@ -40,30 +31,6 @@ module Api
 
       def set_message
         @message = Current.account.whatsapp_group_messages.find(params[:id])
-      end
-
-      def decrement_stock!(product, quantity)
-        return if product.stock_quantity.nil? # estoque não controlado pra esse produto
-
-        product.update!(stock_quantity: [product.stock_quantity - quantity, 0].max)
-      end
-
-      def create_financial_entry(product, quantity)
-        Current.account.transactions.create!(
-          bank_account:    Current.account.default_bank_account,
-          transaction_type: :revenue,
-          due_date:        Date.current,
-          name:            "Venda WhatsApp — #{product.name}",
-          description:     "#{quantity}x #{product.name} — confirmado por comprovante no grupo \"#{@message.whatsapp_group.display_name}\"",
-          amount_cents:    quantity * product.selling_price_cents,
-          amount_currency: product.currency,
-          contact:         @message.contact,
-          paid:            true,
-          paid_at:         Time.current,
-          payment_type:    :on_cash,
-          payment_method:  :pix,
-          kind:            :simple
-        )
       end
     end
   end

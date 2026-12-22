@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 ENV['RAILS_ENV'] ||= 'test'
+# Fluxo legado de notas de treinador: os testes dele rodam com a flag ligada.
+ENV['WHATSAPP_COACHING_NOTES'] = 'true'
 require 'simplecov'
 
 SimpleCov.start

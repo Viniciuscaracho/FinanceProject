@@ -50,9 +50,9 @@ class Api::V1::WhatsappConversationsControllerTest < ActionDispatch::Integration
   end
 
   test 'generate_draft includes the mentioned catalog products with their current image and text' do
-    product = create_product(@account, name: 'Retatrutida', auto_reply_text: 'Temos Retatrutida disponível!')
+    product = create_product(@account, name: 'Colageno', auto_reply_text: 'Temos Colageno disponível!')
     WhatsappConversationMessage.create!(account: @account, whatsapp_conversation: @conversation,
-                                          message_type: 'text', body: 'Tem Retatrutida?', product: product, received_at: Time.current)
+                                          message_type: 'text', body: 'Tem Colageno?', product: product, received_at: Time.current)
     Coaching::AnthropicClient.any_instance.stubs(:chat).returns({ draft_text: 'Temos sim!' }.to_json)
 
     post generate_draft_api_v1_whatsapp_conversation_url(@conversation, format: :json), headers: @headers
@@ -60,7 +60,7 @@ class Api::V1::WhatsappConversationsControllerTest < ActionDispatch::Integration
     assert_response :success
     mentioned = response.parsed_body['mentioned_products']
     assert_equal 1, mentioned.size
-    assert_equal 'Retatrutida', mentioned.first['name']
+    assert_equal 'Colageno', mentioned.first['name']
   end
 
   test 'does not allow generating a draft for a conversation from another account' do
@@ -76,13 +76,13 @@ class Api::V1::WhatsappConversationsControllerTest < ActionDispatch::Integration
 
     assert_difference('WhatsappConversationMessage.count', 1) do
       post send_reply_api_v1_whatsapp_conversation_url(@conversation, format: :json),
-           params: { body: 'Temos Retatrutida disponível!' }, headers: @headers
+           params: { body: 'Temos Colageno disponível!' }, headers: @headers
     end
 
     assert_response :success
     msg = WhatsappConversationMessage.last
     assert msg.from_me
-    assert_equal 'Temos Retatrutida disponível!', msg.body
+    assert_equal 'Temos Colageno disponível!', msg.body
   end
 
   test 'send_reply rejects a blank body without calling the Evolution API' do
@@ -114,4 +114,24 @@ class Api::V1::WhatsappConversationsControllerTest < ActionDispatch::Integration
 
     assert_response :unprocessable_entity
   end
+
+  test 'with an official number only its conversations are listed' do
+    user, account = register_user
+    WhatsappConfig.create!(account: account, sales_assistant_enabled: true)
+    number = WhatsappNumber.create!(account: account, purpose: 'private', provider: 'cloud', external_id: '111')
+    official = WhatsappConversation.create!(account: account, phone: '5511911110000', whatsapp_number: number)
+    other    = WhatsappConversation.create!(account: account, phone: '5511922220000')
+    [[official, { 'key' => { 'channel' => 'cloud' } }], [other, { 'key' => {} }]].each do |conversation, raw|
+      WhatsappConversationMessage.create!(account: account, whatsapp_conversation: conversation, from_me: false,
+                                          message_type: 'text', body: 'oi', received_at: Time.current, raw: raw)
+    end
+    headers = { 'Authorization' => "Bearer #{generate_auth_token(user)}" }
+
+    get api_v1_whatsapp_conversations_url(format: :json), headers: headers
+    assert_equal [official.id], response.parsed_body.map { |c| c['id'] }
+
+    get messages_api_v1_whatsapp_conversation_url(other, format: :json), headers: headers
+    assert_response :not_found
+  end
 end
+

@@ -19,7 +19,7 @@ module WhatsApp
       HTTParty.stubs(:post).returns(response)
 
       result = WhatsApp::EvolutionApiClient.send_group_message(
-        account: @account, group_jid: '1203630@g.us', message: 'Temos Retatrutida disponível!'
+        account: @account, group_jid: '1203630@g.us', message: 'Temos Colageno disponível!'
       )
 
       assert result[:success]

@@ -60,7 +60,7 @@ module Coaching
         return
       end
 
-      Rails.logger.info "[ProcessWhatsappCloudAudioJob] Transcrição: #{transcript.truncate(120)}"
+      Rails.logger.info "[ProcessWhatsappCloudAudioJob] Transcrição concluída (#{transcript.length} chars)"
 
       parsed  = ::Coaching::ParseAudioContextService.new(transcript).call
       contact = if parsed[:is_self]

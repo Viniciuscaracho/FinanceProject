@@ -4,20 +4,23 @@
 #
 # Table name: whatsapp_groups
 #
-#  id                 :bigint           not null, primary key
-#  group_jid          :string           not null
-#  last_message_at    :datetime
-#  last_summarized_at :datetime
-#  monitored          :boolean          default(FALSE), not null
-#  name               :string
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
-#  account_id         :bigint           not null
+#  id                   :bigint           not null, primary key
+#  group_jid            :string           not null
+#  last_message_at      :datetime
+#  last_summarized_at   :datetime
+#  monitored            :boolean          default(FALSE), not null
+#  name                 :string
+#  revoked_at           :datetime
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  account_id           :bigint           not null
+#  shared_by_account_id :bigint
 #
 # Indexes
 #
 #  index_whatsapp_groups_on_account_id                (account_id)
 #  index_whatsapp_groups_on_account_id_and_group_jid  (account_id,group_jid) UNIQUE
+#  index_whatsapp_groups_one_active_share             (shared_by_account_id,group_jid) UNIQUE WHERE ((shared_by_account_id IS NOT NULL) AND (revoked_at IS NULL))
 #
 # Foreign Keys
 #

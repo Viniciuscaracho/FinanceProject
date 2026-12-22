@@ -35,9 +35,10 @@ module Api
         api/v1/english
       ].freeze
       
+      # O Rails consulta os handlers de baixo para cima: o genérico vem primeiro.
+      rescue_from StandardError, with: :handle_internal_error
       rescue_from ActiveRecord::RecordNotFound, with: :not_found
       rescue_from CanCan::AccessDenied, with: :forbidden
-      rescue_from StandardError, with: :handle_internal_error
       
       private
       
@@ -52,8 +53,8 @@ module Api
 
         render json: {
           success: false,
-          error: Rails.env.development? ? "Erro interno do servidor: #{exception.message}" : "Erro interno do servidor",
-          details: Rails.env.development? ? exception.backtrace.first(5) : nil
+          error: ENV['API_ERROR_DETAILS'] == 'true' ? "Erro interno do servidor: #{exception.message}" : "Erro interno do servidor",
+          details: ENV['API_ERROR_DETAILS'] == 'true' ? exception.backtrace.first(5) : nil
         }, status: :internal_server_error
       end
       
@@ -141,7 +142,7 @@ module Api
           Rails.logger.error e.backtrace.join("\n")
           render json: {
             error: 'Erro interno na autenticação',
-            details: Rails.env.development? ? e.backtrace.first(5) : nil
+            details: ENV['API_ERROR_DETAILS'] == 'true' ? e.backtrace.first(5) : nil
           }, status: :internal_server_error
           false
         end

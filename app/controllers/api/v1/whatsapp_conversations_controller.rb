@@ -8,11 +8,13 @@ module Api
     # (copiloto — ela sempre revisa antes). Só tem atividade aqui quando
     # WhatsappConfig#sales_assistant_enabled está ligado.
     class WhatsappConversationsController < ApplicationController
-      before_action :set_whatsapp_conversation, only: %i[messages drafts generate_draft send_reply]
+      before_action :set_whatsapp_conversation,
+                    only: %i[messages drafts generate_draft send_reply send_product_image confirm_sale
+                             quick_replies send_quick_reply]
 
       # GET /api/v1/whatsapp_conversations
       def index
-        conversations = Current.account.whatsapp_conversations.order(last_message_at: :desc)
+        conversations = private_conversations.order(last_message_at: :desc)
         render json: conversations.map { |c| conversation_json(c) }
       end
 
@@ -50,43 +52,126 @@ module Api
           return render json: { error: 'Fora do horário permitido para envio automático' }, status: :unprocessable_entity
         end
 
-        result = WhatsApp::EvolutionApiClient.send_message(
-          account: Current.account, phone: @whatsapp_conversation.phone, message: body
-        )
+        result = deliver_reply(body)
         return render json: { error: result[:error] }, status: :unprocessable_entity unless result[:success]
 
         log_outbound_message(body)
         render json: { success: true }
       end
 
-      private
+      # POST /api/v1/whatsapp_conversations/:id/send_product_image
+      # Body: { product_id: } — foto do produto pelo número oficial.
+      def send_product_image
+        product = Current.account.products.find(params[:product_id])
+        error = image_send_error(product)
+        return render json: { error: error }, status: :unprocessable_entity if error
 
-      def set_whatsapp_conversation
-        @whatsapp_conversation = Current.account.whatsapp_conversations.find(params[:id])
+        sent = WhatsApp::CloudApiClient.send_image_message(
+          to: @whatsapp_conversation.phone, caption: product.name,
+          bytes: product.image.download, mime_type: product.image.content_type,
+          phone_number_id: official_number.external_id, access_token: official_number.token
+        )
+        return render json: { error: 'Falha ao enviar a foto' }, status: :unprocessable_entity unless sent
+
+        log_outbound_message("[foto] #{product.name}")
+        render json: { success: true }
       end
 
-      # Mesma regra usada no envio pros grupos (WhatsappConfig#allowed_hours_*).
-      def within_allowed_hours?
-        config = Current.account.whatsapp_config
-        return true unless config
+      # GET /api/v1/whatsapp_conversations/:id/quick_replies
+      # Respostas prontas, separando a que o agente escolheu para a pergunta em
+      # aberto (ver WhatsApp::QuickReplyAgent).
+      def quick_replies
+        all = Current.account.quick_replies.with_attached_image.order(:title).to_a
+        picked = WhatsApp::QuickReplyAgent.new(@whatsapp_conversation, all).call
 
-        hour = Time.current.hour
-        hour >= config.allowed_hours_start && hour < config.allowed_hours_end
+        render json: {
+          source:    picked.source,
+          suggested: picked.replies.map { |r| quick_reply_json(r) },
+          others:    (all - picked.replies).map { |r| quick_reply_json(r) }
+        }
+      end
+
+      # POST /api/v1/whatsapp_conversations/:id/send_quick_reply
+      # Body: { quick_reply_id: } — envia o texto e a imagem cadastrados.
+      def send_quick_reply
+        reply = Current.account.quick_replies.find(params[:quick_reply_id])
+        unless within_allowed_hours?
+          return render json: { error: 'Fora do horário permitido para envio automático' }, status: :unprocessable_entity
+        end
+
+        result = sender.quick_reply(reply)
+        return render json: { error: result[:error] }, status: :unprocessable_entity unless result[:success]
+
+        render json: { success: true }
+      end
+
+      # POST /api/v1/whatsapp_conversations/:id/messages/:message_id/confirm_sale
+      def confirm_sale
+        message = @whatsapp_conversation.whatsapp_conversation_messages.find(params[:message_id])
+        result = WhatsApp::SaleConfirmation.call(
+          account: Current.account, message: message,
+          product_id: params[:product_id], quantity: params[:quantity],
+          origin: "na conversa com #{@whatsapp_conversation.display_name}"
+        )
+        return render json: { error: result.error }, status: :unprocessable_entity if result.error
+
+        render json: { success: true, stock_quantity: result.product.stock_quantity, transaction_id: result.transaction&.id }
+      end
+
+      private
+
+      # Com número oficial, só aparecem as conversas que passaram por ele; o
+      # histórico de outros canais fica guardado, mas fora do painel.
+      def private_conversations
+        scope = Current.account.whatsapp_conversations
+        return scope unless Current.account.official_private_number?
+
+        scope.where(whatsapp_number_id: Current.account.whatsapp_numbers.official_private.select(:id))
+      end
+
+      def sender
+        @sender ||= WhatsApp::ConversationSender.new(@whatsapp_conversation)
+      end
+
+      delegate :official_number, :last_inbound_message, :cloud_message?, :within_allowed_hours?, to: :sender
+
+      def image_send_error(product)
+        return 'Produto não permitido para venda pela plataforma' if WhatsApp::RestrictedProducts.product?(product)
+        return 'Produto sem foto' unless product.image.attached?
+        return 'Fora do horário permitido para envio automático' unless within_allowed_hours?
+
+        return 'Envio de foto só está disponível no número oficial' unless official_number && cloud_message?(last)
+
+        'Passaram 24h da última mensagem da cliente' if last.received_at < 24.hours.ago
+      end
+
+      def last_inbound_message
+        @whatsapp_conversation.whatsapp_conversation_messages.where(from_me: false).order(:received_at).last
+      end
+
+      def cloud_message?(message)
+        message&.raw&.dig('key', 'channel') == 'cloud'
+      end
+
+      def set_whatsapp_conversation
+        @whatsapp_conversation = private_conversations.find(params[:id])
+      end
+
+      def deliver_reply(body)
+        sender.text(body)
+      end
+
+      def quick_reply_json(reply)
+        {
+          id:        reply.id,
+          title:     reply.title,
+          body:      reply.body,
+          image_url: (rails_blob_path(reply.image, only_path: true) if reply.image.attached?)
+        }
       end
 
       def log_outbound_message(body)
-        ActsAsTenant.with_tenant(Current.account) do
-          WhatsappConversationMessage.create!(
-            account:               Current.account,
-            whatsapp_conversation: @whatsapp_conversation,
-            from_me:               true,
-            message_type:          'text',
-            body:                  body,
-            received_at:           Time.current
-          )
-        end
-      rescue StandardError => e
-        Rails.logger.error "[WhatsappConversationsController] falha ao registrar envio: #{e.class}: #{e.message}"
+        sender.log(body)
       end
 
       def conversation_json(conversation)
@@ -109,6 +194,10 @@ module Api
           body:         msg.body,
           product_name: msg.product&.name,
           received_at:  msg.received_at&.iso8601,
+          is_potential_receipt:  msg.is_potential_receipt,
+          detected_amount_cents: msg.detected_amount_cents,
+          sale_confirmed:        msg.sale_confirmed_at.present?,
+          media_url:             (rails_blob_url(msg.media) if msg.media.attached?),
           created_at:   msg.created_at.iso8601
         }
       end

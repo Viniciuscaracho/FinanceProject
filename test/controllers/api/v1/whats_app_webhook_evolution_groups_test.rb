@@ -16,6 +16,8 @@ module Api
       GROUP_JID   = '120363012345678901@g.us'
 
       setup do
+        @previous_key = ENV['PLATFORM_WA_API_KEY']
+        ENV['PLATFORM_WA_API_KEY'] = 'test-evolution-key'
         _, @account = register_user
       end
 
@@ -36,7 +38,7 @@ module Api
           post WEBHOOK_URL, params: {
             event: 'MESSAGES_UPSERT', instance: 'orbi_999999',
             data: { key: { remoteJid: GROUP_JID, fromMe: false, id: 'MSG2' }, message: { conversation: 'oi' } }
-          }.to_json, headers: { 'CONTENT_TYPE' => 'application/json' }
+          }.to_json, headers: { 'CONTENT_TYPE' => 'application/json', 'apikey' => 'test-evolution-key' }
         end
 
         assert_response :success
@@ -53,6 +55,8 @@ module Api
         assert_response :success
       end
 
+      teardown { ENV['PLATFORM_WA_API_KEY'] = @previous_key }
+
       private
 
       def post_evolution_message(key:, message:, pushName: nil)
@@ -60,7 +64,7 @@ module Api
           event:    'MESSAGES_UPSERT',
           instance: "orbi_#{@account.id}",
           data:     { key: key, message: message, pushName: pushName }.compact
-        }.to_json, headers: { 'CONTENT_TYPE' => 'application/json' }
+        }.to_json, headers: { 'CONTENT_TYPE' => 'application/json', 'apikey' => 'test-evolution-key' }
       end
     end
   end

@@ -6,10 +6,13 @@
 #
 #  id                       :bigint           not null, primary key
 #  body                     :text
+#  detected_amount_cents    :integer
 #  from_me                  :boolean          default(FALSE), not null
+#  is_potential_receipt     :boolean          default(FALSE), not null
 #  message_type             :string           default("text"), not null
 #  raw                      :jsonb            not null
 #  received_at              :datetime         not null
+#  sale_confirmed_at        :datetime
 #  wamid                    :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
@@ -39,6 +42,7 @@ class WhatsappConversationMessage < ApplicationRecord
   belongs_to :account
   belongs_to :whatsapp_conversation
   belongs_to :product, optional: true
+  has_one_attached :media
 
   validates :message_type, inclusion: { in: MESSAGE_TYPES }
   validates :received_at, presence: true

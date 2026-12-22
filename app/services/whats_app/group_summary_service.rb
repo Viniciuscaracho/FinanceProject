@@ -79,6 +79,8 @@ module WhatsApp
         automático) como referência pra montar o rascunho quando fizer sentido —
         não invente preço ou informação que não esteja no catálogo ou na conversa.
 
+        #{ReplyTone::RULES}
+
         Responda APENAS em JSON válido, sem texto fora do JSON, neste formato:
         {
           "summary_text": "resumo geral em 2-4 frases, em português",
@@ -104,10 +106,9 @@ module WhatsApp
     end
 
     def catalog_context
-      products = @account.products.where.not(auto_reply_text: [nil, '']).limit(50)
-      return 'Catálogo: nenhum produto cadastrado ainda.' if products.empty?
+      lines = ReplyTone.catalog_lines(@account)
+      return 'Catálogo: nenhum produto cadastrado ainda.' if lines.empty?
 
-      lines = products.map { |p| "- #{p.name}: #{p.auto_reply_text}" }
       "Catálogo de produtos (referência pro rascunho):\n#{lines.join("\n")}"
     end
 
@@ -125,7 +126,10 @@ module WhatsApp
 
       {
         summary_text: data['summary_text'].presence || fallback[:summary_text],
-        highlights:   Array(data['highlights']).map { |h| h.slice('sender', 'text', 'needs_reply', 'draft_reply') }
+        highlights:   Array(data['highlights']).map do |h|
+          item = h.slice('sender', 'text', 'needs_reply', 'draft_reply')
+          item
+        end
       }
     rescue JSON::ParserError
       fallback

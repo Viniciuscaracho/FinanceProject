@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_22_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "fuzzystrmatch"
   enable_extension "pg_trgm"
@@ -1112,6 +1112,17 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
     t.index ["service_id"], name: "index_professional_commissions_on_service_id"
   end
 
+  create_table "quick_replies", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "title", null: false
+    t.string "keywords", default: [], null: false, array: true
+    t.text "body"
+    t.boolean "show_in_store", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_quick_replies_on_account_id"
+  end
+
   create_table "receipt_templates", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1302,6 +1313,42 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
     t.index ["discarded_at"], name: "index_statements_on_discarded_at"
     t.index ["type_cd"], name: "index_statements_on_type_cd"
     t.index ["workflow_state"], name: "index_statements_on_workflow_state"
+  end
+
+  create_table "store_orders", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id"
+    t.bigint "financial_transaction_id"
+    t.string "token", null: false
+    t.string "status", default: "awaiting_receipt", null: false
+    t.string "customer_name", null: false
+    t.string "customer_phone", null: false
+    t.text "note"
+    t.jsonb "items", default: [], null: false
+    t.bigint "total_cents", null: false
+    t.datetime "receipt_sent_at"
+    t.datetime "confirmed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "status", "created_at"], name: "index_store_orders_on_account_id_and_status_and_created_at"
+    t.index ["account_id"], name: "index_store_orders_on_account_id"
+    t.index ["contact_id"], name: "index_store_orders_on_contact_id"
+    t.index ["financial_transaction_id"], name: "index_store_orders_on_financial_transaction_id"
+    t.index ["token"], name: "index_store_orders_on_token", unique: true
+  end
+
+  create_table "storefronts", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "slug", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.string "whatsapp_phone"
+    t.string "pix_key"
+    t.boolean "active", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_storefronts_on_account_id", unique: true
+    t.index ["slug"], name: "index_storefronts_on_slug", unique: true
   end
 
   create_table "subscription_charges", force: :cascade do |t|
@@ -1586,7 +1633,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
     t.string "connected_phone"
     t.string "instance_status", default: "close"
     t.boolean "sales_assistant_enabled", default: false, null: false
+    t.string "cloud_phone_number_id"
+    t.boolean "auto_quick_reply", default: false, null: false
     t.index ["account_id"], name: "index_whatsapp_configs_on_account_id", unique: true
+    t.index ["cloud_phone_number_id"], name: "index_whatsapp_configs_on_cloud_phone_number_id", unique: true
   end
 
   create_table "whatsapp_conversation_drafts", force: :cascade do |t|
@@ -1616,6 +1666,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "product_id"
+    t.boolean "is_potential_receipt", default: false, null: false
+    t.integer "detected_amount_cents"
+    t.datetime "sale_confirmed_at"
     t.index ["account_id", "wamid"], name: "index_whatsapp_conversation_messages_on_account_id_and_wamid", unique: true
     t.index ["account_id"], name: "index_whatsapp_conversation_messages_on_account_id"
     t.index ["product_id"], name: "index_whatsapp_conversation_messages_on_product_id"
@@ -1632,9 +1685,12 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
     t.datetime "last_draft_generated_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["account_id", "phone"], name: "index_whatsapp_conversations_on_account_id_and_phone", unique: true
+    t.bigint "whatsapp_number_id"
+    t.index ["account_id", "phone"], name: "index_wa_conversations_phone_without_number", unique: true, where: "(whatsapp_number_id IS NULL)"
+    t.index ["account_id", "whatsapp_number_id", "phone"], name: "index_wa_conversations_phone_per_number", unique: true, where: "(whatsapp_number_id IS NOT NULL)"
     t.index ["account_id"], name: "index_whatsapp_conversations_on_account_id"
     t.index ["contact_id"], name: "index_whatsapp_conversations_on_contact_id"
+    t.index ["whatsapp_number_id"], name: "index_whatsapp_conversations_on_whatsapp_number_id"
   end
 
   create_table "whatsapp_group_messages", force: :cascade do |t|
@@ -1690,8 +1746,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
     t.datetime "last_summarized_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "shared_by_account_id"
+    t.datetime "revoked_at"
     t.index ["account_id", "group_jid"], name: "index_whatsapp_groups_on_account_id_and_group_jid", unique: true
     t.index ["account_id"], name: "index_whatsapp_groups_on_account_id"
+    t.index ["shared_by_account_id", "group_jid"], name: "index_whatsapp_groups_one_active_share", unique: true, where: "((shared_by_account_id IS NOT NULL) AND (revoked_at IS NULL))"
   end
 
   create_table "whatsapp_messages", force: :cascade do |t|
@@ -1717,6 +1776,20 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
     t.index ["idempotency_key"], name: "index_whatsapp_messages_on_idempotency_key", unique: true
     t.index ["reference_type", "reference_id"], name: "index_whatsapp_messages_on_reference_type_and_reference_id"
     t.index ["status", "scheduled_for"], name: "index_whatsapp_messages_on_status_and_scheduled_for"
+  end
+
+  create_table "whatsapp_numbers", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "purpose", null: false
+    t.string "provider", null: false
+    t.string "external_id", null: false
+    t.string "display_phone"
+    t.text "access_token"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_whatsapp_numbers_on_account_id"
+    t.index ["provider", "external_id"], name: "index_whatsapp_numbers_on_provider_and_external_id", unique: true
   end
 
   create_table "zero_paper_items", force: :cascade do |t|
@@ -1836,6 +1909,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
   add_foreign_key "pix_billings", "accounts"
   add_foreign_key "professional_commissions", "account_users"
   add_foreign_key "professional_commissions", "services"
+  add_foreign_key "quick_replies", "accounts"
   add_foreign_key "relationship_stores", "accounts"
   add_foreign_key "relationship_stores", "integration_stores"
   add_foreign_key "relationship_stores", "users", column: "synced_by_id"
@@ -1853,6 +1927,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
   add_foreign_key "statement_items", "transactions", column: "related_transaction_id"
   add_foreign_key "statements", "accounts"
   add_foreign_key "statements", "bank_accounts"
+  add_foreign_key "store_orders", "accounts"
+  add_foreign_key "store_orders", "people", column: "contact_id", on_delete: :nullify
+  add_foreign_key "store_orders", "transactions", column: "financial_transaction_id", on_delete: :nullify
+  add_foreign_key "storefronts", "accounts"
   add_foreign_key "subscription_charges", "accounts"
   add_foreign_key "subscription_charges", "subscription_invoices"
   add_foreign_key "subscription_charges", "subscriptions"
@@ -1887,6 +1965,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
   add_foreign_key "whatsapp_conversation_messages", "whatsapp_conversations"
   add_foreign_key "whatsapp_conversations", "accounts"
   add_foreign_key "whatsapp_conversations", "people", column: "contact_id"
+  add_foreign_key "whatsapp_conversations", "whatsapp_numbers"
   add_foreign_key "whatsapp_group_messages", "accounts"
   add_foreign_key "whatsapp_group_messages", "offers", column: "product_id"
   add_foreign_key "whatsapp_group_messages", "people", column: "contact_id"
@@ -1896,5 +1975,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_190003) do
   add_foreign_key "whatsapp_groups", "accounts"
   add_foreign_key "whatsapp_messages", "accounts"
   add_foreign_key "whatsapp_messages", "people", column: "contact_id"
+  add_foreign_key "whatsapp_numbers", "accounts"
   add_foreign_key "zero_paper_items", "imports"
 end
