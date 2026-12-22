@@ -1002,8 +1002,12 @@ class ApiService {
     })
   }
 
-  async deleteCreative(id) {
-    return this.request(`/creatives/${id}`, { method: 'DELETE' })
+  async updateCreatives(ids, changes) {
+    return this.request('/creatives/bulk', { method: 'PATCH', body: JSON.stringify({ ids, ...changes }) })
+  }
+
+  async deleteCreatives(ids) {
+    return this.request('/creatives/bulk', { method: 'DELETE', body: JSON.stringify({ ids }) })
   }
 
   async getConversationQuickReplies(conversationId) {

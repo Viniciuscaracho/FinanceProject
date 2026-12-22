@@ -30,7 +30,29 @@ module Api
         head :no_content
       end
 
+      # PATCH /api/v1/creatives/bulk
+      def bulk_update
+        changes = params.permit(:description, :active)
+        return render json: { error: 'Nada para alterar' }, status: :unprocessable_entity if changes.empty?
+
+        Creative.transaction { selected.each { |creative| creative.update!(changes) } }
+        head :no_content
+      rescue ActiveRecord::RecordInvalid => e
+        render json: { error: e.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
+      end
+
+      # DELETE /api/v1/creatives/bulk
+      def bulk_destroy
+        Creative.transaction { selected.each(&:destroy!) }
+        head :no_content
+      end
+
       private
+
+      # Só os da própria conta; ids de outras são ignorados.
+      def selected
+        Current.account.creatives.where(id: params[:ids]).to_a
+      end
 
       def set_creative
         @creative = Current.account.creatives.find(params[:id])

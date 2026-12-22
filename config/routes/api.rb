@@ -50,7 +50,12 @@ namespace :api, defaults: { format: 'json' } do
     resources :quick_replies, only: %i[index create update destroy]
     resources :scheduled_messages, only: %i[index create update destroy]
     # Imagens que a IA anexa às mensagens automáticas
-    resources :creatives, only: %i[index create update destroy]
+    resources :creatives, only: %i[index create update destroy] do
+      collection do
+        patch  :bulk, action: :bulk_update
+        delete :bulk, action: :bulk_destroy
+      end
+    end
 
     # Loja por link (painel da vendedora)
     resource :storefront, only: %i[show update]

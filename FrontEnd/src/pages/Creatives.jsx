@@ -1,136 +1,297 @@
-import { useCallback, useEffect, useState } from 'react'
-import { ImagePlus, Loader2, Pencil, Trash2 } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Check, ImagePlus, Loader2, Pause, Play, TextCursorInput, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useGridSelection } from '@/hooks/useGridSelection'
 import { apiService } from '@/lib/api'
+import { fitImage } from '@/lib/fitImage'
 
 /* Criativos: imagens que a IA anexa às mensagens automáticas quando combinam
  * com o que a cliente disse. */
 
-const EMPTY = { id: null, title: '', description: '', active: true, file: null, preview: null, imageUrl: null }
+const MAX = 50
+// O servidor limita as requisições por IP; um intervalo evita estourar no envio em lote.
+const UPLOAD_GAP_MS = 500
+const ACCEPT = 'image/jpeg,image/png,image/webp'
+const PLACEHOLDER = 'Ex.: quando a cliente perguntar sobre preço ou promoção'
+
+const nameFrom = (file) => file.name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' ').slice(0, 60)
 
 export function Creatives() {
   const [creatives, setCreatives] = useState(null)
-  const [form, setForm] = useState(EMPTY)
-  const [saving, setSaving] = useState(false)
+  const [queue, setQueue] = useState([])
+  const [description, setDescription] = useState('')
+  const [sending, setSending] = useState(null)
+  const [dialog, setDialog] = useState(null)
+  const [busy, setBusy] = useState(false)
 
   const load = useCallback(() => apiService.getCreatives().then(setCreatives).catch((e) => { setCreatives([]); toast.error(e.message) }), [])
-
   useEffect(() => { load() }, [load])
-  useEffect(() => () => { if (form.preview) URL.revokeObjectURL(form.preview) }, [form.preview])
 
-  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
-  const image = form.preview || form.imageUrl
+  const ids = (creatives || []).map((c) => c.id)
+  const selection = useGridSelection(ids)
+  const chosen = (creatives || []).filter((c) => selection.selected.has(c.id))
 
-  const edit = (c) => {
-    setForm({ ...EMPTY, id: c.id, title: c.title, description: c.description, active: c.active, imageUrl: c.image_url })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  // Libera as miniaturas que sobraram ao sair da página.
+  const queueRef = useRef(queue)
+  queueRef.current = queue
+  useEffect(() => () => queueRef.current.forEach((item) => URL.revokeObjectURL(item.preview)), [])
 
-  const pickImage = (e) => {
-    const file = e.target.files?.[0]
+  const pick = (e) => {
+    const files = [...(e.target.files || [])]
     e.target.value = ''
-    if (file) setForm({ ...form, file, preview: URL.createObjectURL(file) })
+    const room = MAX - ids.length - queue.length
+    if (files.length > room) toast.error(`O limite é de ${MAX} criativos: cabem mais ${Math.max(room, 0)}`)
+    setQueue([...queue, ...files.slice(0, Math.max(room, 0)).map((file) => (
+      { key: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, file, title: nameFrom(file), preview: URL.createObjectURL(file) }
+    ))])
   }
 
-  const save = async (e) => {
+  const drop = (item) => {
+    URL.revokeObjectURL(item.preview)
+    setQueue((current) => current.filter((q) => q.key !== item.key))
+  }
+
+  const upload = async (e) => {
     e.preventDefault()
-    if (!image) return toast.error('Envie a imagem do criativo')
+    const items = [...queue]
+    let failed = 0
+    for (const [index, item] of items.entries()) {
+      setSending(`Enviando ${index + 1} de ${items.length}…`)
+      try {
+        const data = new FormData()
+        data.append('title', item.title)
+        data.append('description', description)
+        data.append('active', 'true')
+        data.append('image', await fitImage(item.file))
+        await apiService.saveCreative(null, data)
+        drop(item)
+      } catch (err) {
+        failed += 1
+        setQueue((current) => current.map((q) => (q.key === item.key ? { ...q, error: err.message } : q)))
+      }
+      if (index < items.length - 1) await new Promise((resolve) => setTimeout(resolve, UPLOAD_GAP_MS))
+    }
+    setSending(null)
+    if (failed) toast.error(`${failed} de ${items.length} não foram enviadas. Elas continuam na lista.`)
+    else {
+      setDescription('')
+      toast.success(items.length === 1 ? 'Criativo salvo' : `${items.length} criativos salvos`)
+    }
+    await load()
+  }
 
-    const data = new FormData()
-    data.append('title', form.title)
-    data.append('description', form.description)
-    data.append('active', form.active)
-    if (form.file) data.append('image', form.file)
-
-    setSaving(true)
+  // Roda a ação, avisa e recarrega; fecha o diálogo só se der certo.
+  const run = async (action, message) => {
+    setBusy(true)
     try {
-      await apiService.saveCreative(form.id, data)
-      toast.success('Criativo salvo')
-      setForm(EMPTY)
-      await load()
+      await action()
+      toast.success(message)
+      setDialog(null)
+      selection.clear()
     } catch (err) {
       toast.error(err.message)
     } finally {
-      setSaving(false)
+      await load()
+      setBusy(false)
     }
   }
 
-  const remove = async (c) => {
-    if (!window.confirm(`Apagar o criativo "${c.title}"?`)) return
-    try {
-      await apiService.deleteCreative(c.id)
-      if (form.id === c.id) setForm(EMPTY)
-      await load()
-    } catch (err) {
-      toast.error(err.message)
-    }
+  const setActive = (active) => run(() => apiService.updateCreatives([...selection.selected], { active }), active ? 'Ativados' : 'Pausados')
+
+  const open = (creative, e) => {
+    if (selection.consumeClick()) return
+    if (selection.active) selection.toggle(creative.id, { shift: e.shiftKey })
+    else setDialog({ type: 'edit', ...creative, file: null, preview: null })
   }
+
+  const saveEdit = (e) => {
+    e.preventDefault()
+    const data = new FormData()
+    data.append('title', dialog.title)
+    data.append('description', dialog.description)
+    data.append('active', dialog.active)
+    run(async () => {
+      if (dialog.file) data.append('image', await fitImage(dialog.file))
+      await apiService.saveCreative(dialog.id, data)
+    }, 'Criativo salvo')
+  }
+
+  const count = selection.selected.size
+  const allSelected = count > 0 && count === ids.length
+  const picker = (
+    <input type="file" accept={ACCEPT} multiple className="sr-only" onChange={pick} disabled={!!sending} />
+  )
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-4xl space-y-4" style={{ paddingBottom: selection.active ? 140 : 0 }}>
       <div>
         <h1 className="text-2xl font-bold">Criativos</h1>
-        <p className="text-muted-foreground">
-          Suas imagens de divulgação. Nas mensagens automáticas, a IA escolhe a que combina com o que a cliente disse,
-          ou não envia nenhuma. A mesma imagem não se repete para a cliente em menos de 24 horas.
+        <p className="text-sm text-muted-foreground">
+          Nas mensagens automáticas, a IA envia a imagem que combina com o que a cliente disse, no máximo uma vez por dia cada.
         </p>
       </div>
 
-      <Card>
-        <CardHeader><CardTitle>{form.id ? 'Editar criativo' : 'Novo criativo'}</CardTitle></CardHeader>
-        <CardContent>
-          <form onSubmit={save} className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
-              {image && <img src={image} alt="Imagem do criativo" className="h-24 w-24 rounded-lg border object-cover" />}
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium">
-                <ImagePlus size={14} /> {image ? 'Trocar imagem' : 'Escolher imagem'}
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={pickImage} />
-              </label>
-              <span className="text-xs text-muted-foreground">JPG, PNG ou WebP, de até 5 MB</span>
-            </div>
-            <div>
-              <Label htmlFor="title">Nome</Label>
-              <Input id="title" required maxLength={60} value={form.title} onChange={set('title')} placeholder="Ex.: Promoção de fim de ano" />
-            </div>
-            <div>
-              <Label htmlFor="description">Quando a IA deve usar esta imagem</Label>
-              <Textarea id="description" required rows={3} maxLength={300} value={form.description} onChange={set('description')}
-                placeholder="Ex.: quando a cliente perguntar sobre preço ou promoção" />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="active">Ativo</Label>
-              <Switch id="active" checked={form.active} onCheckedChange={(active) => setForm({ ...form, active })} />
-            </div>
-            <div className="flex gap-2">
-              <Button type="submit" disabled={saving}>{saving ? 'Salvando…' : 'Salvar'}</Button>
-              {(form.id || form.title || image) && <Button type="button" variant="ghost" onClick={() => setForm(EMPTY)}>Limpar</Button>}
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+      <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-4 text-sm font-medium focus-within:ring-2 focus-within:ring-accent">
+        <ImagePlus size={18} /> Adicionar imagens (pode escolher várias)
+        {picker}
+      </label>
+
+      {queue.length > 0 && (
+        <form onSubmit={upload} className="space-y-3 rounded-xl border p-3">
+          <ul className="space-y-2">
+            {queue.map((item) => (
+              <li key={item.key} className="flex items-center gap-2">
+                <img src={item.preview} alt="" className="h-14 w-14 shrink-0 rounded-lg border object-cover" />
+                <div className="min-w-0 flex-1">
+                  <Input required maxLength={60} aria-label="Nome do criativo" value={item.title} disabled={!!sending}
+                    onChange={(e) => setQueue(queue.map((q) => (q.key === item.key ? { ...q, title: e.target.value } : q)))} />
+                  {item.error && <p className="text-xs text-danger">{item.error}</p>}
+                </div>
+                <Button type="button" variant="ghost" size="icon" aria-label={`Tirar ${item.title} da lista`} disabled={!!sending} onClick={() => drop(item)}><X size={16} /></Button>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <Label htmlFor="batch-description">Quando a IA deve usar {queue.length === 1 ? 'esta imagem' : 'estas imagens'}</Label>
+            <Textarea id="batch-description" required rows={3} maxLength={300} value={description} placeholder={PLACEHOLDER}
+              onChange={(e) => setDescription(e.target.value)} disabled={!!sending} />
+          </div>
+          <Button type="submit" className="w-full sm:w-auto" disabled={!!sending}>
+            {sending || (queue.length === 1 ? 'Salvar criativo' : `Salvar ${queue.length} criativos`)}
+          </Button>
+        </form>
+      )}
 
       {creatives === null && <div className="flex justify-center p-6"><Loader2 className="animate-spin" /></div>}
       {creatives?.length === 0 && <p className="text-sm text-muted-foreground">Nenhum criativo cadastrado ainda.</p>}
-      {creatives?.map((c) => (
-        <Card key={c.id}>
-          <CardContent className="flex gap-3 pt-6">
-            {c.image_url && <img src={c.image_url} alt={c.title} className="h-20 w-20 shrink-0 rounded-lg border object-cover" />}
-            <div className="min-w-0 flex-1">
-              <strong>{c.title}</strong>
-              <p className="text-sm">{c.description}</p>
-              {!c.active && <p className="text-xs text-muted-foreground">Pausado: a IA não envia</p>}
+
+      {ids.length > 0 && (
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">
+            {selection.active ? 'Toque para marcar' : `${ids.length} de ${MAX} · segure uma imagem para selecionar várias`}
+          </p>
+          <Button variant="outline" size="sm" onClick={selection.active ? selection.clear : selection.start}>
+            {selection.active ? 'Cancelar' : 'Selecionar'}
+          </Button>
+        </div>
+      )}
+
+      <ul ref={selection.gridRef} className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+        {creatives?.map((c) => {
+          const marked = selection.selected.has(c.id)
+          return (
+            <li key={c.id} data-select-id={c.id} className="group relative select-none" style={{ WebkitTouchCallout: 'none' }}>
+              <button type="button" onClick={(e) => open(c, e)} aria-label={`${selection.active ? 'Marcar' : 'Editar'} ${c.title}`}
+                className={`block w-full overflow-hidden rounded-xl border text-left ${marked ? 'ring-2 ring-accent' : ''}`}>
+                <img src={c.image_url} alt="" draggable={false}
+                  className={`pointer-events-none aspect-square w-full object-cover transition-transform ${marked ? 'scale-90 rounded-lg' : ''} ${c.active ? '' : 'opacity-50'}`} />
+                <span className="block truncate px-2 pt-1 text-sm font-medium">{c.title}</span>
+                <span className="block truncate px-2 pb-2 text-xs text-muted-foreground">{c.active ? c.description : 'Pausado'}</span>
+              </button>
+              <button type="button" role="checkbox" aria-checked={marked} aria-label={`Selecionar ${c.title}`}
+                onClick={(e) => { if (!selection.consumeClick()) selection.toggle(c.id, { shift: e.shiftKey }) }}
+                className={`absolute left-1 top-1 flex h-11 w-11 items-center justify-center transition-opacity focus-visible:opacity-100 ${selection.active ? '' : 'opacity-0 group-hover:opacity-100'}`}>
+                <span className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-white shadow ${marked ? 'bg-accent text-white' : 'bg-black/30'}`}>
+                  {marked && <Check size={14} />}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+
+      {selection.active && (
+        <div role="toolbar" aria-label="Ações da seleção"
+          className="fixed inset-x-2 bottom-[calc(68px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl rounded-2xl border bg-surface p-2 shadow-lg md:bottom-4">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <strong className="text-sm" aria-live="polite">{count} {count === 1 ? 'selecionado' : 'selecionados'}</strong>
+            <div className="flex">
+              <Button variant="ghost" size="sm" onClick={allSelected ? selection.clear : selection.selectAll}>
+                {allSelected ? 'Desmarcar todos' : 'Selecionar todos'}
+              </Button>
+              <Button variant="ghost" size="icon" aria-label="Sair da seleção" onClick={selection.clear}><X size={16} /></Button>
             </div>
-            <Button variant="ghost" size="icon" aria-label={`Editar ${c.title}`} onClick={() => edit(c)}><Pencil size={14} /></Button>
-            <Button variant="ghost" size="icon" aria-label={`Apagar ${c.title}`} onClick={() => remove(c)}><Trash2 size={14} /></Button>
-          </CardContent>
-        </Card>
-      ))}
+          </div>
+          <div className="grid grid-cols-4 gap-1">
+            {[
+              { label: 'Ativar', icon: <Play size={18} />, onClick: () => setActive(true) },
+              { label: 'Pausar', icon: <Pause size={18} />, onClick: () => setActive(false) },
+              { label: 'Descrição', icon: <TextCursorInput size={18} />, onClick: () => setDialog({ type: 'describe', description: '' }) },
+              { label: 'Apagar', icon: <Trash2 size={18} />, onClick: () => setDialog({ type: 'delete' }), danger: true },
+            ].map(({ label, icon, onClick, danger }) => (
+              <button key={label} type="button" onClick={onClick} disabled={!count || busy}
+                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium disabled:opacity-40 ${danger ? 'text-danger' : ''}`}>
+                {icon} {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <Dialog open={!!dialog} onOpenChange={(value) => { if (!value && !busy) setDialog(null) }}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          {dialog?.type === 'delete' && (
+            <>
+              <DialogHeader>
+                <DialogTitle>Apagar {count === 1 ? '1 criativo' : `${count} criativos`}?</DialogTitle>
+                <DialogDescription>{chosen.slice(0, 5).map((c) => c.title).join(', ')}{count > 5 ? ` e mais ${count - 5}` : ''}. Não dá para desfazer.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setDialog(null)} disabled={busy}>Cancelar</Button>
+                <Button variant="destructive" disabled={busy} onClick={() => run(() => apiService.deleteCreatives([...selection.selected]), 'Apagados')}>Apagar</Button>
+              </DialogFooter>
+            </>
+          )}
+
+          {dialog?.type === 'describe' && (
+            <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => apiService.updateCreatives([...selection.selected], { description: dialog.description }), 'Descrição alterada') }}>
+              <DialogHeader>
+                <DialogTitle>Quando a IA deve usar</DialogTitle>
+                <DialogDescription>Substitui a descrição de {count === 1 ? '1 criativo' : `${count} criativos`}.</DialogDescription>
+              </DialogHeader>
+              <Textarea aria-label="Nova descrição" required rows={3} maxLength={300} value={dialog.description} placeholder={PLACEHOLDER}
+                onChange={(e) => setDialog({ ...dialog, description: e.target.value })} />
+              <DialogFooter><Button type="submit" disabled={busy}>Salvar</Button></DialogFooter>
+            </form>
+          )}
+
+          {dialog?.type === 'edit' && (
+            <form className="space-y-3" onSubmit={saveEdit}>
+              <DialogHeader>
+                <DialogTitle>Editar criativo</DialogTitle>
+                <DialogDescription className="sr-only">Nome, imagem e quando a IA deve usar</DialogDescription>
+              </DialogHeader>
+              <img src={dialog.preview || dialog.image_url} alt={dialog.title} className="mx-auto max-h-48 rounded-lg border object-contain" />
+              <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border text-sm font-medium">
+                <ImagePlus size={14} /> Trocar imagem
+                <input type="file" accept={ACCEPT} className="sr-only" onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (file) setDialog({ ...dialog, file, preview: URL.createObjectURL(file) })
+                }} />
+              </label>
+              <div>
+                <Label htmlFor="title">Nome</Label>
+                <Input id="title" required maxLength={60} value={dialog.title} onChange={(e) => setDialog({ ...dialog, title: e.target.value })} />
+              </div>
+              <div>
+                <Label htmlFor="description">Quando a IA deve usar esta imagem</Label>
+                <Textarea id="description" required rows={3} maxLength={300} value={dialog.description} onChange={(e) => setDialog({ ...dialog, description: e.target.value })} />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="active">Ativo</Label>
+                <Switch id="active" checked={dialog.active} onCheckedChange={(active) => setDialog({ ...dialog, active })} />
+              </div>
+              <DialogFooter><Button type="submit" disabled={busy}>Salvar</Button></DialogFooter>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
