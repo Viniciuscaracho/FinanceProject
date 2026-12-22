@@ -39,17 +39,6 @@ module WhatsApp
       assert_equal [[@delivery], 'keywords'], [result.replies, result.source]
     end
 
-    test 'stays out of a conversation about restricted medicine, including follow-ups' do
-      Coaching::AnthropicClient.any_instance.expects(:chat).never
-      say('vocês têm tirzepatida?', at: 3.minutes.ago)
-      say('sim', from_me: true, at: 2.minutes.ago)
-      say('e qual o prazo?')
-
-      result = run_agent
-
-      assert_equal [[], 'blocked'], [result.replies, result.source]
-    end
-
     test 'does nothing when there is no open question' do
       Coaching::AnthropicClient.any_instance.expects(:chat).never
       say('qual o prazo?', at: 2.minutes.ago)

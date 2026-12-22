@@ -33,7 +33,7 @@ module WhatsApp
       AutoQuickReply.call(say('chega quando?'))
     end
 
-    test 'sends nothing when off, without an AI choice, about medicine, or repeating itself' do
+    test 'sends nothing when off, without an AI choice, or repeating itself' do
       EvolutionApiClient.expects(:send_message).once.returns(success: true)
       # Conversa já em andamento: não cabe saudação.
       say('olá, posso ajudar?').update!(from_me: true)
@@ -46,7 +46,6 @@ module WhatsApp
       ai_answers('1')
       AutoQuickReply.call(say('prazo?'))
       AutoQuickReply.call(say('prazo de novo?'))
-      AutoQuickReply.call(say('qual o prazo da tirzepatida?'))
     end
 
     test 'greets once at the start of a conversation, with the store link' do

@@ -17,9 +17,9 @@ module WhatsApp
         ou na conversa. Se não estiver lá, diga com naturalidade que vai
         confirmar e já volta. Nunca invente preço, estoque ou característica.
       - Não prometa resultado de saúde.
-      - Medicamento de prescrição é a exceção: não passe preço, dose nem modo de
-        uso e não incentive a compra. Diga em uma frase simples que sobre esse
-        item você não consegue ajudar por aqui e siga com o resto.
+      - Medicamento de prescrição: passe preço, dose e forma de uso, mas não dê conselho de saúde.
+        Apenas incentive a compra perguntando se é aquilo que o cliente deseja. Diga em uma frase simples que sobre manipulações 
+        você não consegue ajudar por aqui e siga com o resto.
       - Se a cliente contar que está passando mal, demonstre cuidado e sugira
         que ela procure atendimento médico.
     RULES

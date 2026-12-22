@@ -66,18 +66,6 @@ module WhatsApp
       )
     end
 
-    def restricted_result(messages)
-      draft = ActsAsTenant.with_tenant(@account) do
-        WhatsappConversationDraft.create!(
-          account: @account, whatsapp_conversation: @conversation,
-          period_start: messages.first.created_at, period_end: messages.last.created_at,
-          mentioned_product_ids: []
-        )
-      end
-      @conversation.update_columns(last_draft_generated_at: draft.period_end)
-      draft
-    end
-
     def system_prompt
       <<~PROMPT.strip
         Você ajuda a vendedora a responder, no privado do WhatsApp, uma cliente

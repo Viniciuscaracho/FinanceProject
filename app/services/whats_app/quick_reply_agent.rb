@@ -8,10 +8,6 @@ module WhatsApp
   class QuickReplyAgent
     Result = Struct.new(:replies, :source, keyword_init: true)
 
-    # Janela da conversa em que um assunto restrito desliga o agente, mesmo que
-    # a pergunta atual não cite o nome ("e qual a dose?").
-    CONTEXT_MESSAGES = 30
-
     SYSTEM = <<~PROMPT
       Você escolhe qual resposta pronta de uma loja responde a pergunta de uma cliente.
       Responda SOMENTE com o número da resposta, ou NENHUMA.
@@ -44,10 +40,6 @@ module WhatsApp
 
     def messages
       @conversation.whatsapp_conversation_messages
-    end
-
-    def recent_texts
-      messages.order(created_at: :desc).limit(CONTEXT_MESSAGES).pluck(:body)
     end
 
     def unanswered_texts

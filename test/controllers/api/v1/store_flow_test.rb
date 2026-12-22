@@ -19,9 +19,7 @@ module Api
       # ── vitrine ───────────────────────────────────────────────────────────
 
       test 'shows only what can be sold, without cost or stock numbers' do
-        product('Tirzepatida 5mg', price: 76_000)
         product('Sem preço', price: 0)
-        product('Caneta', price: 1000).update!(description: 'semaglutida')
 
         get '/api/v1/public/stores/loja-da-ana'
 
@@ -55,9 +53,8 @@ module Api
       test 'refuses more than the stock, hidden products and another accounts products' do
         _, other = register_user
         foreign = other.products.create!(name: 'Bolsa', selling_price_cents: 100, enabled: 't')
-        restricted = product('Ozempic', price: 90_000)
 
-        [[@shirt.id, 4], [@shirt.id, 0], [foreign.id, 1], [restricted.id, 1]].each do |id, quantity|
+        [[@shirt.id, 4], [@shirt.id, 0], [foreign.id, 1]].each do |id, quantity|
           assert_no_difference 'StoreOrder.unscoped.count' do
             place([{ product_id: id, quantity: quantity }])
           end
@@ -152,12 +149,8 @@ module Api
         assert_match(/\A[a-z0-9-]{3,40}\z/, response.parsed_body['slug'])
       end
 
-      test 'a store cannot open without pix key or advertise restricted medicines' do
+      test 'a store cannot open without pix key' do
         put '/api/v1/storefront', params: { storefront: { pix_key: '' } }, headers: @headers, as: :json
-        assert_response :unprocessable_entity
-
-        put '/api/v1/storefront', params: { storefront: { description: 'Tirzepatida pronta entrega' } },
-                                  headers: @headers, as: :json
         assert_response :unprocessable_entity
       end
 
