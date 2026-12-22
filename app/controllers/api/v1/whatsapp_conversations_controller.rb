@@ -136,7 +136,6 @@ module Api
       delegate :official_number, :last_inbound_message, :cloud_message?, :within_allowed_hours?, to: :sender
 
       def image_send_error(product)
-        return 'Produto não permitido para venda pela plataforma' if WhatsApp::RestrictedProducts.product?(product)
         return 'Produto sem foto' unless product.image.attached?
         return 'Fora do horário permitido para envio automático' unless within_allowed_hours?
 

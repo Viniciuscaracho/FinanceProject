@@ -70,7 +70,6 @@ module WhatsApp
       draft = ActsAsTenant.with_tenant(@account) do
         WhatsappConversationDraft.create!(
           account: @account, whatsapp_conversation: @conversation,
-          draft_text: RestrictedProducts.reply_for(messages.map(&:body)), messages_count: messages.size,
           period_start: messages.first.created_at, period_end: messages.last.created_at,
           mentioned_product_ids: []
         )
