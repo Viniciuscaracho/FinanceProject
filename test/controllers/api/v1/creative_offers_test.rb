@@ -47,6 +47,20 @@ module Api
         assert_equal [[nil, 3900], [3500, nil]], found.map { |p| p.values_at(:selling_price_cents, :promo_price_cents) }
       end
 
+      test 'uses the catalog product the AI points to, unless dose or quantity differ' do
+        ampoules = @account.products.create!(name: 'T.G. 15mg - 4 ampolas', selling_price_cents: 76_999, enabled: 't')
+        dose = @account.products.create!(name: 'Synedica 5mg - dose na seringa', selling_price_cents: 8000, enabled: 't')
+        ::Coaching::AnthropicClient.any_instance.stubs(:chat).returns({ produtos: [
+          { nome: 'TG - 4 Ampolas 15 mg/0,5mL', catalogo: ampoules.name },
+          { nome: 'Synedica 2,5 mg', catalogo: dose.name },
+          { nome: 'Boné', catalogo: 'não existe' }
+        ] }.to_json)
+
+        found = Store::CreativeReader.call(account: @account, bytes: PNG, mime_type: 'image/png')[:products]
+
+        assert_equal [ampoules.id, nil, nil], found.map { |p| p[:product_id] }
+      end
+
       test 'imports confirmed items, updating by name instead of duplicating' do
         assert_difference 'Product.unscoped.count', 1 do
           import([{ name: 'camiseta azul', promo_price_cents: 3990, promo_ends_on: @tomorrow },
