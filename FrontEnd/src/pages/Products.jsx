@@ -342,7 +342,8 @@ export function Products() {
 
       {selection.active && (
         <div role="toolbar" aria-label="Ações da seleção"
-          className="fixed inset-x-2 bottom-[calc(68px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 rounded-2xl border bg-surface p-2 shadow-lg md:bottom-4">
+          className="fixed inset-x-2 bottom-[calc(68px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 rounded-2xl border bg-surface p-2 shadow-lg md:bottom-4"
+          style={{ maxWidth: '36rem', marginInline: 'auto' }}>
           <strong className="px-1 text-sm" aria-live="polite">{count} {count === 1 ? 'selecionado' : 'selecionados'}</strong>
           <div className="flex gap-1">
             <Button variant="ghost" size="sm" onClick={allSelected ? selection.clear : selection.selectAll}>
