@@ -181,8 +181,11 @@ export function Creatives() {
     <input type="file" accept={ACCEPT} multiple className="sr-only" onChange={pick} disabled={!!sending} />
   )
 
+  // Salvar fica fixo no rodapé enquanto há imagens na fila; some quando outra barra ou janela está na frente.
+  const saveBar = queue.length > 0 && !selection.active && !dialog
+
   return (
-    <div className="mx-auto max-w-4xl space-y-4" style={{ paddingBottom: selection.active ? 140 : 0 }}>
+    <div className="mx-auto max-w-4xl space-y-4" style={{ paddingBottom: selection.active ? 140 : saveBar ? 88 : 0 }}>
       <div>
         <h1 className="text-2xl font-bold">Criativos</h1>
         <p className="text-sm text-muted-foreground">
@@ -203,9 +206,16 @@ export function Creatives() {
                 onChange={(changes) => patch(item.key, changes)} onRemove={() => drop(item)} />
             ))}
           </ul>
-          <Button type="submit" className="w-full sm:w-auto" disabled={!!sending || stillReading}>
-            {sending || (stillReading ? 'Lendo imagens…' : `Confirmar e salvar ${queue.length === 1 ? '' : queue.length}`.trim())}
-          </Button>
+          {/* As margens laterais repetem as do <main>, para o botão alinhar com o conteúdo. */}
+          {saveBar && (
+            <div className="fixed bottom-[calc(68px+env(safe-area-inset-bottom))] left-[calc(var(--sidebar-w,0px)+8px)] right-[8px] z-[60] md:bottom-4 md:left-[calc(var(--sidebar-w,0px)+16px)] md:right-[16px]">
+              <div className="mx-auto max-w-4xl rounded-2xl border bg-surface p-2 shadow-lg">
+                <Button type="submit" variant="primary" className="w-full" disabled={!!sending || stillReading}>
+                  {sending || (stillReading ? 'Lendo imagens…' : `Confirmar e salvar ${queue.length === 1 ? '' : queue.length}`.trim())}
+                </Button>
+              </div>
+            </div>
+          )}
         </form>
       )}
 
@@ -332,7 +342,9 @@ export function Creatives() {
                 <Label htmlFor="active">Ativo</Label>
                 <Switch id="active" checked={dialog.active} onCheckedChange={(active) => setDialog({ ...dialog, active })} />
               </div>
-              <DialogFooter><Button type="submit" disabled={busy}>Salvar</Button></DialogFooter>
+              <div className="sticky -bottom-4 -mx-4 -mb-4 border-t bg-card px-4 py-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6" style={{ maxWidth: 'none' }}>
+                <DialogFooter className="m-0 border-0 p-0"><Button type="submit" variant="primary" disabled={busy}>Salvar</Button></DialogFooter>
+              </div>
             </form>
           )}
         </DialogContent>
