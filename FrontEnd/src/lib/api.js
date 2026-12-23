@@ -1002,6 +1002,17 @@ class ApiService {
     })
   }
 
+  async analyzeCreative(data) {
+    const token = localStorage.getItem('auth_token')
+    return this.request('/creatives/analyze', {
+      method: 'POST', body: data, headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+  }
+
+  async importProducts(creativeId, items) {
+    return this.request('/products/import', { method: 'POST', body: JSON.stringify({ creative_id: creativeId, items }) })
+  }
+
   async updateCreatives(ids, changes) {
     return this.request('/creatives/bulk', { method: 'PATCH', body: JSON.stringify({ ids, ...changes }) })
   }

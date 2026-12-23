@@ -1,3 +1,4 @@
+import { shortDate } from '@/lib/offers'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -50,6 +51,18 @@ function Sheet({ title, onClose, children }) {
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  )
+}
+
+// Em promoção, mostra o preço normal riscado e até quando vale.
+function Price({ product }) {
+  if (!product.regular_price_cents) return brl(product.price_cents)
+  return (
+    <>
+      <s className="mr-2 font-normal text-slate-400">{brl(product.regular_price_cents)}</s>
+      <span className="text-emerald-700">{brl(product.price_cents)}</span>
+      <span className="block text-xs font-normal text-slate-500">até {shortDate(product.promo_ends_on)}</span>
+    </>
   )
 }
 
@@ -144,7 +157,7 @@ export function PublicStore() {
                   <span className="line-clamp-2 font-semibold">{p.name}</span>
                   {p.description && <span className="mt-1 line-clamp-2 text-sm text-slate-500">{p.description}</span>}
                   <span className="mt-auto pt-2 font-bold">
-                    {p.sold_out ? <span className="text-slate-400">Esgotado</span> : brl(p.price_cents)}
+                    {p.sold_out ? <span className="text-slate-400">Esgotado</span> : <Price product={p} />}
                   </span>
                 </span>
                 <span className={`relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 ${p.sold_out ? 'opacity-50' : ''}`}>
@@ -194,7 +207,7 @@ export function PublicStore() {
           )}
           <div className="space-y-3 p-4">
             {detail.product.description && <p className="whitespace-pre-line text-slate-600">{detail.product.description}</p>}
-            <p className="text-lg font-bold">{brl(detail.product.price_cents)}</p>
+            <p className="text-lg font-bold"><Price product={detail.product} /></p>
             <a className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700" target="_blank" rel="noreferrer"
                href={waLink(store.whatsapp_phone, `Oi! Tenho uma dúvida sobre: ${detail.product.name}`)}>
               <MessageCircle size={16} /> Perguntar sobre este produto

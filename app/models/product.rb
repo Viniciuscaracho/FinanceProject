@@ -54,7 +54,24 @@ class Product < Offer
   validates :cost_price_cents, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 999_999_999_999 }, allow_blank: true
   validates :selling_price_cents, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 999_999_999_999 }, allow_blank: true
 
+  validate :valid_promotion
+
   scope :in_stock, -> { where('stock_quantity > 0') }
+
+  # A validade é o dia inteiro, no horário de Brasília.
+  def self.today
+    Time.current.in_time_zone('America/Sao_Paulo').to_date
+  end
+
+  def promo_active?
+    promo_price_cents.to_i.positive? && promo_ends_on.present? && promo_ends_on >= self.class.today &&
+      promo_price_cents < selling_price_cents
+  end
+
+  # O preço que vale agora: loja, pedidos e IA usam este.
+  def current_price_cents
+    promo_active? ? promo_price_cents : selling_price_cents
+  end
 
   def selling_price_cents=(value)
     super(TransactionsHelper.parse_str_to_cents(value: value.presence || 0))
@@ -62,5 +79,21 @@ class Product < Offer
 
   def keywords=(value)
     super(Array(value).map { |k| k.to_s.strip.downcase }.reject(&:blank?).uniq)
+  end
+
+  private
+
+  # Só confere quando a promoção muda, para uma promoção antiga não travar a edição.
+  def valid_promotion
+    return unless will_save_change_to_promo_price_cents? || will_save_change_to_promo_ends_on?
+    return if promo_price_cents.blank? && promo_ends_on.blank?
+
+    if promo_price_cents.to_i <= 0 || promo_ends_on.blank?
+      errors.add(:base, 'A promoção precisa de preço e data de validade')
+    elsif promo_price_cents >= selling_price_cents.to_i
+      errors.add(:base, 'O preço promocional precisa ser menor que o preço normal')
+    elsif promo_ends_on < self.class.today
+      errors.add(:base, 'A validade da promoção já passou')
+    end
   end
 end

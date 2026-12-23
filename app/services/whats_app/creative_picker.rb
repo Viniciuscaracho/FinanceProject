@@ -44,6 +44,7 @@ module WhatsApp
                           .pluck(Arel.sql("raw ->> 'creative_id'")).compact.map(&:to_i)
 
       Creative.where(account_id: @conversation.account_id, active: true)
+              .where('ends_on IS NULL OR ends_on >= ?', Product.today)
               .where.not(id: sent).with_attached_image.order(:title).to_a
     end
 

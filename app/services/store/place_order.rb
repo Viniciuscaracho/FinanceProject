@@ -27,7 +27,7 @@ module Store
           return Result.new(error: "#{product.name}: restam #{[product.stock_quantity, 0].max} em estoque")
         end
 
-        { product_id: product.id, name: product.name, quantity: quantity, unit_price_cents: product.selling_price_cents }
+        { product_id: product.id, name: product.name, quantity: quantity, unit_price_cents: product.current_price_cents }
       end
 
       order = StoreOrder.new(

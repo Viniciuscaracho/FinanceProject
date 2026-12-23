@@ -47,6 +47,18 @@ module Api
         head :no_content
       end
 
+      # POST /api/v1/products/import
+      # Cadastra ou atualiza os produtos revisados pela vendedora na leitura de um criativo.
+      def import
+        items = params.permit(items: %i[product_id name selling_price_cents promo_price_cents promo_ends_on])[:items]
+        creative = current_account.creatives.find_by(id: params[:creative_id])
+
+        saved = ::Store::ImportProducts.call(account: current_account, items: Array(items), creative: creative)
+        render json: saved.map { |p| product_json(p) }
+      rescue ActiveRecord::RecordInvalid => e
+        render json: { error: "#{e.record.try(:name)}: #{e.record.errors.full_messages.to_sentence}" }, status: :unprocessable_entity
+      end
+
       # PATCH /api/v1/products/:id/upload_image
       def upload_image
         return render json: { error: 'Nenhuma imagem enviada' }, status: :unprocessable_entity unless params[:image].present?
@@ -73,7 +85,7 @@ module Api
         params.require(:product).permit(
           :name, :description, :unit, :internal_code,
           :cost_price_cents, :selling_price_cents, :currency,
-          :stock_quantity, :auto_reply_text,
+          :stock_quantity, :auto_reply_text, :promo_price_cents, :promo_ends_on,
           keywords: []
         )
       end
@@ -97,6 +109,9 @@ module Api
             currency:  product.currency,
             formatted: Money.new(product.selling_price_cents, product.currency).format
           },
+          promo_price_cents: product.promo_price_cents,
+          promo_ends_on:     product.promo_ends_on,
+          promo_active:      product.promo_active?,
           image_url:  image_url_for(product),
           enabled:    product.enabled == 't',
           created_at: product.created_at.iso8601,

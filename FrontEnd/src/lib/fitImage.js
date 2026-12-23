@@ -1,12 +1,9 @@
 // Fotos de celular passam fácil dos 5 MB aceitos: reduz antes de enviar.
-const MAX_BYTES = 5 * 1024 * 1024
-const MAX_SIDE = 2048
-
-export async function fitImage(file) {
-  if (file.size <= MAX_BYTES) return file
+export async function fitImage(file, { maxBytes = 5 * 1024 * 1024, maxSide = 2048 } = {}) {
+  if (file.size <= maxBytes) return file
 
   const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(bitmap.width * scale)
   canvas.height = Math.round(bitmap.height * scale)

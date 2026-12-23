@@ -31,11 +31,19 @@ module WhatsApp
     end
 
     def self.line(product)
-      price = product.selling_price_cents.positive? ? Money.new(product.selling_price_cents, product.currency).format : 'não informado'
+      price = product.selling_price_cents.positive? ? money(product.current_price_cents, product) : 'não informado'
+      if product.promo_active?
+        price += " em promoção até #{product.promo_ends_on.strftime('%d/%m')}, normal #{money(product.selling_price_cents, product)}"
+      end
       stock = product.stock_quantity.nil? ? 'não controlado' : product.stock_quantity
       details = [product.auto_reply_text, product.description].map { |t| t.to_s.squish.presence }.compact.uniq.join(' ')
       "- #{product.name} (preço: #{price}; estoque: #{stock})#{": #{details}" if details.present?}"
     end
     private_class_method :line
+
+    def self.money(cents, product)
+      Money.new(cents, product.currency).format
+    end
+    private_class_method :money
   end
 end

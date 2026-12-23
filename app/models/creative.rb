@@ -7,6 +7,7 @@
 #  id          :bigint           not null, primary key
 #  active      :boolean          default(TRUE), not null
 #  description :text             not null
+#  ends_on     :date
 #  title       :string           not null
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
@@ -35,6 +36,11 @@ class Creative < ApplicationRecord
   validates :description, presence: true, length: { maximum: 300 }
   validate :has_image
   validate :account_limit, on: :create
+
+  # Anúncio de promoção que acabou não pode mais ser enviado.
+  def expired?
+    ends_on.present? && ends_on < Product.today
+  end
 
   private
 

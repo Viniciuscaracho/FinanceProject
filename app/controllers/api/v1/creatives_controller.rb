@@ -30,6 +30,20 @@ module Api
         head :no_content
       end
 
+      # POST /api/v1/creatives/analyze
+      # A IA lê a imagem e sugere nome, uso, produtos e preços. Não grava nada.
+      def analyze
+        file = params[:image]
+        error = file.present? ? image_error(file) : 'Envie uma imagem'
+        return render json: { error: error }, status: :unprocessable_entity if error
+
+        file.tempfile.rewind
+        result = ::Store::CreativeReader.call(account: Current.account, bytes: file.tempfile.read, mime_type: @image_type)
+        return render json: { error: 'A IA não conseguiu ler a imagem' }, status: :unprocessable_entity unless result
+
+        render json: result
+      end
+
       # PATCH /api/v1/creatives/bulk
       def bulk_update
         changes = params.permit(:description, :active)
@@ -63,7 +77,7 @@ module Api
         error = image_error(file) if file.present?
         return render json: { error: error }, status: :unprocessable_entity if error
 
-        creative.assign_attributes(params.permit(:title, :description, :active))
+        creative.assign_attributes(params.permit(:title, :description, :active, :ends_on))
         unless save_with_image(creative, file)
           return render json: { error: creative.errors.full_messages.to_sentence }, status: :unprocessable_entity
         end
@@ -77,6 +91,8 @@ module Api
           title:       creative.title,
           description: creative.description,
           active:      creative.active,
+          ends_on:     creative.ends_on,
+          expired:     creative.expired?,
           image_url:   (rails_blob_path(creative.image, only_path: true) if creative.image.attached?)
         }
       end

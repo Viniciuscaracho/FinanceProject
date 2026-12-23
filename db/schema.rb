@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_22_180000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_23_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "fuzzystrmatch"
   enable_extension "pg_trgm"
@@ -544,6 +544,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_180000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "ends_on"
     t.index ["account_id"], name: "index_creatives_on_account_id"
   end
 
@@ -951,6 +952,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_180000) do
     t.integer "stock_quantity"
     t.string "keywords", default: [], null: false, array: true
     t.text "auto_reply_text"
+    t.bigint "promo_price_cents"
+    t.date "promo_ends_on"
     t.index ["account_id", "discarded_at"], name: "index_offers_on_account_id_and_discarded_at"
     t.index ["account_id", "enabled"], name: "index_offers_on_account_id_and_enabled"
     t.index ["account_id", "internal_code"], name: "index_offers_on_account_id_and_internal_code"

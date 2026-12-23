@@ -7,12 +7,15 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { UploadItem } from '@/components/creatives/UploadItem'
 import { useGridSelection } from '@/hooks/useGridSelection'
 import { apiService } from '@/lib/api'
 import { fitImage } from '@/lib/fitImage'
+import { fromCents, shortDate, toCents } from '@/lib/offers'
 
 /* Criativos: imagens que a IA anexa às mensagens automáticas quando combinam
- * com o que a cliente disse. */
+ * com o que a cliente disse. No envio, a IA lê cada imagem e sugere o cadastro
+ * e os produtos com preço; nada é gravado antes de a vendedora confirmar. */
 
 const MAX = 50
 // O servidor limita as requisições por IP; um intervalo evita estourar no envio em lote.
@@ -21,17 +24,29 @@ const ACCEPT = 'image/jpeg,image/png,image/webp'
 const PLACEHOLDER = 'Ex.: quando a cliente perguntar sobre preço ou promoção'
 
 const nameFrom = (file) => file.name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' ').slice(0, 60)
+const wait = () => new Promise((resolve) => setTimeout(resolve, UPLOAD_GAP_MS))
+
+const suggestedProduct = (p) => ({
+  include: true, productId: p.product_id, name: p.name,
+  price: fromCents(p.selling_price_cents), promo: fromCents(p.promo_price_cents), endsOn: p.promo_ends_on || '',
+})
+
+const importItem = (p) => ({
+  product_id: p.productId, name: p.name, selling_price_cents: toCents(p.price),
+  promo_price_cents: toCents(p.promo), promo_ends_on: p.promo ? p.endsOn : null,
+})
 
 export function Creatives() {
   const [creatives, setCreatives] = useState(null)
   const [queue, setQueue] = useState([])
-  const [description, setDescription] = useState('')
+  const [catalog, setCatalog] = useState([])
   const [sending, setSending] = useState(null)
   const [dialog, setDialog] = useState(null)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(() => apiService.getCreatives().then(setCreatives).catch((e) => { setCreatives([]); toast.error(e.message) }), [])
-  useEffect(() => { load() }, [load])
+  const loadCatalog = useCallback(() => apiService.getProducts().then((list) => setCatalog(list || [])).catch(() => {}), [])
+  useEffect(() => { load(); loadCatalog() }, [load, loadCatalog])
 
   const ids = (creatives || []).map((c) => c.id)
   const selection = useGridSelection(ids)
@@ -42,14 +57,45 @@ export function Creatives() {
   queueRef.current = queue
   useEffect(() => () => queueRef.current.forEach((item) => URL.revokeObjectURL(item.preview)), [])
 
+  const patch = (key, changes) => setQueue((current) => current.map((q) => (q.key === key ? { ...q, ...changes } : q)))
+
+  // Uma leitura por vez, para não estourar o limite de requisições.
+  const reading = useRef(Promise.resolve())
+  const read = (item) => {
+    reading.current = reading.current.then(async () => {
+      if (!queueRef.current.some((q) => q.key === item.key)) return // tirada da lista
+      try {
+        const data = new FormData()
+        data.append('image', await fitImage(item.file, { maxBytes: 1.5 * 1024 * 1024, maxSide: 1568 }))
+        const found = await apiService.analyzeCreative(data)
+        // O que a vendedora já digitou não é sobrescrito.
+        setQueue((current) => current.map((q) => (q.key !== item.key ? q : {
+          ...q,
+          reading: false,
+          title: q.typedTitle ? q.title : found.title || q.title,
+          description: q.description || found.description || '',
+          endsOn: q.endsOn || found.ends_on || '',
+          products: (found.products || []).map(suggestedProduct),
+        })))
+      } catch (err) {
+        patch(item.key, { reading: false, notice: `${err.message}. Preencha à mão.` })
+      }
+      await wait()
+    })
+  }
+
   const pick = (e) => {
     const files = [...(e.target.files || [])]
     e.target.value = ''
     const room = MAX - ids.length - queue.length
     if (files.length > room) toast.error(`O limite é de ${MAX} criativos: cabem mais ${Math.max(room, 0)}`)
-    setQueue([...queue, ...files.slice(0, Math.max(room, 0)).map((file) => (
-      { key: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, file, title: nameFrom(file), preview: URL.createObjectURL(file) }
-    ))])
+    const items = files.slice(0, Math.max(room, 0)).map((file) => ({
+      key: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, file, preview: URL.createObjectURL(file),
+      title: nameFrom(file), description: '', endsOn: '', products: [], reading: true,
+    }))
+    setQueue((current) => [...current, ...items])
+    queueRef.current = [...queueRef.current, ...items]
+    items.forEach(read)
   }
 
   const drop = (item) => {
@@ -63,28 +109,34 @@ export function Creatives() {
     let failed = 0
     for (const [index, item] of items.entries()) {
       setSending(`Enviando ${index + 1} de ${items.length}…`)
+      let savedId = item.savedId
       try {
-        const data = new FormData()
-        data.append('title', item.title)
-        data.append('description', description)
-        data.append('active', 'true')
-        data.append('image', await fitImage(item.file))
-        await apiService.saveCreative(null, data)
+        if (!savedId) {
+          const data = new FormData()
+          data.append('title', item.title)
+          data.append('description', item.description)
+          data.append('ends_on', item.endsOn)
+          data.append('active', 'true')
+          data.append('image', await fitImage(item.file))
+          savedId = (await apiService.saveCreative(null, data)).id
+        }
+        const products = item.products.filter((p) => p.include).map(importItem)
+        if (products.length) await apiService.importProducts(savedId, products)
         drop(item)
       } catch (err) {
         failed += 1
-        setQueue((current) => current.map((q) => (q.key === item.key ? { ...q, error: err.message } : q)))
+        // Se a imagem já subiu, a nova tentativa grava só os produtos.
+        patch(item.key, { savedId, error: savedId ? `Imagem salva, produtos não: ${err.message}` : err.message })
       }
-      if (index < items.length - 1) await new Promise((resolve) => setTimeout(resolve, UPLOAD_GAP_MS))
+      if (index < items.length - 1) await wait()
     }
     setSending(null)
-    if (failed) toast.error(`${failed} de ${items.length} não foram enviadas. Elas continuam na lista.`)
-    else {
-      setDescription('')
-      toast.success(items.length === 1 ? 'Criativo salvo' : `${items.length} criativos salvos`)
-    }
-    await load()
+    if (failed) toast.error(`${failed} de ${items.length} ficaram pendentes. Elas continuam na lista.`)
+    else toast.success(items.length === 1 ? 'Salvo' : `${items.length} imagens salvas`)
+    await Promise.all([load(), loadCatalog()])
   }
+
+  const stillReading = queue.some((q) => q.reading)
 
   // Roda a ação, avisa e recarrega; fecha o diálogo só se der certo.
   const run = async (action, message) => {
@@ -116,6 +168,7 @@ export function Creatives() {
     data.append('title', dialog.title)
     data.append('description', dialog.description)
     data.append('active', dialog.active)
+    data.append('ends_on', dialog.ends_on || '')
     run(async () => {
       if (dialog.file) data.append('image', await fitImage(dialog.file))
       await apiService.saveCreative(dialog.id, data)
@@ -143,27 +196,15 @@ export function Creatives() {
       </label>
 
       {queue.length > 0 && (
-        <form onSubmit={upload} className="space-y-3 rounded-xl border p-3">
-          <ul className="space-y-2">
+        <form onSubmit={upload} className="space-y-3">
+          <ul className="space-y-3">
             {queue.map((item) => (
-              <li key={item.key} className="flex items-center gap-2">
-                <img src={item.preview} alt="" className="h-14 w-14 shrink-0 rounded-lg border object-cover" />
-                <div className="min-w-0 flex-1">
-                  <Input required maxLength={60} aria-label="Nome do criativo" value={item.title} disabled={!!sending}
-                    onChange={(e) => setQueue(queue.map((q) => (q.key === item.key ? { ...q, title: e.target.value } : q)))} />
-                  {item.error && <p className="text-xs text-danger">{item.error}</p>}
-                </div>
-                <Button type="button" variant="ghost" size="icon" aria-label={`Tirar ${item.title} da lista`} disabled={!!sending} onClick={() => drop(item)}><X size={16} /></Button>
-              </li>
+              <UploadItem key={item.key} item={item} catalog={catalog} disabled={!!sending}
+                onChange={(changes) => patch(item.key, changes)} onRemove={() => drop(item)} />
             ))}
           </ul>
-          <div>
-            <Label htmlFor="batch-description">Quando a IA deve usar {queue.length === 1 ? 'esta imagem' : 'estas imagens'}</Label>
-            <Textarea id="batch-description" required rows={3} maxLength={300} value={description} placeholder={PLACEHOLDER}
-              onChange={(e) => setDescription(e.target.value)} disabled={!!sending} />
-          </div>
-          <Button type="submit" className="w-full sm:w-auto" disabled={!!sending}>
-            {sending || (queue.length === 1 ? 'Salvar criativo' : `Salvar ${queue.length} criativos`)}
+          <Button type="submit" className="w-full sm:w-auto" disabled={!!sending || stillReading}>
+            {sending || (stillReading ? 'Lendo imagens…' : `Confirmar e salvar ${queue.length === 1 ? '' : queue.length}`.trim())}
           </Button>
         </form>
       )}
@@ -190,9 +231,9 @@ export function Creatives() {
               <button type="button" onClick={(e) => open(c, e)} aria-label={`${selection.active ? 'Marcar' : 'Editar'} ${c.title}`}
                 className={`block w-full overflow-hidden rounded-xl border text-left ${marked ? 'ring-2 ring-accent' : ''}`}>
                 <img src={c.image_url} alt="" draggable={false}
-                  className={`pointer-events-none aspect-square w-full object-cover transition-transform ${marked ? 'scale-90 rounded-lg' : ''} ${c.active ? '' : 'opacity-50'}`} />
+                  className={`pointer-events-none aspect-square w-full object-cover transition-transform ${marked ? 'scale-90 rounded-lg' : ''} ${c.active && !c.expired ? '' : 'opacity-50'}`} />
                 <span className="block truncate px-2 pt-1 text-sm font-medium">{c.title}</span>
-                <span className="block truncate px-2 pb-2 text-xs text-muted-foreground">{c.active ? c.description : 'Pausado'}</span>
+                <span className="block truncate px-2 pb-2 text-xs text-muted-foreground">{c.expired ? `Vencido em ${shortDate(c.ends_on)}: não é enviado` : c.active ? c.description : 'Pausado'}</span>
               </button>
               <button type="button" role="checkbox" aria-checked={marked} aria-label={`Selecionar ${c.title}`}
                 onClick={(e) => { if (!selection.consumeClick()) selection.toggle(c.id, { shift: e.shiftKey }) }}
@@ -282,6 +323,10 @@ export function Creatives() {
               <div>
                 <Label htmlFor="description">Quando a IA deve usar esta imagem</Label>
                 <Textarea id="description" required rows={3} maxLength={300} value={dialog.description} onChange={(e) => setDialog({ ...dialog, description: e.target.value })} />
+              </div>
+              <div>
+                <Label htmlFor="ends_on">Válida até (opcional)</Label>
+                <Input id="ends_on" type="date" value={dialog.ends_on || ''} onChange={(e) => setDialog({ ...dialog, ends_on: e.target.value })} />
               </div>
               <div className="flex items-center justify-between">
                 <Label htmlFor="active">Ativo</Label>

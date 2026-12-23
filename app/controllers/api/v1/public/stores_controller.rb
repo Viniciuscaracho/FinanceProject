@@ -93,14 +93,18 @@ module Api
 
         # Sem custo, estoque exato nem textos internos.
         def product_json(product)
+          promo = if product.promo_active?
+                    { regular_price_cents: product.selling_price_cents, promo_ends_on: product.promo_ends_on }
+                  end
+
           {
             id:          product.id,
             name:        product.name,
             description: product.description.presence || product.auto_reply_text,
-            price_cents: product.selling_price_cents,
+            price_cents: product.current_price_cents,
             sold_out:    !product.stock_quantity.nil? && product.stock_quantity <= 0,
             image_url:   product.image.attached? ? rails_blob_path(product.image, only_path: true) : nil
-          }
+          }.merge(promo.to_h)
         end
 
         def order_json(order)

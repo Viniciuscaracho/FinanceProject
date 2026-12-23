@@ -26,7 +26,7 @@ module WhatsApp
           due_date:         Date.current,
           name:             "Venda WhatsApp — #{product.name}",
           description:      "#{quantity}x #{product.name} — confirmado por comprovante #{origin}",
-          amount_cents:     quantity * product.selling_price_cents,
+          amount_cents:     quantity * product.current_price_cents,
           amount_currency:  product.currency,
           contact:          message.try(:contact) || message.try(:whatsapp_conversation)&.contact,
           paid:             true,

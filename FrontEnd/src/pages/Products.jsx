@@ -12,6 +12,7 @@ import { Package, Plus, Pencil, Trash2, Loader2, ImagePlus, X, AlertCircle } fro
 import { toast } from 'sonner'
 import { apiService } from '@/lib/api'
 import { T } from '@/lib/tokens'
+import { fromCents, shortDate, toCents } from '@/lib/offers'
 
 /* Catálogo de produtos/tópicos de venda: nome, palavras-chave (que vão
  * disparar o match com perguntas do grupo), foto e o texto que acompanha a
@@ -21,7 +22,7 @@ import { T } from '@/lib/tokens'
 
 const EMPTY_FORM = {
   name: '', auto_reply_text: '', keywords: [], keywordDraft: '',
-  stock_quantity: '', selling_price_cents: '', imageFile: null, imagePreview: null,
+  stock_quantity: '', selling_price_cents: '', promo_price: '', promo_ends_on: '', imageFile: null, imagePreview: null,
 }
 
 /* Exemplo mostrado quando a conta ainda não tem nenhum produto cadastrado —
@@ -89,6 +90,8 @@ export function Products() {
       keywordDraft: '',
       stock_quantity: product.stock_quantity ?? '',
       selling_price_cents: product.selling_price?.cents ? (product.selling_price.cents / 100).toFixed(2) : '',
+      promo_price: fromCents(product.promo_price_cents),
+      promo_ends_on: product.promo_ends_on || '',
       imageFile: null,
       imagePreview: product.image_url || null,
     })
@@ -144,6 +147,8 @@ export function Products() {
         keywords: form.keywords,
         stock_quantity: form.stock_quantity === '' ? null : parseInt(form.stock_quantity, 10),
         selling_price_cents: form.selling_price_cents ? Math.round(parseFloat(form.selling_price_cents.replace(',', '.')) * 100) : 0,
+        promo_price_cents: toCents(form.promo_price),
+        promo_ends_on: form.promo_price ? form.promo_ends_on || null : null,
       }
 
       const saved = editingProduct
@@ -238,6 +243,11 @@ export function Products() {
                     <p className="text-sm font-semibold truncate" style={{ color: T.text }}>{product.name}</p>
                     {product.selling_price?.cents > 0 && (
                       <p className="text-xs" style={{ color: T.muted }}>{product.selling_price.formatted}</p>
+                    )}
+                    {product.promo_active && (
+                      <p className="text-xs font-semibold text-emerald-700">
+                        Promoção: R$ {fromCents(product.promo_price_cents)} até {shortDate(product.promo_ends_on)}
+                      </p>
                     )}
                     {!product.image_url && (
                       <p className="text-xs flex items-center gap-1 mt-0.5" style={{ color: '#B45309' }}>
@@ -383,6 +393,19 @@ export function Products() {
                   onChange={(e) => setForm((f) => ({ ...f, selling_price_cents: e.target.value }))}
                   placeholder="opcional"
                 />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="product-promo">Preço promocional (R$)</Label>
+                <Input id="product-promo" inputMode="decimal" value={form.promo_price} placeholder="opcional"
+                  onChange={(e) => setForm((f) => ({ ...f, promo_price: e.target.value }))} />
+              </div>
+              <div>
+                <Label htmlFor="product-promo-ends">Promoção até</Label>
+                <Input id="product-promo-ends" type="date" required={!!form.promo_price} value={form.promo_ends_on}
+                  onChange={(e) => setForm((f) => ({ ...f, promo_ends_on: e.target.value }))} />
               </div>
             </div>
 

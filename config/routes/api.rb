@@ -52,6 +52,7 @@ namespace :api, defaults: { format: 'json' } do
     # Imagens que a IA anexa às mensagens automáticas
     resources :creatives, only: %i[index create update destroy] do
       collection do
+        post   :analyze
         patch  :bulk, action: :bulk_update
         delete :bulk, action: :bulk_destroy
       end
@@ -265,6 +266,9 @@ namespace :api, defaults: { format: 'json' } do
 
     # Products (catálogo de produtos/tópicos p/ venda — imagem + texto automático)
     resources :products, only: %i[index show create update destroy] do
+      collection do
+        post :import
+      end
       member do
         patch :upload_image
       end
