@@ -268,6 +268,7 @@ namespace :api, defaults: { format: 'json' } do
     resources :products, only: %i[index show create update destroy] do
       collection do
         post :import
+        delete :bulk_destroy
       end
       member do
         patch :upload_image

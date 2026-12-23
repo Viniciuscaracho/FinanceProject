@@ -59,6 +59,13 @@ module Api
         render json: { error: "#{e.record.try(:name)}: #{e.record.errors.full_messages.to_sentence}" }, status: :unprocessable_entity
       end
 
+      # DELETE /api/v1/products/bulk_destroy
+      def bulk_destroy
+        products = current_account.products.where(id: Array(params[:ids]))
+        Product.transaction { products.each(&:discard!) }
+        head :no_content
+      end
+
       # PATCH /api/v1/products/:id/upload_image
       def upload_image
         return render json: { error: 'Nenhuma imagem enviada' }, status: :unprocessable_entity unless params[:image].present?

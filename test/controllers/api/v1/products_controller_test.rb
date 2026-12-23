@@ -76,6 +76,22 @@ class Api::V1::ProductsControllerTest < ActionDispatch::IntegrationTest
     assert @product.reload.discarded?
   end
 
+  test 'bulk_destroy discards only the selected products of the current account' do
+    second = create_product(@account, name: 'Tirzepatida')
+    kept = create_product(@account, name: 'Semaglutida')
+    _, other_account = register_user
+    other_product = create_product(other_account)
+
+    delete bulk_destroy_api_v1_products_url(format: :json),
+           params: { ids: [@product.id, second.id, other_product.id] }, headers: @headers, as: :json
+
+    assert_response :no_content
+    assert @product.reload.discarded?
+    assert second.reload.discarded?
+    assert_not kept.reload.discarded?
+    assert_not other_product.reload.discarded?
+  end
+
   test 'upload_image attaches the file and returns its url' do
     file = Rack::Test::UploadedFile.new(StringIO.new('fake-image-bytes'), 'image/png', original_filename: 'produto.png')
 

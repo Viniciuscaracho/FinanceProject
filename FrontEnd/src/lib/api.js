@@ -1103,6 +1103,10 @@ class ApiService {
     return this.request(`/products/${id}`, { method: 'DELETE' })
   }
 
+  async deleteProducts(ids) {
+    return this.request('/products/bulk_destroy', { method: 'DELETE', body: JSON.stringify({ ids }) })
+  }
+
   async uploadProductImage(id, file) {
     const url = `${this.baseURL}/products/${id}/upload_image`
     const formData = new FormData()

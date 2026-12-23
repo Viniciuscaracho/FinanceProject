@@ -8,10 +8,11 @@ import { Textarea } from '@/components/ui/textarea'
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog'
-import { Package, Plus, Pencil, Trash2, Loader2, ImagePlus, X, AlertCircle } from 'lucide-react'
+import { Package, Plus, Pencil, Trash2, Loader2, ImagePlus, X, AlertCircle, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { apiService } from '@/lib/api'
 import { T } from '@/lib/tokens'
+import { useGridSelection } from '@/hooks/useGridSelection'
 import { fromCents, shortDate, toCents } from '@/lib/offers'
 
 /* Catálogo de produtos/tópicos de venda: nome, palavras-chave (que vão
@@ -51,6 +52,13 @@ export function Products() {
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState(null)
   const fileInputRef = useRef(null)
+  const [confirmBulk, setConfirmBulk] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const ids = isDemo ? [] : products.map((p) => p.id)
+  const selection = useGridSelection(ids)
+  const count = selection.selected.size
+  const allSelected = count > 0 && count === ids.length
+  const chosen = products.filter((p) => selection.selected.has(p.id))
 
   const loadProducts = async () => {
     setLoading(true)
@@ -180,8 +188,23 @@ export function Products() {
     }
   }
 
+  const handleBulkDelete = async () => {
+    setDeleting(true)
+    try {
+      await apiService.deleteProducts([...selection.selected])
+      toast.success(count === 1 ? '1 produto excluído' : `${count} produtos excluídos`)
+      setConfirmBulk(false)
+      selection.clear()
+      await loadProducts()
+    } catch (err) {
+      toast.error(err.message || 'Erro ao excluir os produtos')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   return (
-    <div className="p-4 sm:p-6 space-y-4">
+    <div className="p-4 sm:p-6 space-y-4" style={{ paddingBottom: selection.active ? 140 : undefined }}>
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h1 className="text-lg font-semibold" style={{ color: T.text }}>Produtos</h1>
@@ -224,9 +247,28 @@ export function Products() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {products.map((product) => (
-            <Card key={product.id}>
+        <>
+        {ids.length > 0 && (
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm" style={{ color: T.muted }}>
+              {selection.active ? 'Toque para marcar' : `${ids.length} ${ids.length === 1 ? 'produto' : 'produtos'}`}
+            </p>
+            <Button variant="outline" size="sm" onClick={selection.active ? selection.clear : selection.start}>
+              {selection.active ? 'Cancelar' : 'Selecionar'}
+            </Button>
+          </div>
+        )}
+
+        <div ref={selection.gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {products.map((product) => {
+            const marked = selection.selected.has(product.id)
+            return (
+            <Card
+              key={product.id}
+              data-select-id={product.id}
+              className={`${selection.active ? 'cursor-pointer select-none' : ''} ${marked ? 'ring-2 ring-accent' : ''}`}
+              onClick={(e) => { if (!selection.consumeClick() && selection.active) selection.toggle(product.id, { shift: e.shiftKey }) }}
+            >
               <CardContent className="p-3 space-y-2">
                 <div className="flex gap-3">
                   <div
@@ -271,7 +313,15 @@ export function Products() {
                   <span className="text-xs" style={{ color: T.muted }}>
                     {Number.isFinite(product.stock_quantity) ? `${product.stock_quantity} em estoque` : ''}
                   </span>
-                  {!isDemo && (
+                  {selection.active && (
+                    <button type="button" role="checkbox" aria-checked={marked} aria-label={`Selecionar ${product.name}`}
+                      className="flex h-11 w-11 items-center justify-center">
+                      <span className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${marked ? 'bg-accent text-white border-accent' : ''}`}>
+                        {marked && <Check size={14} />}
+                      </span>
+                    </button>
+                  )}
+                  {!isDemo && !selection.active && (
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" onClick={() => openEdit(product)} title="Editar">
                         <Pencil size={14} />
@@ -284,9 +334,44 @@ export function Products() {
                 </div>
               </CardContent>
             </Card>
-          ))}
+            )
+          })}
+        </div>
+        </>
+      )}
+
+      {selection.active && (
+        <div role="toolbar" aria-label="Ações da seleção"
+          className="fixed inset-x-2 bottom-[calc(68px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 rounded-2xl border bg-surface p-2 shadow-lg md:bottom-4">
+          <strong className="px-1 text-sm" aria-live="polite">{count} {count === 1 ? 'selecionado' : 'selecionados'}</strong>
+          <div className="flex gap-1">
+            <Button variant="ghost" size="sm" onClick={allSelected ? selection.clear : selection.selectAll}>
+              {allSelected ? 'Desmarcar todos' : 'Selecionar todos'}
+            </Button>
+            <Button variant="destructive" size="sm" disabled={!count} onClick={() => setConfirmBulk(true)}>
+              <Trash2 size={14} /> Excluir
+            </Button>
+          </div>
         </div>
       )}
+
+      <Dialog open={confirmBulk} onOpenChange={(open) => { if (!deleting) setConfirmBulk(open) }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Excluir {count === 1 ? '1 produto' : `${count} produtos`}?</DialogTitle>
+            <DialogDescription>
+              {chosen.slice(0, 5).map((p) => p.name).join(', ')}{count > 5 ? ` e mais ${count - 5}` : ''}. Isso não pode ser desfeito.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmBulk(false)} disabled={deleting}>Cancelar</Button>
+            <Button variant="destructive" onClick={handleBulkDelete} disabled={deleting}>
+              {deleting && <Loader2 size={14} className="animate-spin" />}
+              Excluir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => (open ? setDialogOpen(true) : closeDialog())}>
         <DialogContent className="max-w-lg">
