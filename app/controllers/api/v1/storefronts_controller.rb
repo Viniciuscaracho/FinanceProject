@@ -16,7 +16,7 @@ module Api
       def update
         storefront = current_storefront
         storefront.assign_attributes(params.require(:storefront).permit(
-          :slug, :title, :description, :whatsapp_phone, :pix_key, :active, :card_installments
+          :slug, :title, :description, :whatsapp_phone, :pix_key, :active, :card_installments, :card_payment_link
         ))
 
         if storefront.save
@@ -55,6 +55,7 @@ module Api
           pix_key:        storefront.pix_key,
           active:         storefront.active,
           card_installments: storefront.card_installments,
+          card_payment_link: storefront.card_payment_link,
           listed_count:   listed.size
         }
       end

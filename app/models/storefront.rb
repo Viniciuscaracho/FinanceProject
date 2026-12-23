@@ -7,6 +7,7 @@
 #  id                :bigint           not null, primary key
 #  active            :boolean          default(FALSE), not null
 #  card_installments :integer
+#  card_payment_link :string
 #  description       :text
 #  pix_key           :string
 #  slug              :string           not null
@@ -35,6 +36,11 @@ class Storefront < ApplicationRecord
   validates :description, length: { maximum: 1000 }
   # Parcelas no cartão por link de pagamento; vazio = só Pix.
   validates :card_installments, numericality: { only_integer: true, in: 1..12 }, allow_nil: true
+  # A cliente clica neste endereço para pagar: só https.
+  validates :card_payment_link, length: { maximum: 500 },
+                                format: { with: %r{\Ahttps://[^\s/?#@]+\.[^\s/?#@]+([/?#]\S*)?\z}i,
+                                          message: 'precisa começar com https://' },
+                                allow_nil: true
   validates :slug, presence: true, uniqueness: true,
                    format: { with: /\A[a-z0-9]+(-[a-z0-9]+)*\z/, message: 'aceita letras, números e hífen' },
                    length: { in: 3..40 }
@@ -63,6 +69,7 @@ class Storefront < ApplicationRecord
     self.description = description.to_s.strip.presence
     self.slug = slug.to_s.parameterize
     self.pix_key = pix_key.to_s.strip.presence
+    self.card_payment_link = card_payment_link.to_s.strip.presence
     digits = whatsapp_phone.to_s.gsub(/\D/, '')
     digits = "55#{digits}" if [10, 11].include?(digits.length)
     self.whatsapp_phone = digits.presence

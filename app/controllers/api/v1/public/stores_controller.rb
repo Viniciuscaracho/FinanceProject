@@ -115,6 +115,7 @@ module Api
             items:       order.items,
             total_cents: order.total_cents,
             pix_key:     order.open? ? @storefront.pix_key : nil,
+            card_payment_link: (@storefront.card_payment_link if order.open? && @storefront.card_installments),
             store:       store_json
           }
         end

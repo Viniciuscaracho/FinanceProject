@@ -21,7 +21,7 @@ const STATUS = {
   cancelled: { label: 'Cancelado', color: T.red },
 }
 
-const FIELDS = ['title', 'slug', 'description', 'whatsapp_phone', 'pix_key', 'card_installments', 'active']
+const FIELDS = ['title', 'slug', 'description', 'whatsapp_phone', 'pix_key', 'card_installments', 'card_payment_link', 'active']
 const toForm = (store) => Object.fromEntries(FIELDS.map((f) => [f, store[f] ?? (f === 'active' ? false : '')]))
 
 export function StoreAdmin() {
@@ -234,8 +234,18 @@ export function StoreAdmin() {
                           <option key={n} value={n}>{n === 1 ? 'Somente à vista' : `Em até ${n} vezes`}</option>
                         ))}
                       </select>
-                      <p className="text-xs text-muted-foreground">A taxa fica por conta do cliente. Você envia o link de pagamento pelo WhatsApp.</p>
+                      <p className="text-xs text-muted-foreground">A taxa fica por conta do cliente.</p>
                     </div>
+                    {form.card_installments && (
+                      <div className="space-y-1.5 sm:col-span-2">
+                        <Label htmlFor="card_payment_link">Link de pagamento no cartão</Label>
+                        <Input id="card_payment_link" type="url" maxLength={500} placeholder="https://…"
+                               value={form.card_payment_link} onChange={set('card_payment_link')} />
+                        <p className="text-xs text-muted-foreground">
+                          Aparece na página do pedido. Se ficar vazio, o cliente pede o link pelo WhatsApp.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </fieldset>
 

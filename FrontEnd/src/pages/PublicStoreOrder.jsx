@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Check, ChevronLeft, Copy, Loader2, MessageCircle, Upload, X } from 'lucide-react'
+import { Check, ChevronLeft, Copy, CreditCard, Loader2, MessageCircle, Upload, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { apiService } from '@/lib/api'
 import { brl, cardTerms, waLink } from '@/lib/money'
@@ -112,11 +112,23 @@ export function PublicStoreOrder() {
           <section className={`${card} space-y-3`}>
             <h2 className="!text-base font-bold">Prefere pagar no cartão?</h2>
             <p className="text-sm text-slate-600">{cardTerms(order.store.card_installments)}</p>
-            <a className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#4C60AA] py-3 font-bold text-[#4C60AA]"
-               target="_blank" rel="noreferrer"
-               href={waLink(order.store.whatsapp_phone, `Oi! Quero pagar o pedido ${order.code} (${brl(order.total_cents)}) no cartão. Pode me enviar o link de pagamento?`)}>
-              <MessageCircle size={16} /> Pedir link de pagamento
-            </a>
+            {order.card_payment_link ? (
+              <>
+                <a className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#4C60AA] py-3 font-bold text-[#4C60AA]"
+                   target="_blank" rel="noreferrer" href={order.card_payment_link}>
+                  <CreditCard size={16} /> Pagar no cartão
+                </a>
+                <p className="text-sm text-slate-600">
+                  Se o link pedir o valor, informe {brl(order.total_cents)}. Depois envie o comprovante aqui nesta página.
+                </p>
+              </>
+            ) : (
+              <a className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#4C60AA] py-3 font-bold text-[#4C60AA]"
+                 target="_blank" rel="noreferrer"
+                 href={waLink(order.store.whatsapp_phone, `Oi! Quero pagar o pedido ${order.code} (${brl(order.total_cents)}) no cartão. Pode me enviar o link de pagamento?`)}>
+                <MessageCircle size={16} /> Pedir link de pagamento
+              </a>
+            )}
           </section>
         )}
 
