@@ -340,10 +340,10 @@ export function Products() {
         </>
       )}
 
-      {selection.active && (
+      {/* As margens laterais repetem as do <main> e da página, para a barra alinhar com a grade. */}
+      {selection.active && !confirmBulk && (
         <div role="toolbar" aria-label="Ações da seleção"
-          className="fixed inset-x-2 bottom-[calc(68px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 rounded-2xl border bg-surface p-2 shadow-lg md:bottom-4"
-          style={{ maxWidth: '36rem', marginInline: 'auto' }}>
+          className="fixed bottom-[calc(68px+env(safe-area-inset-bottom))] left-[calc(var(--sidebar-w,0px)+8px+1rem)] right-[calc(8px+1rem)] z-[60] flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-surface p-2 shadow-lg sm:left-[calc(var(--sidebar-w,0px)+8px+1.5rem)] sm:right-[calc(8px+1.5rem)] md:bottom-4 md:left-[calc(var(--sidebar-w,0px)+16px+1.5rem)] md:right-[calc(16px+1.5rem)]">
           <strong className="px-1 text-sm" aria-live="polite">{count} {count === 1 ? 'selecionado' : 'selecionados'}</strong>
           <div className="flex gap-1">
             <Button variant="ghost" size="sm" onClick={allSelected ? selection.clear : selection.selectAll}>
