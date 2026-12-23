@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Helmet } from 'react-helmet-async'
-import { ArrowRight, MessageCircle, MessageSquare, Package, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Images, MessageCircle, MessageSquare, Package, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { apiService } from '@/lib/api'
@@ -108,6 +108,33 @@ export function SellerDashboard() {
           Conversas, grupos e catálogo reunidos para você acompanhar o atendimento.
         </p>
       </header>
+
+      <Link
+        to="/creatives"
+        className="flex flex-col gap-4 rounded-2xl p-5 transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:p-6"
+        style={{ background: T.brand, color: '#fff', textDecoration: 'none' }}
+      >
+        <div className="flex flex-1 items-center gap-4">
+          <div
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
+            style={{ background: 'rgba(255,255,255,0.16)' }}
+          >
+            <Images size={24} />
+          </div>
+          <div>
+            <h2 className="font-semibold" style={{ color: '#fff', fontSize: '1.25rem', lineHeight: 1.3 }}>Criativos</h2>
+            <p className="mt-1 text-sm" style={{ color: '#E4E8F7' }}>
+              Envie suas imagens de divulgação: a IA lê os produtos e preços para o catálogo.
+            </p>
+          </div>
+        </div>
+        <span
+          className="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold"
+          style={{ background: '#fff', color: '#1E2440' }}
+        >
+          Adicionar imagens <ArrowRight size={15} />
+        </span>
+      </Link>
 
       <section aria-label="Resumo da operação" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {METRICS.map((metric) => <MetricCard key={metric.key} metric={metric} />)}

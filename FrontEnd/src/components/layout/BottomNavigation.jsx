@@ -113,6 +113,7 @@ const activeBottomNavItems = SELLER_MODE ? sellerBottomNavItems : bottomNavItems
 const activeMoreMenuGroups = SELLER_MODE ? sellerMoreMenuGroups : moreMenuGroups
 const activeQuickActions = SELLER_MODE
   ? [
+      { icon: Images, label: 'Adicionar criativos', path: '/creatives' },
       { icon: MessageSquare, label: 'Abrir conversas', path: '/whatsapp-conversations' },
       { icon: MessageCircle, label: 'Abrir grupos', path: '/whatsapp-groups' },
       { icon: Package, label: 'Abrir catálogo', path: '/products' },
